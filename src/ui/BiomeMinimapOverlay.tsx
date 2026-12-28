@@ -135,8 +135,8 @@ export function WorldLoreBannerToast({ minimap }: { readonly minimap: MinimapSna
   return (
     <div
       data-testid="world-lore-banner"
-      class="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-14 z-30 max-w-lg w-[88%] bg-[#11131C]/95 border-2 px-4 py-2.5 shadow-2xl text-center"
-      style={{ borderColor: accentHex }}
+      class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 max-w-lg w-[82%] bg-[#11131C]/95 border-2 px-4 py-2.5 shadow-2xl text-center"
+      style={{ borderColor: accentHex, bottom: 'calc(max(12px, var(--qc-safe-bottom, 12px)) + 34px)' }}
     >
       <div class="text-xs font-bold tracking-wider mb-1" style={{ color: accentHex }}>
         {title}

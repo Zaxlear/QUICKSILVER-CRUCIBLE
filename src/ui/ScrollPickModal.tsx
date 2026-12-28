@@ -46,9 +46,9 @@ export function ScrollPickModal({ payload }: ScrollPickModalProps) {
       data-testid="scroll-pick-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-3"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="max-w-2xl w-full max-h-[92vh] overflow-y-auto bg-[#11131C] border-2 border-[#FBBF24] p-4 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
+      <div class="max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region bg-[#11131C] border-2 border-[#FBBF24] p-4 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
         <div class="text-center border-b border-[#323954] pb-2">
           <div class="text-[10px] tracking-[0.2em] text-[#FBBF24] uppercase">
             PRIMA MATERIA TRANSMUTATION · 原初质三系嬗变卷轴
@@ -61,7 +61,7 @@ export function ScrollPickModal({ payload }: ScrollPickModalProps) {
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 @[560px]/stage:grid-cols-3 gap-2.5">
           {payload.options.map((opt, idx) => {
             const meta = STAT_COLOR_META[opt.color];
             return (

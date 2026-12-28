@@ -69,8 +69,8 @@ export function SkillCompareModal({ payload }: SkillCompareModalProps) {
   const { candidate, currentSkillOne, currentSkillTwo } = payload;
 
   return (
-    <div data-testid="skill-compare-modal" role="dialog" aria-modal="true" class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/86 flex items-center justify-center p-3">
-      <div class="max-w-2xl w-full max-h-[92vh] overflow-y-auto bg-[#11131C] border-2 border-[#3CE682] p-3.5 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
+    <div data-testid="skill-compare-modal" role="dialog" aria-modal="true" class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/86 flex items-center justify-center qc-modal-backdrop">
+      <div class="max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region bg-[#11131C] border-2 border-[#3CE682] p-3.5 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#323954] pb-2">
           <div>
             <span class="text-[10px] tracking-[0.18em] text-[#3CE682] uppercase font-bold">ALCHEMICAL CATALYST · 主动炼金技能双槽换装</span>

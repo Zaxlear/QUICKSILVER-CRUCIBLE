@@ -11,7 +11,7 @@ export function PauseBuildSummaryColumn({ combat }: { readonly combat: PlayerCom
   const activeMuts = combat.activeMutationIds ?? [];
   const omen = CRUCIBLE_OMEN_CATALOG.omen_furnace_roar;
   return (
-    <div class="md:col-span-7 flex flex-col gap-2">
+    <div class="@[640px]/stage:col-span-7 flex flex-col gap-2">
       <div class="qc-subpanel p-2.5 space-y-2">
         <div class="flex items-center justify-between text-[10px]">
           <span class="font-bold text-[#FBBF24]">当前兵刃与暴击法则</span>

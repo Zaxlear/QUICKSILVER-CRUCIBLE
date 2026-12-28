@@ -1,5 +1,6 @@
-import { EventBus } from '../core/EventBus';
+import { EventBus, type ViewportSnapshotPayload } from '../core/EventBus';
 import { PlayerProfile } from '../core/PlayerProfileStore';
+import { mapClientPointToStage } from '../core/SystemPayloads';
 import {
   ALL_ACTION_IDS,
   DEFAULT_KEYBOARD_BINDINGS,
@@ -42,6 +43,7 @@ export class KeyboardMouseProvider implements IInputProvider {
   private readonly unbindProfile: () => void;
   /** 在移动端超宽视口下忽略模拟鼠标点击，交由 TouchVirtualPadProvider 处理虚拟按键 */
   private suppressMouseButtons = false;
+  private viewport: ViewportSnapshotPayload | null = null;
 
   public constructor(win: Window | null = typeof window !== 'undefined' ? window : null) {
     this.win = win;
@@ -59,6 +61,12 @@ export class KeyboardMouseProvider implements IInputProvider {
       this.win.addEventListener('contextmenu', this.onContextMenu);
       this.win.addEventListener('blur', this.resetState);
     }
+  }
+
+  public setViewport(vp: ViewportSnapshotPayload): void {
+    this.viewport = vp;
+    this.refScreenX = vp.cssWidth * 0.5;
+    this.refScreenY = vp.cssHeight * 0.5;
   }
 
   public syncFromProfile(): void {
@@ -214,8 +222,9 @@ export class KeyboardMouseProvider implements IInputProvider {
   private readonly onPointerDown = (ev: PointerEvent): void => {
     if (ev.pointerType !== 'mouse' || this.suppressMouseButtons) return;
     if (isUiInteractiveTarget(ev.target)) return;
-    this.pointerClientX = ev.clientX;
-    this.pointerClientY = ev.clientY;
+    const pt = this.viewport ? mapClientPointToStage(ev.clientX, ev.clientY, this.viewport) : { x: ev.clientX, y: ev.clientY };
+    this.pointerClientX = pt.x;
+    this.pointerClientY = pt.y;
     this.injectMouseButton(ev.button, true);
   };
 
@@ -226,8 +235,9 @@ export class KeyboardMouseProvider implements IInputProvider {
 
   private readonly onPointerMove = (ev: PointerEvent): void => {
     if (ev.pointerType !== 'mouse' || this.suppressMouseButtons) return;
-    this.pointerClientX = ev.clientX;
-    this.pointerClientY = ev.clientY;
+    const pt = this.viewport ? mapClientPointToStage(ev.clientX, ev.clientY, this.viewport) : { x: ev.clientX, y: ev.clientY };
+    this.pointerClientX = pt.x;
+    this.pointerClientY = pt.y;
   };
 
   private readonly onContextMenu = (ev: MouseEvent): void => {

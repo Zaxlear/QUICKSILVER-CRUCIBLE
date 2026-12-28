@@ -94,10 +94,10 @@ export function DepartureModal({ open, onClose }: DepartureModalProps) {
       data-testid="departure-loadout-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade max-w-4xl w-full max-h-[94vh] overflow-y-auto qc-scroll-region p-4 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2817] pb-2">
+      <div class="qc-panel qc-anim-fade max-w-4xl w-full max-h-full p-3 flex flex-col gap-2.5 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2817] pb-2 shrink-0">
           <div>
             <div class="text-[9px] tracking-[0.24em] text-[#E0AE53] uppercase">
               DEPARTURE · 选择兵刃与炼金征兆
@@ -126,75 +126,77 @@ export function DepartureModal({ open, onClose }: DepartureModalProps) {
           </div>
         </div>
 
-        <div
-          class="bg-[#161824] border-l-4 border border-[#3D2817] p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-          style={{ borderLeftColor: omen.accentHex }}
-        >
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="px-1.5 py-0.5 text-[9px] font-bold bg-[#291A0E] border border-[#FBBF24] text-[#FBBF24]">
-                征兆「{omen.sigilZh}」
-              </span>
-              <span class="text-xs font-bold text-[#F8FAFC]">{omen.titleZh}</span>
-            </div>
-            <div class="text-[10px] text-[#B8C4D4] mt-1">{omen.verseZh} {omen.tacticsZh}</div>
-            <div class="text-[10px] text-[#3CE682] font-bold mt-0.5">✦ {omen.counterSummaryZh}</div>
-          </div>
-
-          {maxHeat > 0 && (
-            <div class="shrink-0 bg-[#0B0C10] border border-[#323954] px-2.5 py-1.5">
-              <div class="text-[9px] text-[#9AA5B8] mb-1">坩埚热阶 (HEAT)</div>
-              <div class="flex items-center gap-1">
-                {[0, 1, 2, 3].filter((h) => h <= maxHeat).map((h) => (
-                  <button
-                    key={h}
-                    type="button"
-                    data-ui-interactive="true"
-                    onClick={() => setSelectedHeat(h)}
-                    class={`cursor-pointer px-2 py-0.5 border text-[10px] font-bold ${
-                      selectedHeat === h
-                        ? 'bg-[#3D2817] border-[#FBBF24] text-[#FBBF24]'
-                        : 'bg-[#11131C] border-[#323954] text-[#9AA5B8]'
-                    }`}
-                  >
-                    {h}
-                  </button>
-                ))}
+        <div class="flex-1 min-h-0 overflow-y-auto qc-scroll-region flex flex-col gap-2.5 pr-0.5">
+          <div
+            class="bg-[#161824] border-l-4 border border-[#3D2817] p-2 flex flex-col @[560px]/stage:flex-row @[560px]/stage:items-center justify-between gap-2"
+            style={{ borderLeftColor: omen.accentHex }}
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 text-[9px] font-bold bg-[#291A0E] border border-[#FBBF24] text-[#FBBF24]">
+                  征兆「{omen.sigilZh}」
+                </span>
+                <span class="text-xs font-bold text-[#F8FAFC]">{omen.titleZh}</span>
               </div>
+              <div class="text-[10px] text-[#B8C4D4] mt-0.5">{omen.verseZh} {omen.tacticsZh}</div>
+              <div class="text-[10px] text-[#3CE682] font-bold mt-0.5">✦ {omen.counterSummaryZh}</div>
             </div>
-          )}
+
+            {maxHeat > 0 && (
+              <div class="shrink-0 bg-[#0B0C10] border border-[#323954] px-2.5 py-1.5">
+                <div class="text-[9px] text-[#9AA5B8] mb-1">坩埚热阶 (HEAT)</div>
+                <div class="flex items-center gap-1">
+                  {[0, 1, 2, 3].filter((h) => h <= maxHeat).map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      data-ui-interactive="true"
+                      onClick={() => setSelectedHeat(h)}
+                      class={`cursor-pointer px-2 py-0.5 border text-[10px] font-bold ${
+                        selectedHeat === h
+                          ? 'bg-[#3D2817] border-[#FBBF24] text-[#FBBF24]'
+                          : 'bg-[#11131C] border-[#323954] text-[#9AA5B8]'
+                      }`}
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-2.5">
+            <div class="flex flex-col gap-2">
+              <div class="text-[10px] font-bold tracking-wider text-[#FB7185] uppercase">主手兵刃 [J] · 择一随行</div>
+              {primaryChoices.map((wid) => (
+                <DepartureWeaponCard
+                  key={wid} weaponId={wid} active={selectedPrimary === wid}
+                  isCounter={omen.counterWeaponIds.includes(wid)} slotLabel="主手"
+                  onSelect={() => setSelectedPrimary(wid)}
+                />
+              ))}
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="text-[10px] font-bold tracking-wider text-[#38BDF8] uppercase">副手兵刃 / 盾牌 [K] · 择一随行</div>
+              {secondaryChoices.map((wid) => (
+                <DepartureWeaponCard
+                  key={wid} weaponId={wid} active={selectedSecondary === wid}
+                  isCounter={omen.counterWeaponIds.includes(wid)} slotLabel="副手"
+                  onSelect={() => setSelectedSecondary(wid)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div class="flex flex-col gap-2">
-            <div class="text-[10px] font-bold tracking-wider text-[#FB7185] uppercase">主手兵刃 [J] · 择一随行</div>
-            {primaryChoices.map((wid) => (
-              <DepartureWeaponCard
-                key={wid} weaponId={wid} active={selectedPrimary === wid}
-                isCounter={omen.counterWeaponIds.includes(wid)} slotLabel="主手"
-                onSelect={() => setSelectedPrimary(wid)}
-              />
-            ))}
-          </div>
-          <div class="flex flex-col gap-2">
-            <div class="text-[10px] font-bold tracking-wider text-[#38BDF8] uppercase">副手兵刃 / 盾牌 [K] · 择一随行</div>
-            {secondaryChoices.map((wid) => (
-              <DepartureWeaponCard
-                key={wid} weaponId={wid} active={selectedSecondary === wid}
-                isCounter={omen.counterWeaponIds.includes(wid)} slotLabel="副手"
-                onSelect={() => setSelectedSecondary(wid)}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#323954] pt-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#323954] pt-2 shrink-0">
           <button
             type="button"
             data-ui-interactive="true"
             data-testid="btn-depart-sanctum"
             onClick={() => { onClose(); EventBus.emit('ui:command:start_from_title', { mode: 'SANCTUM' }); }}
-            class="cursor-pointer px-3 py-2 bg-[#161824] hover:bg-[#1E2233] border border-[#7A5128] text-xs text-[#E8EFF5]"
+            class="cursor-pointer px-3 py-1.5 bg-[#161824] hover:bg-[#1E2233] border border-[#7A5128] text-xs text-[#E8EFF5]"
           >
             先赴永恒锻炉圣所（交付蓝图 / 升级熔炉） <span class="qc-kbd ml-1">H</span>
           </button>
@@ -203,7 +205,7 @@ export function DepartureModal({ open, onClose }: DepartureModalProps) {
             data-ui-interactive="true"
             data-testid="btn-depart-launch-biome"
             onClick={launchBiomeRun}
-            class="cursor-pointer px-5 py-2 bg-[#3D2817] hover:bg-[#593A1E] border-2 border-[#FBBF24] text-xs font-bold text-[#FBBF24] shadow-lg"
+            class="cursor-pointer px-5 py-1.5 bg-[#3D2817] hover:bg-[#593A1E] border-2 border-[#FBBF24] text-xs font-bold text-[#FBBF24] shadow-lg"
           >
             ⚔ 携器直入第一层 · 矿渣蒸馏厂 <span class="qc-kbd ml-1">ENTER</span>
           </button>

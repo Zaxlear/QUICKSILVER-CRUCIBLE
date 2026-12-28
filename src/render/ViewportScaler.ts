@@ -1,16 +1,18 @@
 import {
-  DESKTOP_SAFE_PADDING_PX,
   INTEGER_ZOOM_SNAP_TOLERANCE,
   LOGICAL_BASE_HEIGHT,
   LOGICAL_BASE_WIDTH,
   LOGICAL_MAX_HEIGHT,
   LOGICAL_MAX_WIDTH,
   MAX_DPR_CAP,
-  MOBILE_HOME_SAFE_BOTTOM_PX,
-  MOBILE_LANDSCAPE_SAFE_X_PX,
   STANDARD_ASPECT_RATIO,
 } from '../core/Constants';
 import type { ViewportSnapshotPayload, ViewportTierId } from '../core/EventBus';
+import {
+  computeDeviceSafeInsets,
+  resolveDeviceCutoutProfile,
+  type DeviceEnvironmentInput,
+} from './DeviceCutoutResolver';
 
 export interface ViewportMetrics {
   readonly logicalWidth: number;
@@ -60,23 +62,19 @@ export function computeViewportMetrics(
       ? Math.max(1, nearestInt)
       : Number(rawZoom.toFixed(4));
 
-  return {
-    logicalWidth,
-    logicalHeight,
-    zoomFactor,
-    dpr,
-  };
+  return { logicalWidth, logicalHeight, zoomFactor, dpr };
 }
 
 export function classifyViewportTier(
   cssWidth: number,
   cssHeight: number,
-  dpr: number
+  dpr: number,
+  isMobileDevice = false
 ): ViewportTierId {
   const safeHeight = Math.max(cssHeight, 1);
   const aspect = cssWidth / safeHeight;
 
-  if (aspect >= 1.92) {
+  if (aspect >= 1.92 || (isMobileDevice && safeHeight <= 480)) {
     return 'TIER_3_MOBILE_EXPAND';
   }
   if (aspect < STANDARD_ASPECT_RATIO - 0.03) {
@@ -88,63 +86,88 @@ export function classifyViewportTier(
   return 'TIER_1_DESKTOP_FHD';
 }
 
-export function computeSafeInsetsFloor(
-  cssWidth: number,
-  cssHeight: number
-): ViewportSnapshotPayload['safeInsets'] {
-  const safeHeight = Math.max(cssHeight, 1);
-  const aspect = cssWidth / safeHeight;
-  const isMobileUltrawideLandscape = cssHeight <= 450 && aspect >= 1.92;
-
-  if (isMobileUltrawideLandscape) {
-    return {
-      top: 12,
-      right: MOBILE_LANDSCAPE_SAFE_X_PX,
-      bottom: MOBILE_HOME_SAFE_BOTTOM_PX,
-      left: MOBILE_LANDSCAPE_SAFE_X_PX,
-    };
-  }
-
-  return {
-    top: DESKTOP_SAFE_PADDING_PX,
-    right: DESKTOP_SAFE_PADDING_PX,
-    bottom: DESKTOP_SAFE_PADDING_PX,
-    left: DESKTOP_SAFE_PADDING_PX,
-  };
+/**
+ * 判定物理竖屏设备是否自动切换为 90° 顺时针虚拟横屏舞台：
+ * 即使系统开启了竖屏锁定，仍直接无缝以横屏态渲染与操作，绝不弹出横屏/解锁提示。
+ */
+export function shouldUseVirtualLandscape(
+  physicalWidth: number,
+  physicalHeight: number,
+  hasTouchCapability = false
+): boolean {
+  if (physicalHeight <= physicalWidth) return false;
+  return hasTouchCapability || physicalWidth <= 900;
 }
 
 /**
- * 检测移动端或窄视口竖屏握持状态：
- * 兼容 iOS Safari 真机触控设备与自动化测试 852×393 -> 393×852 窗口旋转。
+ * 保留导出兼容签名：移动端竖屏已默认无感切换横屏态，永不阻断锁屏。
  */
 export function isPortraitOrientationLocked(
+  _cssWidth: number,
+  _cssHeight: number,
+  _hasTouchCapability = false
+): boolean {
+  return false;
+}
+
+export { mapClientPointToStage } from '../core/SystemPayloads';
+
+export function computeSafeInsetsFloor(
   cssWidth: number,
   cssHeight: number,
-  hasTouchCapability = false
-): boolean {
-  if (cssHeight <= cssWidth) {
-    return false;
-  }
-  return hasTouchCapability || cssWidth <= 900;
+  rawDpr = 3,
+  env?: DeviceEnvironmentInput
+): ViewportSnapshotPayload['safeInsets'] {
+  const profile = resolveDeviceCutoutProfile(cssWidth, cssHeight, rawDpr, env);
+  const isVirtual = shouldUseVirtualLandscape(
+    cssWidth,
+    cssHeight,
+    Boolean(env?.hasTouch || profile.isMobile)
+  );
+  return computeDeviceSafeInsets(profile, isVirtual, env?.orientationType, env?.envSafeInsets)
+    .safeInsets;
 }
 
 export function buildViewportSnapshot(
-  cssWidth: number,
-  cssHeight: number,
-  rawDpr: number
+  physicalWidth: number,
+  physicalHeight: number,
+  rawDpr: number,
+  env?: DeviceEnvironmentInput
 ): ViewportSnapshotPayload {
+  const safePhysW = Math.max(physicalWidth, 1);
+  const safePhysH = Math.max(physicalHeight, 1);
+  const profile = resolveDeviceCutoutProfile(safePhysW, safePhysH, rawDpr, env);
+  const hasTouch = Boolean(env?.hasTouch || profile.isMobile);
+  const isVirtualLandscape = shouldUseVirtualLandscape(safePhysW, safePhysH, hasTouch);
+
+  const cssWidth = isVirtualLandscape ? safePhysH : safePhysW;
+  const cssHeight = isVirtualLandscape ? safePhysW : safePhysH;
   const metrics = computeViewportMetrics(cssWidth, cssHeight, rawDpr);
-  const tier = classifyViewportTier(cssWidth, cssHeight, metrics.dpr);
-  const safeInsets = computeSafeInsetsFloor(cssWidth, cssHeight);
+  const tier = classifyViewportTier(cssWidth, cssHeight, metrics.dpr, profile.isMobile);
+  const { safeInsets, cutoutSide } = computeDeviceSafeInsets(
+    profile,
+    isVirtualLandscape,
+    env?.orientationType,
+    env?.envSafeInsets
+  );
 
   return {
     cssWidth,
     cssHeight,
+    physicalWidth: safePhysW,
+    physicalHeight: safePhysH,
+    stageOffsetX: env?.stageOffsetX ?? 0,
+    stageOffsetY: env?.stageOffsetY ?? 0,
+    isVirtualLandscape,
+    orientationMode: isVirtualLandscape ? 'virtual-landscape' : 'native-landscape',
     logicalWidth: metrics.logicalWidth,
     logicalHeight: metrics.logicalHeight,
     zoomFactor: metrics.zoomFactor,
     dpr: metrics.dpr,
     tier,
+    deviceProfileId: profile.id,
+    cutoutKind: profile.cutoutKind,
+    cutoutSide,
     safeInsets,
   };
 }

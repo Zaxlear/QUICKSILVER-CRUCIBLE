@@ -105,9 +105,9 @@ export function WeaponCompareModal({ payload }: WeaponCompareModalProps) {
       data-testid="weapon-compare-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/86 flex items-center justify-center p-3"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/86 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade max-w-2xl w-full max-h-[92vh] overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5] flex flex-col gap-3">
+      <div class="qc-panel qc-anim-fade max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5] flex flex-col gap-3">
         <div class="flex items-center justify-between border-b border-[#323954] pb-2">
           <div>
             <span class="text-[9px] tracking-[0.2em] text-[#E0AE53] uppercase">

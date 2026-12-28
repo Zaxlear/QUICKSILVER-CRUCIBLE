@@ -67,9 +67,9 @@ export function MinimapTacticalModal({
   return (
     <div
       data-testid="minimap-expanded-modal"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-3"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade max-w-2xl w-full max-h-[94vh] overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5]">
+      <div class="qc-panel qc-anim-fade max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5]">
         <div class="flex items-center justify-between border-b border-[#323954] pb-2 mb-2">
           <div>
             <div class="text-xs font-bold tracking-wider text-[#FBBF24]">

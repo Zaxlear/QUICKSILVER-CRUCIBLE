@@ -1,4 +1,5 @@
 import type { ViewportSnapshotPayload } from '../core/EventBus';
+import { mapClientPointToStage } from '../core/SystemPayloads';
 import {
   TOUCH_PAD_METRICS,
   type ActionId,
@@ -23,6 +24,7 @@ function isUiButtonElement(target: EventTarget | null): boolean {
 
 /**
  * 移动端自适应多点触控虚拟手柄采样器（左半屏 48px 漂移浮动摇杆 + 右半屏弧形热区 + Slide-to-Cancel）。
+ * 自动将虚拟横屏旋转后的物理屏幕 PointerEvent 坐标精确逆映射至横屏舞台局部坐标。
  */
 export class TouchVirtualPadProvider implements IInputProvider {
   public readonly kind = 'TOUCH' as const;
@@ -30,12 +32,7 @@ export class TouchVirtualPadProvider implements IInputProvider {
   private viewport: ViewportSnapshotPayload;
   private stickPointerId: number | null = null;
   private readonly stick: StickDriftState = {
-    originX: 132,
-    originY: 278,
-    knobX: 132,
-    knobY: 278,
-    moveX: 0,
-    moveY: 0,
+    originX: 132, originY: 278, knobX: 132, knobY: 278, moveX: 0, moveY: 0,
   };
 
   private readonly rightPointerActions = new Map<number, ActionId>();
@@ -95,10 +92,15 @@ export class TouchVirtualPadProvider implements IInputProvider {
     };
   }
 
-  public injectPointer(type: 'down' | 'move' | 'up', pointerId: number, clientX: number, clientY: number): void {
-    if (type === 'down') this.handleDown(pointerId, clientX, clientY);
-    else if (type === 'move') this.handleMove(pointerId, clientX, clientY);
+  public injectPointer(type: 'down' | 'move' | 'up', pointerId: number, stageX: number, stageY: number): void {
+    if (type === 'down') this.handleDown(pointerId, stageX, stageY);
+    else if (type === 'move') this.handleMove(pointerId, stageX, stageY);
     else this.handleUp(pointerId);
+  }
+
+  public injectClientPointer(type: 'down' | 'move' | 'up', pointerId: number, clientX: number, clientY: number): void {
+    const pt = mapClientPointToStage(clientX, clientY, this.viewport);
+    this.injectPointer(type, pointerId, pt.x, pt.y);
   }
 
   public sampleInto(out: RawDeviceSample): void {
@@ -233,12 +235,14 @@ export class TouchVirtualPadProvider implements IInputProvider {
   private readonly onPointerDown = (ev: PointerEvent): void => {
     if (isUiButtonElement(ev.target)) return;
     if (ev.pointerType !== 'touch' && ev.pointerType !== 'pen' && !this.isMobileTouchViewport) return;
-    this.handleDown(ev.pointerId, ev.clientX, ev.clientY);
+    const pt = mapClientPointToStage(ev.clientX, ev.clientY, this.viewport);
+    this.handleDown(ev.pointerId, pt.x, pt.y);
   };
 
   private readonly onPointerMove = (ev: PointerEvent): void => {
     if (ev.pointerId !== this.stickPointerId && !this.rightPointerActions.has(ev.pointerId)) return;
-    this.handleMove(ev.pointerId, ev.clientX, ev.clientY);
+    const pt = mapClientPointToStage(ev.clientX, ev.clientY, this.viewport);
+    this.handleMove(ev.pointerId, pt.x, pt.y);
   };
 
   private readonly onPointerUp = (ev: PointerEvent): void => { this.handleUp(ev.pointerId); };

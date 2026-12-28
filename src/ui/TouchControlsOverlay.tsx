@@ -153,8 +153,8 @@ export function TouchControlsOverlay({ touchHud: externalHud }: TouchControlsOve
       })}
       {recycleHint && (() => {
         const actBtn = buttons.find((b) => b.action === 'interact');
-        const cx = actBtn ? actBtn.centerX - 88 : 520;
-        const cy = actBtn ? actBtn.centerY - 12 : 240;
+        const cx = Math.max(96, actBtn ? actBtn.centerX - 104 : 460);
+        const cy = Math.max(64, actBtn ? actBtn.centerY - 12 : 240);
         return (
           <button
             type="button"

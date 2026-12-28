@@ -4,17 +4,11 @@ import { EventBus, type ViewportSnapshotPayload } from './EventBus';
 
 export interface GameAppConfig {
   readonly parentId: string;
+  readonly stageElementId?: string;
   readonly scenes: Phaser.Types.Scenes.SceneType[];
-  readonly computeViewportSnapshot: (
-    cssWidth: number,
-    cssHeight: number,
-    rawDpr: number
-  ) => ViewportSnapshotPayload;
-  readonly checkPortraitLocked: (
-    cssWidth: number,
-    cssHeight: number,
-    hasTouch: boolean
-  ) => boolean;
+  readonly sampleViewportSnapshot: () => ViewportSnapshotPayload;
+  readonly applyStagePresentation?: (stageEl: HTMLElement | null, snap: ViewportSnapshotPayload) => void;
+  readonly tryLockNativeLandscape?: () => void;
 }
 
 declare global {
@@ -24,21 +18,28 @@ declare global {
 }
 
 /**
- * Phaser.Game WebGL 实例工厂与自适应视口生命周期总控。
- * 遵循 core 层单向依赖原则，由入口注入视口计算纯函数与场景列表。
+ * Phaser.Game WebGL 实例工厂与自适应横屏舞台生命周期总控（src/core/GameApp.ts）。
+ * 遵循 core 层单向依赖原则，由入口注入设备视口采样器、舞台旋转变换器与场景列表。
  */
 export class GameApp {
   public readonly game: Phaser.Game;
   private readonly config: GameAppConfig;
+  private readonly stageEl: HTMLElement | null;
   private lastSnapshot: ViewportSnapshotPayload;
-  private lastPortraitLocked = false;
+  private settledResizeTimer: ReturnType<typeof setTimeout> | null = null;
+  private settledRafId = 0;
 
   public constructor(config: GameAppConfig) {
     this.config = config;
+    this.stageEl =
+      typeof document !== 'undefined'
+        ? document.getElementById(config.stageElementId ?? 'app-stage')
+        : null;
     this.assertWebGLSupport();
 
-    const initialSnap = this.sampleViewportSnapshot();
+    const initialSnap = config.sampleViewportSnapshot();
     this.lastSnapshot = initialSnap;
+    this.config.applyStagePresentation?.(this.stageEl, initialSnap);
 
     this.game = new Phaser.Game({
       type: Phaser.WEBGL,
@@ -47,9 +48,7 @@ export class GameApp {
       height: initialSnap.logicalHeight,
       backgroundColor: PALETTE_VOID_HEX,
       banner: false,
-      audio: {
-        noAudio: true,
-      },
+      audio: { noAudio: true },
       render: {
         pixelArt: true,
         antialias: false,
@@ -72,11 +71,16 @@ export class GameApp {
     });
 
     this.applyCanvasPresentation(initialSnap);
-    this.syncOrientationState(true);
+    EventBus.emit('system:orientation_lock_changed', { isPortraitLocked: false });
+    EventBus.emit('ui:command:set_orientation_pause', { paused: false });
     EventBus.emit('system:viewport_changed', initialSnap);
 
     window.addEventListener('resize', this.handleWindowResize, { passive: true });
-    window.addEventListener('orientationchange', this.handleWindowResize, { passive: true });
+    window.addEventListener('orientationchange', this.handleOrientationSettledResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', this.handleWindowResize, { passive: true });
+    window.visualViewport?.addEventListener('scroll', this.handleWindowResize, { passive: true });
+    window.screen?.orientation?.addEventListener?.('change', this.handleOrientationSettledResize);
+    window.addEventListener('pointerdown', this.handleGestureOrientationHint, { passive: true, capture: true });
     window.__QC_GAME_APP__ = this;
   }
 
@@ -85,7 +89,7 @@ export class GameApp {
   }
 
   public get isPortraitLocked(): boolean {
-    return this.lastPortraitLocked;
+    return false;
   }
 
   public refreshViewport(): void {
@@ -94,44 +98,53 @@ export class GameApp {
 
   public destroy(): void {
     window.removeEventListener('resize', this.handleWindowResize);
-    window.removeEventListener('orientationchange', this.handleWindowResize);
+    window.removeEventListener('orientationchange', this.handleOrientationSettledResize);
+    window.visualViewport?.removeEventListener('resize', this.handleWindowResize);
+    window.visualViewport?.removeEventListener('scroll', this.handleWindowResize);
+    window.screen?.orientation?.removeEventListener?.('change', this.handleOrientationSettledResize);
+    window.removeEventListener('pointerdown', this.handleGestureOrientationHint, true);
+    if (this.settledResizeTimer) clearTimeout(this.settledResizeTimer);
+    if (this.settledRafId) window.cancelAnimationFrame(this.settledRafId);
     this.game.destroy(true);
   }
 
   private readonly handleWindowResize = (): void => {
-    const snap = this.sampleViewportSnapshot();
+    const snap = this.config.sampleViewportSnapshot();
     const sizeChanged =
       snap.logicalWidth !== this.lastSnapshot.logicalWidth ||
       snap.logicalHeight !== this.lastSnapshot.logicalHeight;
 
     this.lastSnapshot = snap;
+    this.config.applyStagePresentation?.(this.stageEl, snap);
     if (sizeChanged) {
       this.game.scale.resize(snap.logicalWidth, snap.logicalHeight);
     }
     this.applyCanvasPresentation(snap);
-    this.syncOrientationState(false);
     EventBus.emit('system:viewport_changed', snap);
   };
 
-  private sampleViewportSnapshot(): ViewportSnapshotPayload {
-    const cssWidth = Math.max(window.innerWidth || 640, 1);
-    const cssHeight = Math.max(window.innerHeight || 360, 1);
-    const dpr = window.devicePixelRatio || 1;
-    return this.config.computeViewportSnapshot(cssWidth, cssHeight, dpr);
-  }
+  /**
+   * iOS Safari 与部分安卓 WebView 在旋转后 1~2 帧才更新 visualViewport 与 env(safe-area-inset-*)，
+   * 立即刷新一次并在 rAF + 160ms 后复测，彻底消除旋转后半截黑边或安全区滞后。
+   */
+  private readonly handleOrientationSettledResize = (): void => {
+    this.handleWindowResize();
+    if (this.settledRafId) window.cancelAnimationFrame(this.settledRafId);
+    this.settledRafId = window.requestAnimationFrame(() => {
+      this.settledRafId = 0;
+      this.handleWindowResize();
+    });
+    if (this.settledResizeTimer) clearTimeout(this.settledResizeTimer);
+    this.settledResizeTimer = setTimeout(() => {
+      this.settledResizeTimer = null;
+      this.handleWindowResize();
+    }, 160);
+  };
 
-  private syncOrientationState(forceEmit: boolean): void {
-    const cssWidth = Math.max(window.innerWidth || 640, 1);
-    const cssHeight = Math.max(window.innerHeight || 360, 1);
-    const hasTouch = (navigator.maxTouchPoints ?? 0) > 0 || 'ontouchstart' in window;
-    const locked = this.config.checkPortraitLocked(cssWidth, cssHeight, hasTouch);
-
-    if (forceEmit || locked !== this.lastPortraitLocked) {
-      this.lastPortraitLocked = locked;
-      EventBus.emit('system:orientation_lock_changed', { isPortraitLocked: locked });
-      EventBus.emit('ui:command:set_orientation_pause', { paused: locked });
-    }
-  }
+  private readonly handleGestureOrientationHint = (ev: PointerEvent): void => {
+    if (ev.pointerType !== 'touch' || !this.lastSnapshot.isVirtualLandscape) return;
+    this.config.tryLockNativeLandscape?.();
+  };
 
   private applyCanvasPresentation(snap: ViewportSnapshotPayload): void {
     const canvas = this.game.canvas;

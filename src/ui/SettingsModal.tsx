@@ -56,9 +56,9 @@ export function SettingsModal({ open, initialTab, audio, profileVersion: _pv, on
       data-testid="settings-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade max-w-3xl w-full max-h-[92vh] flex flex-col">
+      <div class="qc-panel qc-anim-fade max-w-3xl w-full max-h-full flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2817] px-4 py-3">
           <div>
             <div class="text-[9px] tracking-[0.24em] text-[#E0AE53] uppercase">
@@ -139,7 +139,7 @@ export function SettingsModal({ open, initialTab, audio, profileVersion: _pv, on
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div class="grid grid-cols-1 @[560px]/stage:grid-cols-2 gap-1.5">
                 {REBINDABLE_ACTION_ROWS.map((row) => {
                   const isCapturing = capturingAction === row.action;
                   const keyLabel = formatKeyCodeLabel(settings.keybinds[row.action]?.[0]);

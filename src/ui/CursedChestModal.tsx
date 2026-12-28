@@ -34,9 +34,9 @@ export function CursedChestModal({ payload }: CursedChestModalProps) {
       data-testid="cursed-chest-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/90 flex items-center justify-center p-4"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/90 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="max-w-md w-full bg-[#11131C] border-2 border-[#A855F7] p-4 shadow-[0_0_28px_rgba(168,85,247,0.45)] text-[#E8EFF5] flex flex-col gap-3">
+      <div class="max-w-md w-full max-h-full overflow-y-auto qc-scroll-region bg-[#11131C] border-2 border-[#A855F7] p-4 shadow-[0_0_28px_rgba(168,85,247,0.45)] text-[#E8EFF5] flex flex-col gap-3">
         <div class="text-[10px] tracking-[0.2em] text-[#A855F7] uppercase font-bold">
           CURSED RELIQUARY VAULT · 受诅咒秘库契约
         </div>

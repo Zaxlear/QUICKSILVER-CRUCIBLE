@@ -44,12 +44,10 @@ import { WeaponCompareModal } from './WeaponCompareModal';
 
 export interface UiOverlayInitialState {
   readonly initialViewport: ViewportSnapshotPayload;
-  readonly initialPortraitLocked: boolean;
 }
 
-export function UiOverlayRoot({ initialViewport, initialPortraitLocked }: UiOverlayInitialState) {
+export function UiOverlayRoot({ initialViewport }: UiOverlayInitialState) {
   const [viewport, setViewport] = useState<ViewportSnapshotPayload>(initialViewport);
-  const [isPortraitLocked, setIsPortraitLocked] = useState(initialPortraitLocked);
   const [titleState, setTitleState] = useState({ active: true, hasActiveRun: false });
   const [settlement, setSettlement] = useState<RunRecordEntry | null>(null);
   const [metaOverlay, setMetaOverlay] = useState<MetaOverlayKind>('NONE');
@@ -101,10 +99,6 @@ export function UiOverlayRoot({ initialViewport, initialPortraitLocked }: UiOver
     };
     const unbinds = [
       EventBus.on('system:viewport_changed', setViewport),
-      EventBus.on('system:orientation_lock_changed', ({ isPortraitLocked: locked }) => {
-        setIsPortraitLocked(locked);
-        EventBus.emit('ui:command:set_orientation_pause', { paused: locked });
-      }),
       EventBus.on('system:showcase_state_changed', setShowcase),
       EventBus.on('ui:title_state_changed', (st) => { setTitleState(st); if (st.active) { setMinimap(null); setMetaOverlay('NONE'); } }),
       EventBus.on('ui:settlement_opened', (rec) => { setSettlement(rec); if (rec) setMetaOverlay('NONE'); }),
@@ -178,12 +172,14 @@ export function UiOverlayRoot({ initialViewport, initialPortraitLocked }: UiOver
       {showGameplayHud && (
         <div
           data-testid="ui-safe-frame"
+          data-device-cutout={viewport.cutoutKind}
+          data-orientation-mode={viewport.orientationMode}
           class="relative w-full h-full flex flex-col justify-between box-border text-[#E8EFF5]"
           style={{
-            paddingTop: `max(env(safe-area-inset-top, 0px), ${top}px)`,
-            paddingRight: `max(env(safe-area-inset-right, 0px), ${right}px)`,
-            paddingBottom: `max(env(safe-area-inset-bottom, 0px), ${bottom}px)`,
-            paddingLeft: `max(env(safe-area-inset-left, 0px), ${left}px)`,
+            paddingTop: `${top}px`,
+            paddingRight: `${right}px`,
+            paddingBottom: `${bottom}px`,
+            paddingLeft: `${left}px`,
           }}
         >
           <div class="flex items-start justify-between gap-2">
@@ -219,7 +215,7 @@ export function UiOverlayRoot({ initialViewport, initialPortraitLocked }: UiOver
       <MetaModalsLayer
         metaOverlay={metaOverlay} codexTab={codexTab} archiveTab={archiveTab}
         recordsTab={recordsTab} settingsTab={settingsTab} audioState={audioState}
-        profileVersion={profileVer} isPortraitLocked={isPortraitLocked} onCloseMeta={closeMetaOverlay}
+        profileVersion={profileVer} onCloseMeta={closeMetaOverlay}
       />
       <WeaponCompareModal payload={compareModal} />
       <SkillCompareModal payload={skillModal} />
@@ -232,7 +228,7 @@ export function UiOverlayRoot({ initialViewport, initialPortraitLocked }: UiOver
       <AuthSyncDrawer syncStatus={syncStatus} compactMobileMode={isTouchModeVisible} />
       <SaveConflictModal payload={conflictModal} />
       <RunSettlementModal record={settlement} />
-      {showGameplayHud && !isPortraitLocked && !anyModalBlocking && <TouchControlsOverlay />}
+      {showGameplayHud && !anyModalBlocking && <TouchControlsOverlay />}
     </>
   );
 }

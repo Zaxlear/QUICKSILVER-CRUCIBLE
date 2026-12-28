@@ -37,10 +37,10 @@ export function PauseAudioMenu({
       data-testid="pause-audio-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
       <div
-        class={`qc-panel qc-anim-fade w-full overflow-y-auto qc-scroll-region max-h-[92vh] flex flex-col gap-3 ${
+        class={`qc-panel qc-anim-fade w-full overflow-y-auto qc-scroll-region max-h-full flex flex-col gap-3 ${
           compactMobileMode ? 'max-w-xl p-3' : 'max-w-3xl p-4'
         }`}
       >
@@ -68,10 +68,10 @@ export function PauseAudioMenu({
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="grid grid-cols-1 @[640px]/stage:grid-cols-12 gap-3">
           <PauseBuildSummaryColumn combat={combat} />
 
-          <div class="md:col-span-5 flex flex-col gap-2">
+          <div class="@[640px]/stage:col-span-5 flex flex-col gap-2">
             <div class="qc-subpanel p-2.5 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[10px] font-bold text-[#38BDF8]">声学与体感</span>

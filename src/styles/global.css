@@ -19,11 +19,16 @@
   --qc-mercury: #38bdf8;
   --qc-crimson: #e11d48;
   --qc-emerald: #3ce682;
+  --qc-safe-top: env(safe-area-inset-top, 12px);
+  --qc-safe-right: env(safe-area-inset-right, 12px);
+  --qc-safe-bottom: env(safe-area-inset-bottom, 12px);
+  --qc-safe-left: env(safe-area-inset-left, 12px);
 }
 
 @layer base {
   html,
   body,
+  #app-stage,
   #game-root {
     background-color: #0b0c10;
   }
@@ -33,13 +38,19 @@
   }
 
   html,
+  body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+  }
+
+  html,
   body,
+  #app-stage,
   #game-root,
   #ui-root {
     margin: 0;
     padding: 0;
-    width: 100%;
-    height: 100%;
     overflow: hidden;
     touch-action: none;
     overscroll-behavior: none;
@@ -51,6 +62,32 @@
       'FusionPixel12', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
       'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', monospace;
     font-variant-numeric: tabular-nums;
+  }
+
+  #game-root,
+  #ui-root {
+    width: 100%;
+    height: 100%;
+  }
+
+  #app-stage {
+    container-name: stage;
+    container-type: size;
+    will-change: transform;
+  }
+
+  #qc-safe-area-probe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+    pointer-events: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
   }
 
   * {
@@ -82,6 +119,22 @@
 .pixel-crisp {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+.qc-safe-pad {
+  padding-top: var(--qc-safe-top, 12px);
+  padding-right: var(--qc-safe-right, 12px);
+  padding-bottom: var(--qc-safe-bottom, 12px);
+  padding-left: var(--qc-safe-left, 12px);
+  box-sizing: border-box;
+}
+
+.qc-modal-backdrop {
+  padding-top: max(10px, var(--qc-safe-top, 10px));
+  padding-right: max(12px, var(--qc-safe-right, 12px));
+  padding-bottom: max(10px, var(--qc-safe-bottom, 10px));
+  padding-left: max(12px, var(--qc-safe-left, 12px));
+  box-sizing: border-box;
 }
 
 .qc-panel {
@@ -125,6 +178,10 @@
 .qc-scroll-region {
   overscroll-behavior: contain;
   touch-action: pan-y;
+}
+
+#app-stage[data-orientation-mode='virtual-landscape'] .qc-scroll-region {
+  touch-action: pan-x pan-y;
 }
 
 @keyframes qcFadeIn {

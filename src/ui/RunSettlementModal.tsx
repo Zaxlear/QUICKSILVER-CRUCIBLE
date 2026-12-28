@@ -84,10 +84,10 @@ export function RunSettlementModal({ record }: RunSettlementModalProps) {
       data-testid="run-settlement-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/92 flex items-center justify-center p-3"
+      class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/92 flex items-center justify-center qc-modal-backdrop"
     >
       <div
-        class="qc-panel qc-anim-fade max-w-2xl w-full max-h-[94vh] overflow-y-auto qc-scroll-region p-5 flex flex-col gap-3.5"
+        class="qc-panel qc-anim-fade max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region p-5 flex flex-col gap-3.5"
         style={{ borderColor: accentHex }}
       >
         <div class="text-center border-b border-[#323954] pb-3">

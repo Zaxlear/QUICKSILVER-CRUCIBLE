@@ -108,8 +108,8 @@ export function ShopPurchaseModal({ payload }: ShopPurchaseModalProps) {
   if (!payload?.open) return null;
 
   return (
-    <div data-testid="shop-purchase-modal" role="dialog" aria-modal="true" class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-3">
-      <div class="max-w-3xl w-full max-h-[92vh] overflow-y-auto bg-[#11131C] border-2 border-[#C28B42] p-3.5 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
+    <div data-testid="shop-purchase-modal" role="dialog" aria-modal="true" class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop">
+      <div class="max-w-3xl w-full max-h-full overflow-y-auto qc-scroll-region bg-[#11131C] border-2 border-[#C28B42] p-3.5 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#323954] pb-2">
           <div>
             <div class="text-[10px] tracking-[0.18em] text-[#E0AE53] uppercase font-bold">

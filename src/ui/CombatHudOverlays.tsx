@@ -97,13 +97,13 @@ export function CombatHudOverlays({
         <div
           key={chapterCard.biomeId}
           data-testid="biome-chapter-card"
-          class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-30 qc-anim-chapter text-center max-w-lg w-[88%]"
+          class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-30 qc-anim-chapter text-center max-w-lg w-[84%]"
         >
           <div class="bg-[#0B0C10]/86 border-y-2 py-2.5 px-6 shadow-2xl" style={{ borderColor: chapterCard.accentHex }}>
             <div class="text-[9px] tracking-[0.3em] uppercase" style={{ color: chapterCard.accentHex }}>
               {chapterCard.chapterNumZh} · {chapterCard.subtitleEn}
             </div>
-            <div class="text-lg sm:text-xl font-bold text-[#F8FAFC] tracking-[0.16em] mt-0.5 qc-title-shadow">
+            <div class="text-lg @[640px]/stage:text-xl font-bold text-[#F8FAFC] tracking-[0.16em] mt-0.5 qc-title-shadow">
               {chapterCard.titleZh}
             </div>
             {!compactMobileMode && (
@@ -124,7 +124,7 @@ export function CombatHudOverlays({
             class="px-4 py-1 bg-[#0B0C10]/90 border-2 shadow-2xl"
             style={{ borderColor: callout.accentHex }}
           >
-            <div class="text-sm sm:text-base font-bold tracking-[0.16em]" style={{ color: callout.accentHex }}>
+            <div class="text-sm @[640px]/stage:text-base font-bold tracking-[0.16em]" style={{ color: callout.accentHex }}>
               ✦ {callout.labelZh} ✦
             </div>
             {callout.subLabelZh && (
@@ -138,7 +138,8 @@ export function CombatHudOverlays({
       {!isTitle && !anyModalOpen && momentum && (momentum.comboCount >= 2 || momentum.echoCritReady) && (
         <div
           data-testid="combat-momentum-widget"
-          class={`pointer-events-none fixed right-3 ${compactMobileMode ? 'top-20' : 'top-36'} z-25 flex flex-col items-end gap-1.5`}
+          class={`pointer-events-none fixed ${compactMobileMode ? 'top-20' : 'top-36'} z-25 flex flex-col items-end gap-1.5`}
+          style={{ right: 'max(12px, var(--qc-safe-right, 12px))' }}
         >
           {momentum.comboCount >= 2 && (
             <div class="bg-[#11131C]/90 border-r-4 border border-[#7A5128] border-r-[#FBBF24] px-2.5 py-1 text-right shadow-lg min-w-[96px]">
@@ -171,7 +172,8 @@ export function CombatHudOverlays({
         <div
           key={toast.id}
           data-testid="achievement-unlock-toast"
-          class="pointer-events-none fixed top-3 left-1/2 -translate-x-1/2 z-50 qc-anim-fade bg-[#11131C]/96 border-2 border-[#FBBF24] px-4 py-2 shadow-2xl flex items-center gap-2.5"
+          class="pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 qc-anim-fade bg-[#11131C]/96 border-2 border-[#FBBF24] px-4 py-2 shadow-2xl flex items-center gap-2.5"
+          style={{ top: 'max(10px, var(--qc-safe-top, 10px))' }}
         >
           <img src={UI_SEAL_URL} alt="成就印记" class="w-6 h-6 pixel-crisp" />
           <div>

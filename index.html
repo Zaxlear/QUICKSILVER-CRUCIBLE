@@ -17,20 +17,16 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180.png" />
     <title>QUICKSILVER CRUCIBLE | 水银坩埚</title>
   </head>
-  <body class="m-0 p-0 w-screen h-screen overflow-hidden touch-none select-none bg-[#0b0c10]">
-    <!-- WebGL 渲染容器 -->
-    <div id="game-root" class="fixed inset-0 z-0 overflow-hidden bg-[#0b0c10]"></div>
-    <!-- Preact 零着色器污染 UI 与触控热区层 -->
-    <div
-      id="ui-root"
-      class="fixed inset-0 z-10 pointer-events-none"
-      style="
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-right: env(safe-area-inset-right, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        padding-left: env(safe-area-inset-left, 0px);
-      "
-    ></div>
+  <body class="m-0 p-0 w-dvw h-dvh overflow-hidden touch-none select-none bg-[#0b0c10]">
+    <!-- 统一自适应横屏舞台容器（竖屏态自动无感旋转 90° 进入全屏横屏，绝不弹出锁屏提示） -->
+    <div id="app-stage" class="@container/stage fixed top-0 left-0 w-full h-full overflow-hidden bg-[#0b0c10]">
+      <!-- WebGL 渲染容器 -->
+      <div id="game-root" class="absolute inset-0 z-0 overflow-hidden bg-[#0b0c10]"></div>
+      <!-- Preact 零着色器污染 UI 与触控热区层 -->
+      <div id="ui-root" class="absolute inset-0 z-10 pointer-events-none"></div>
+    </div>
+    <!-- 物理屏幕安全区实时探针（独立于旋转舞台，精确测量 OS env(safe-area-inset-*)） -->
+    <div id="qc-safe-area-probe" aria-hidden="true"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

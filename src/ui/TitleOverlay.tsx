@@ -71,7 +71,7 @@ export function TitleOverlay({
   return (
     <div
       data-testid="title-screen-overlay"
-      class="pointer-events-auto fixed inset-0 z-25 flex flex-col justify-between p-4 sm:p-8"
+      class="pointer-events-auto fixed inset-0 z-25 flex flex-col justify-between qc-safe-pad"
       style={{
         background:
           'linear-gradient(95deg, rgba(11,12,16,0.92) 0%, rgba(11,12,16,0.70) 42%, rgba(11,12,16,0.18) 76%, rgba(11,12,16,0.52) 100%)',
@@ -106,13 +106,13 @@ export function TitleOverlay({
       </div>
 
       {/* 主体左侧：哥特暗黑炼金大标题、诗意副题与完整入口矩阵 */}
-      <div class={`flex flex-col ${compactMobileMode ? 'gap-2 max-w-md' : 'gap-4 max-w-lg'} my-auto`}>
+      <div class={`flex flex-col ${compactMobileMode ? 'gap-2 max-w-[420px]' : 'gap-4 max-w-lg'} my-auto`}>
         <div>
           <div class="text-[10px] tracking-[0.34em] text-[#E0AE53] uppercase mb-1">
             QUICKSILVER CRUCIBLE · DARK ALCHEMY ROGUELITE
           </div>
           <h1
-            class={`${compactMobileMode ? 'text-2xl' : 'text-4xl sm:text-5xl'} font-bold tracking-[0.14em] text-[#F8FAFC] qc-title-shadow leading-none`}
+            class={`${compactMobileMode ? 'text-2xl' : 'text-4xl @[640px]/stage:text-5xl'} font-bold tracking-[0.14em] text-[#F8FAFC] qc-title-shadow leading-none`}
           >
             水银坩埚
           </h1>
@@ -129,7 +129,7 @@ export function TitleOverlay({
               data-ui-interactive="true"
               data-testid="btn-title-resume-run"
               onClick={() => EventBus.emit('ui:command:start_from_title', { mode: 'RESUME' })}
-              class="cursor-pointer w-full sm:w-80 py-2.5 px-4 bg-[#12332F]/95 hover:bg-[#184842] border-2 border-[#3CE682] text-left flex items-center justify-between shadow-xl transition-colors"
+              class={`cursor-pointer ${compactMobileMode ? 'w-72 py-2 px-3' : 'w-80 py-2.5 px-4'} max-w-full bg-[#12332F]/95 hover:bg-[#184842] border-2 border-[#3CE682] text-left flex items-center justify-between shadow-xl transition-colors`}
             >
               <span class="text-sm font-bold text-[#F8FAFC] tracking-wider">✦ 继续未竟轮回</span>
               <span class="qc-kbd">ENTER</span>
@@ -141,7 +141,7 @@ export function TitleOverlay({
             data-ui-interactive="true"
             data-testid="btn-title-depart"
             onClick={() => EventBus.emit('ui:command:open_departure_modal', { open: true })}
-            class="cursor-pointer w-full sm:w-80 py-2.5 px-4 bg-[#3D2817]/95 hover:bg-[#593A1E] border-2 border-[#FBBF24] text-left flex items-center justify-between shadow-xl transition-colors"
+            class={`cursor-pointer ${compactMobileMode ? 'w-72 py-2 px-3' : 'w-80 py-2.5 px-4'} max-w-full bg-[#3D2817]/95 hover:bg-[#593A1E] border-2 border-[#FBBF24] text-left flex items-center justify-between shadow-xl transition-colors`}
           >
             <span class="text-sm font-bold text-[#FBBF24] tracking-wider">
               ⚔ {hasActiveRun ? '择器重开轮回' : '启程 · 择器入炉'}
@@ -149,7 +149,7 @@ export function TitleOverlay({
             <span class="qc-kbd">{hasActiveRun ? '点击' : 'ENTER'}</span>
           </button>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 w-full sm:w-[420px]">
+          <div class={`grid grid-cols-3 gap-1.5 max-w-full ${compactMobileMode ? 'w-[390px]' : 'w-[420px]'}`}>
             <button
               type="button"
               data-ui-interactive="true"
@@ -195,7 +195,7 @@ export function TitleOverlay({
               data-ui-interactive="true"
               data-testid="btn-title-settings"
               onClick={() => EventBus.emit('ui:command:open_settings_modal', { open: true, tab: 'GAMEPLAY' })}
-              class="cursor-pointer py-1.5 px-2.5 bg-[#11131C]/90 hover:bg-[#1E2233] border border-[#414A6B] hover:border-[#E0AE53] text-[11px] text-[#E8EFF5] flex items-center justify-between col-span-2 sm:col-span-2"
+              class="cursor-pointer py-1.5 px-2.5 bg-[#11131C]/90 hover:bg-[#1E2233] border border-[#414A6B] hover:border-[#E0AE53] text-[11px] text-[#E8EFF5] flex items-center justify-between col-span-2"
             >
               <span>设置、键位与声学</span>
               <span class="qc-kbd">O</span>

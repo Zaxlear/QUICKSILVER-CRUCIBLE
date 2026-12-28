@@ -59,14 +59,18 @@ export class ActionMap implements IInputReader {
 
     const isMobileTier = initialViewport.tier === 'TIER_3_MOBILE_EXPAND';
     this.currentDevice = isMobileTier ? 'TOUCH' : 'KEYBOARD_MOUSE';
+    this.keyboardMouse.setViewport(initialViewport);
     this.keyboardMouse.setSuppressMouseButtons(isMobileTier);
 
     this.unbindViewport = EventBus.on('system:viewport_changed', (vp) => {
       this.touchPad.updateViewport(vp);
+      this.keyboardMouse.setViewport(vp);
       const mobile = vp.tier === 'TIER_3_MOBILE_EXPAND';
       this.keyboardMouse.setSuppressMouseButtons(mobile);
       if (mobile && this.currentDevice !== 'TOUCH') {
         this.switchDevice('TOUCH');
+      } else if (!mobile && vp.cutoutKind === 'DESKTOP' && this.currentDevice === 'TOUCH') {
+        this.switchDevice('KEYBOARD_MOUSE');
       }
       this.publishTouchHud();
     });

@@ -1,4 +1,3 @@
-import { MOBILE_HOME_SAFE_BOTTOM_PX, MOBILE_LANDSCAPE_SAFE_X_PX } from '../core/Constants';
 import type { ViewportSnapshotPayload } from '../core/EventBus';
 import {
   ERGONOMIC_TOUCH_ARC_SPECS,
@@ -16,19 +15,23 @@ export interface StickDriftState {
   moveY: number;
 }
 
+const MIN_TOUCH_EDGE_X_PX = 16;
+const MIN_TOUCH_EDGE_BOTTOM_PX = 14;
+
 /**
  * 触控人体工学弧形按键几何布局与 48px 跟手漂移摇杆纯数学求解器。
- * 独立于 DOM 事件监听，供 TouchVirtualPadProvider 与单元测试直接调用。
+ * 完全遵循 ViewportSnapshotPayload.safeInsets（已按设备型号避让灵动岛/刘海/安卓挖空摄像头及虚拟横屏旋转映射）。
  */
 export function computeRestingStickOrigin(viewport: ViewportSnapshotPayload): {
   readonly x: number;
   readonly y: number;
 } {
-  const leftSafe = Math.max(viewport.safeInsets.left, MOBILE_LANDSCAPE_SAFE_X_PX);
-  const bottomSafe = Math.max(viewport.safeInsets.bottom, MOBILE_HOME_SAFE_BOTTOM_PX);
+  const leftSafe = Math.max(viewport.safeInsets.left, MIN_TOUCH_EDGE_X_PX);
+  const bottomSafe = Math.max(viewport.safeInsets.bottom, MIN_TOUCH_EDGE_BOTTOM_PX);
+  const topFloor = Math.max(120, viewport.safeInsets.top + 88);
   return {
     x: leftSafe + 68,
-    y: Math.max(120, viewport.cssHeight - bottomSafe - 72),
+    y: Math.max(topFloor, viewport.cssHeight - bottomSafe - 72),
   };
 }
 
@@ -38,14 +41,13 @@ export function clampInitialStickSpawn(
   rawY: number
 ): { readonly x: number; readonly y: number } {
   const splitX = viewport.cssWidth * TOUCH_PAD_METRICS.LEFT_ZONE_WIDTH_RATIO;
-  const leftSafe = Math.max(viewport.safeInsets.left, 24) + 32;
+  const leftSafe = Math.max(viewport.safeInsets.left, MIN_TOUCH_EDGE_X_PX) + 32;
+  const topLimit = Math.max(72, viewport.safeInsets.top + 56);
   const bottomLimit =
-    viewport.cssHeight -
-    Math.max(viewport.safeInsets.bottom, MOBILE_HOME_SAFE_BOTTOM_PX) -
-    32;
+    viewport.cssHeight - Math.max(viewport.safeInsets.bottom, MIN_TOUCH_EDGE_BOTTOM_PX) - 32;
   return {
-    x: Math.max(leftSafe, Math.min(splitX - 36, rawX)),
-    y: Math.max(72, Math.min(bottomLimit, rawY)),
+    x: Math.max(leftSafe, Math.min(Math.max(leftSafe, splitX - 36), rawX)),
+    y: Math.max(topLimit, Math.min(Math.max(topLimit, bottomLimit), rawY)),
   };
 }
 
@@ -53,21 +55,32 @@ export function buildErgonomicArcButtons(
   viewport: ViewportSnapshotPayload,
   isPressedFn: (action: ActionId) => boolean
 ): TouchButtonHudItem[] {
-  const rightSafe = Math.max(viewport.safeInsets.right, MOBILE_LANDSCAPE_SAFE_X_PX);
-  const bottomSafe = Math.max(viewport.safeInsets.bottom, MOBILE_HOME_SAFE_BOTTOM_PX);
+  const rightSafe = Math.max(viewport.safeInsets.right, MIN_TOUCH_EDGE_X_PX);
+  const bottomSafe = Math.max(viewport.safeInsets.bottom, MIN_TOUCH_EDGE_BOTTOM_PX);
   const anchorX = viewport.cssWidth - rightSafe;
   const anchorY = viewport.cssHeight - bottomSafe;
 
-  return ERGONOMIC_TOUCH_ARC_SPECS.map((spec) => ({
-    action: spec.action,
-    label: spec.label,
-    centerX: Math.round(anchorX - spec.offsetRightPx),
-    centerY: Math.round(anchorY - spec.offsetBottomPx),
-    radiusPx: spec.radiusPx,
-    spriteSlot: spec.spriteSlot,
-    pressed: isPressedFn(spec.action),
-    accentRole: spec.accentRole,
-  }));
+  // 在 360px 矮屏安卓（如 Galaxy S24 800×360）上自适应缩放弧度，防止顶键与右上小地图碰撞
+  const usableH = Math.max(240, viewport.cssHeight - viewport.safeInsets.top - bottomSafe);
+  const arcScale = viewport.cssHeight >= 385 ? 1 : Math.max(0.84, Math.min(1, usableH / 355));
+
+  return ERGONOMIC_TOUCH_ARC_SPECS.map((spec) => {
+    const radiusPx = Math.max(15, Math.round(spec.radiusPx * arcScale));
+    const offsetRight = Math.round(spec.offsetRightPx * arcScale);
+    const offsetBottom = Math.round(spec.offsetBottomPx * arcScale);
+    const centerX = Math.min(anchorX - radiusPx, Math.round(anchorX - offsetRight));
+    const centerY = Math.min(anchorY - radiusPx, Math.round(anchorY - offsetBottom));
+    return {
+      action: spec.action,
+      label: spec.label,
+      centerX,
+      centerY,
+      radiusPx,
+      spriteSlot: spec.spriteSlot,
+      pressed: isPressedFn(spec.action),
+      accentRole: spec.accentRole,
+    };
+  });
 }
 
 export function solveFloatingStickStep(

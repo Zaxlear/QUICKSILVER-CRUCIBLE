@@ -1,13 +1,12 @@
 /**
  * 元进度弹窗集合与共享 UI 辅助常量（src/ui/MetaModalsLayer.tsx，严格 <= 80 行）：
- * 统一挂载启程选器、炼金秘录、熔炉档案、轮回纪事、设置键位与竖屏星盘锁。
+ * 统一挂载启程选器、炼金秘录、熔炉档案、轮回纪事与设置键位面板。
  */
 
 import type { AudioTelemetrySnapshot, PlayerCombatHudSnapshot } from '../core/EventBus';
 import { ArchiveModal, type ArchiveTabId } from './ArchiveModal';
 import { CodexModal, type CodexTabId } from './CodexModal';
 import { DepartureModal } from './DepartureModal';
-import { PortraitLockOverlay } from './PortraitLockOverlay';
 import { RecordsModal, type RecordsTabId } from './RecordsModal';
 import { SettingsModal, type SettingsTabId } from './SettingsModal';
 
@@ -36,13 +35,12 @@ export interface MetaModalsLayerProps {
   readonly settingsTab: SettingsTabId;
   readonly audioState: AudioTelemetrySnapshot;
   readonly profileVersion: number;
-  readonly isPortraitLocked: boolean;
   readonly onCloseMeta: () => void;
 }
 
 export function MetaModalsLayer({
   metaOverlay, codexTab, archiveTab, recordsTab, settingsTab,
-  audioState, profileVersion, isPortraitLocked, onCloseMeta,
+  audioState, profileVersion, onCloseMeta,
 }: MetaModalsLayerProps) {
   return (
     <>
@@ -51,7 +49,6 @@ export function MetaModalsLayer({
       <ArchiveModal open={metaOverlay === 'ARCHIVE'} initialTab={archiveTab} profileVersion={profileVersion} onClose={onCloseMeta} />
       <RecordsModal open={metaOverlay === 'RECORDS'} initialTab={recordsTab} profileVersion={profileVersion} onClose={onCloseMeta} />
       <SettingsModal open={metaOverlay === 'SETTINGS'} initialTab={settingsTab} audio={audioState} profileVersion={profileVersion} onClose={onCloseMeta} />
-      <PortraitLockOverlay locked={isPortraitLocked} />
     </>
   );
 }

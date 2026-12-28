@@ -141,4 +141,64 @@ describe('Milestone 3 — Multi-Device ActionMap, Sub-Frame Latch & Ergonomic To
     expect(actionMap.wasJustPressed('dodge')).toBe(true);
     expect(actionMap.isHeld('dodge')).toBe(true);
   });
+
+  it('maps physical portrait client touches seamlessly in 90deg virtual landscape and fits compact 360px Android punch-hole screens', () => {
+    // 1. iPhone 15 Pro 竖屏 (393x852) 自动切换为 852x393 虚拟横屏，测试物理屏幕坐标逆映射操控摇杆与 Slide-to-Cancel
+    const portraitVp = buildViewportSnapshot(393, 852, 3, {
+      userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148',
+      hasTouch: true,
+      envSafeInsets: { top: 59, right: 0, bottom: 34, left: 0 },
+    });
+    expect(portraitVp.isVirtualLandscape).toBe(true);
+    const touch = new TouchVirtualPadProvider(portraitVp, null);
+    const actionMap = new ActionMap(portraitVp, {
+      keyboardMouse: new KeyboardMouseProvider(null),
+      gamepad: new GamepadProvider(() => []),
+      touchPad: touch,
+    });
+    const hud = touch.buildHudSnapshot('TOUCH');
+    expect(hud.visible).toBe(true);
+    expect(hud.stick.originX).toBeGreaterThanOrEqual(59 + 60);
+
+    // 舞台局部 (lx, ly) -> 物理竖屏坐标 (clientX = 393 - ly, clientY = lx)
+    const toClient = (lx: number, ly: number) => ({ cx: portraitVp.physicalWidth - ly, cy: lx });
+    const stickDown = toClient(160, 260);
+    const stickDragRight = toClient(220, 260);
+    touch.injectClientPointer('down', 1, stickDown.cx, stickDown.cy);
+    touch.injectClientPointer('move', 1, stickDragRight.cx, stickDragRight.cy);
+    actionMap.sampleFixedTick();
+    expect(actionMap.moveX).toBeGreaterThan(0.8);
+
+    const atkBtn = hud.buttons.find((b) => b.action === 'attack_primary')!;
+    const rollBtn = hud.buttons.find((b) => b.action === 'dodge')!;
+    const atkClient = toClient(atkBtn.centerX, atkBtn.centerY);
+    const rollClient = toClient(rollBtn.centerX, rollBtn.centerY);
+    touch.injectClientPointer('down', 2, atkClient.cx, atkClient.cy);
+    actionMap.sampleFixedTick();
+    expect(actionMap.wasJustPressed('attack_primary')).toBe(true);
+    touch.injectClientPointer('move', 2, rollClient.cx, rollClient.cy);
+    actionMap.sampleFixedTick();
+    expect(actionMap.wasJustPressed('dodge')).toBe(true);
+
+    // 2. Samsung Galaxy S24 360x800 竖屏 -> 800x360 虚拟横屏，校验 38px 挖空摄像头避让且全部按键互不重叠
+    const s24Vp = buildViewportSnapshot(360, 800, 3, {
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 Mobile Safari/537.36',
+      hasTouch: true,
+    });
+    const s24Touch = new TouchVirtualPadProvider(s24Vp, null);
+    const s24Hud = s24Touch.buildHudSnapshot('TOUCH');
+    expect(s24Hud.stick.originX).toBeGreaterThanOrEqual(38 + 60);
+    for (let i = 0; i < s24Hud.buttons.length; i++) {
+      const b = s24Hud.buttons[i]!;
+      expect(b.centerX + b.radiusPx).toBeLessThanOrEqual(s24Vp.cssWidth - s24Vp.safeInsets.right);
+      expect(b.centerY + b.radiusPx).toBeLessThanOrEqual(s24Vp.cssHeight - s24Vp.safeInsets.bottom);
+      expect(b.centerY - b.radiusPx).toBeGreaterThanOrEqual(120);
+      for (let j = i + 1; j < s24Hud.buttons.length; j++) {
+        const other = s24Hud.buttons[j]!;
+        expect(Math.hypot(b.centerX - other.centerX, b.centerY - other.centerY)).toBeGreaterThan(
+          b.radiusPx + other.radiusPx
+        );
+      }
+    }
+  });
 });

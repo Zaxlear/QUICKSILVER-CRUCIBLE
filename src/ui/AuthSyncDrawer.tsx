@@ -27,10 +27,10 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
       data-testid="auth-sync-drawer"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/84 flex items-center justify-end p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/84 flex items-center justify-end qc-modal-backdrop"
     >
       <div
-        class={`qc-panel qc-anim-fade w-full h-full max-h-[94vh] overflow-y-auto qc-scroll-region flex flex-col gap-2.5 ${
+        class={`qc-panel qc-anim-fade w-full h-full max-h-full overflow-y-auto qc-scroll-region flex flex-col gap-2.5 ${
           compactMobileMode ? 'max-w-md p-2.5' : 'max-w-lg p-4'
         }`}
       >

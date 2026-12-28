@@ -41,9 +41,9 @@ export function RecordsModal({ open, initialTab, profileVersion: _pv, onClose }:
       data-testid="records-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-45 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade max-w-4xl w-full max-h-[92vh] flex flex-col">
+      <div class="qc-panel qc-anim-fade max-w-4xl w-full max-h-full flex flex-col">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3D2817] px-4 py-3">
           <div>
             <div class="text-[9px] tracking-[0.24em] text-[#3CE682] uppercase">

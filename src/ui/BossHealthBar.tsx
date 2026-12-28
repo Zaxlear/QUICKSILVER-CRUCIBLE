@@ -38,11 +38,12 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
         data-quicksilver-sea={String(Boolean(payload.quicksilverSeaActive))}
         class={`pointer-events-none fixed z-30 ${
           compactMobileMode
-            ? 'bottom-2 left-[44%] -translate-x-1/2 w-[352px] max-w-[42vw] px-2.5 py-1'
+            ? 'left-[44%] -translate-x-1/2 w-[352px] max-w-[46%] px-2.5 py-1'
             : 'top-3.5 left-1/2 -translate-x-1/2 w-[48%] max-w-xl px-3 py-1.5'
         } bg-[#0B0C10]/92 border-2 ${
           isPhase3 ? 'border-[#38BDF8]' : 'border-[#C28B42]'
         } shadow-2xl`}
+        style={compactMobileMode ? { bottom: 'max(8px, var(--qc-safe-bottom, 8px))' } : undefined}
       >
         <div class="flex items-center justify-between gap-2 mb-1">
           <div class="truncate">
@@ -129,9 +130,9 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
           data-testid="alkahest-choice-modal"
           role="dialog"
           aria-modal="true"
-          class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/88 flex items-center justify-center p-4"
+          class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/88 flex items-center justify-center qc-modal-backdrop"
         >
-          <div class="max-w-lg w-full bg-[#11131C] border-2 border-[#38BDF8] p-4 shadow-2xl text-[#E8EFF5]">
+          <div class="max-w-lg w-full max-h-full overflow-y-auto qc-scroll-region bg-[#11131C] border-2 border-[#38BDF8] p-4 shadow-2xl text-[#E8EFF5]">
             <div class="text-[10px] tracking-[0.22em] text-[#38BDF8] uppercase mb-1">
               PRIMA MATERIA CONVERGENCE · 原初质终局抉择
             </div>

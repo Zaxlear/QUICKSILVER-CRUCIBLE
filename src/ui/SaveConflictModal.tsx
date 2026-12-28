@@ -185,9 +185,9 @@ export function SaveConflictModal({ payload }: SaveConflictModalProps) {
       data-testid="save-conflict-modal"
       role="dialog"
       aria-modal="true"
-      class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/90 flex items-center justify-center p-2 sm:p-4"
+      class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/90 flex items-center justify-center qc-modal-backdrop"
     >
-      <div class="qc-panel qc-anim-fade w-full max-w-3xl max-h-[94vh] overflow-y-auto qc-scroll-region p-2.5 sm:p-4 flex flex-col gap-2">
+      <div class="qc-panel qc-anim-fade w-full max-w-3xl max-h-full overflow-y-auto qc-scroll-region p-2.5 @[640px]/stage:p-4 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2 border-b border-[#3D2817] pb-1.5">
           <div class="flex items-center gap-2">
             <img

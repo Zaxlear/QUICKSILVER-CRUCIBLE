@@ -3,9 +3,14 @@ import './styles/global.css';
 import { AudioDirector } from './audio/AudioDirector';
 import { GameApp } from './core/GameApp';
 import {
-  buildViewportSnapshot,
-  isPortraitOrientationLocked,
-} from './render/ViewportScaler';
+  requestHighEntropyDeviceHints,
+  sampleBrowserViewport,
+} from './render/BrowserViewportSampler';
+import {
+  applyStagePresentation,
+  tryLockNativeLandscape,
+} from './render/StagePresentationController';
+import { buildViewportSnapshot } from './render/ViewportScaler';
 import { BiomeRunScene } from './scenes/BiomeRunScene';
 import { BootScene } from './scenes/BootScene';
 import { BossArenaScene } from './scenes/BossArenaScene';
@@ -32,6 +37,7 @@ function registerPwaServiceWorker(): void {
 }
 
 function bootstrapCrucibleApp(): void {
+  const stageContainer = document.getElementById('app-stage');
   const uiContainer = document.getElementById('ui-root');
   const gameContainer = document.getElementById('game-root');
 
@@ -39,13 +45,21 @@ function bootstrapCrucibleApp(): void {
     throw new Error('Missing #game-root or #ui-root mount container in index.html');
   }
 
-  const cssWidth = Math.max(window.innerWidth || 640, 1);
-  const cssHeight = Math.max(window.innerHeight || 360, 1);
-  const dpr = window.devicePixelRatio || 1;
-  const hasTouch = (navigator.maxTouchPoints ?? 0) > 0 || 'ontouchstart' in window;
+  let deviceHints: { readonly uaModel?: string; readonly uaPlatform?: string } = {};
+  const sampleViewport = () => {
+    const sample = sampleBrowserViewport(window, deviceHints);
+    return buildViewportSnapshot(
+      sample.physicalWidth,
+      sample.physicalHeight,
+      sample.dpr,
+      sample.env
+    );
+  };
 
-  const initialViewport = buildViewportSnapshot(cssWidth, cssHeight, dpr);
-  const initialPortraitLocked = isPortraitOrientationLocked(cssWidth, cssHeight, hasTouch);
+  // 首帧挂载前立刻同步舞台旋转与硬件避让安全区，杜绝竖屏开屏闪烁
+  const initialViewport = sampleViewport();
+  applyStagePresentation(stageContainer, initialViewport);
+  tryLockNativeLandscape();
 
   const audioDirector = new AudioDirector();
   audioDirector.mount(window);
@@ -54,7 +68,6 @@ function bootstrapCrucibleApp(): void {
   render(
     h(UiOverlayRoot, {
       initialViewport,
-      initialPortraitLocked,
     }),
     uiContainer
   );
@@ -62,11 +75,19 @@ function bootstrapCrucibleApp(): void {
   void CloudSync.bootstrap(window);
   registerPwaServiceWorker();
 
-  new GameApp({
+  const app = new GameApp({
     parentId: 'game-root',
+    stageElementId: 'app-stage',
     scenes: [BootScene, PreloadScene, TitleScene, SanctumHubScene, BiomeRunScene, BossArenaScene],
-    computeViewportSnapshot: buildViewportSnapshot,
-    checkPortraitLocked: isPortraitOrientationLocked,
+    sampleViewportSnapshot: sampleViewport,
+    applyStagePresentation,
+    tryLockNativeLandscape,
+  });
+
+  // 异步拉取 Android Chrome 高熵 Client Hints 型号（突破 UA-Reduction 冻结），精准细化挖空摄像头避让
+  requestHighEntropyDeviceHints((hints) => {
+    deviceHints = hints;
+    app.refreshViewport();
   });
 }
 

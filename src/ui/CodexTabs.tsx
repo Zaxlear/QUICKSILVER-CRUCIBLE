@@ -20,7 +20,7 @@ import { WeaponPixelIcon } from './LoadoutSlotCards';
 export function CodexControlsTab() {
   const binds = PlayerProfile.settings.keybinds;
   return (
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-3">
       <div class="qc-subpanel p-3 space-y-2">
         <div class="text-xs font-bold text-[#FBBF24] border-b border-[#323954] pb-1">核心战斗法则</div>
         <div class="text-[10px] text-[#E8EFF5] leading-relaxed space-y-2">
@@ -69,7 +69,7 @@ export function CodexArsenalTab() {
       <div class="text-[10px] text-[#FBBF24] font-bold tracking-wider">
         十二件炼金兵器（已解锁 {unlockedWpns.size} / 12）
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-2">
         {ALL_WEAPON_IDS.map((wid) => {
           const w = WEAPON_CATALOG[wid];
           const unlocked = unlockedWpns.has(wid);
@@ -111,7 +111,7 @@ export function CodexArsenalTab() {
       <div class="text-[10px] text-[#A855F7] font-bold tracking-wider pt-2">
         六大主动炼金技艺（已解锁 {unlockedSkls.size} / 6）
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-2">
         {ALL_SKILL_IDS.map((sid) => {
           const s = SKILL_CATALOG[sid];
           const unlocked = unlockedSkls.has(sid);
@@ -138,7 +138,7 @@ export function CodexWorldTab() {
   const unlockedRunes = new Set(NarrativeStore.unlockedRunes);
   return (
     <div class="space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-2">
         {ALL_BIOME_IDS.map((bid) => {
           const b = BIOME_CATALOG[bid];
           const visited = reached.has(bid);
@@ -156,7 +156,7 @@ export function CodexWorldTab() {
         })}
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <div class="grid grid-cols-1 @[640px]/stage:grid-cols-2 gap-2">
         {Object.values(CRUCIBLE_OMEN_CATALOG).map((omen) => (
           <div key={omen.id} class="bg-[#161824] border border-[#593A1E] p-2.5">
             <div class="text-xs font-bold" style={{ color: omen.accentHex }}>{omen.titleZh}</div>
@@ -166,7 +166,7 @@ export function CodexWorldTab() {
         ))}
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div class="grid grid-cols-2 @[640px]/stage:grid-cols-4 gap-2">
         {ALL_RUNE_IDS.map((rid) => {
           const r = EXPLORATION_RUNES[rid];
           const has = unlockedRunes.has(rid);
