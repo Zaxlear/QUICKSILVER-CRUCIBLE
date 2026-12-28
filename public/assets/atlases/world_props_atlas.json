@@ -5,7 +5,7 @@
       "normalMap": "world_props_atlas_n.png",
       "format": "RGBA8888",
       "size": {
-        "w": 512,
+        "w": 256,
         "h": 256
       },
       "scale": 1,
@@ -13,22 +13,22 @@
         {
           "filename": "acid_bubble_warn_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 24
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
+            "y": 8,
             "w": 16,
-            "h": 24
+            "h": 16
           },
           "frame": {
-            "x": 278,
-            "y": 84,
+            "x": 42,
+            "y": 181,
             "w": 16,
-            "h": 24
+            "h": 16
           },
           "pivot": {
             "x": 0.5,
@@ -38,22 +38,22 @@
         {
           "filename": "acid_bubble_warn_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 24
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
+            "y": 4,
             "w": 16,
-            "h": 24
+            "h": 20
           },
           "frame": {
-            "x": 296,
-            "y": 84,
+            "x": 212,
+            "y": 135,
             "w": 16,
-            "h": 24
+            "h": 20
           },
           "pivot": {
             "x": 0.5,
@@ -63,22 +63,22 @@
         {
           "filename": "acid_geyser_jet_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 2,
+            "y": 2,
+            "w": 12,
+            "h": 62
           },
           "frame": {
-            "x": 88,
+            "x": 38,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 12,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -88,22 +88,22 @@
         {
           "filename": "acid_geyser_jet_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 2,
+            "y": 2,
+            "w": 12,
+            "h": 62
           },
           "frame": {
-            "x": 106,
+            "x": 52,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 12,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -113,22 +113,22 @@
         {
           "filename": "acid_pool_base",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 16
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
+            "y": 7,
             "w": 16,
-            "h": 16
+            "h": 9
           },
           "frame": {
-            "x": 2,
-            "y": 126,
+            "x": 34,
+            "y": 201,
             "w": 16,
-            "h": 16
+            "h": 9
           },
           "pivot": {
             "x": 0.5,
@@ -138,22 +138,22 @@
         {
           "filename": "blueprint_scroll_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 22
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 22
+            "x": 1,
+            "y": 2,
+            "w": 18,
+            "h": 18
           },
           "frame": {
-            "x": 314,
-            "y": 84,
-            "w": 20,
-            "h": 22
+            "x": 2,
+            "y": 181,
+            "w": 18,
+            "h": 18
           },
           "pivot": {
             "x": 0.5,
@@ -163,22 +163,22 @@
         {
           "filename": "blueprint_scroll_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 22
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 22
+            "x": 1,
+            "y": 2,
+            "w": 18,
+            "h": 18
           },
           "frame": {
-            "x": 336,
-            "y": 84,
-            "w": 20,
-            "h": 22
+            "x": 22,
+            "y": 181,
+            "w": 18,
+            "h": 18
           },
           "pivot": {
             "x": 0.5,
@@ -188,22 +188,22 @@
         {
           "filename": "conduit_coffin_active",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 40
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 40
+            "x": 2,
+            "y": 3,
+            "w": 20,
+            "h": 37
           },
           "frame": {
-            "x": 2,
-            "y": 84,
-            "w": 24,
-            "h": 40
+            "x": 70,
+            "y": 135,
+            "w": 20,
+            "h": 37
           },
           "pivot": {
             "x": 0.5,
@@ -213,22 +213,22 @@
         {
           "filename": "conduit_coffin_idle",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 40
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 40
+            "x": 2,
+            "y": 3,
+            "w": 20,
+            "h": 37
           },
           "frame": {
-            "x": 28,
-            "y": 84,
-            "w": 24,
-            "h": 40
+            "x": 92,
+            "y": 135,
+            "w": 20,
+            "h": 37
           },
           "pivot": {
             "x": 0.5,
@@ -238,22 +238,22 @@
         {
           "filename": "corridor_seal_arch",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 64
+            "x": 1,
+            "y": 1,
+            "w": 22,
+            "h": 62
           },
           "frame": {
-            "x": 124,
+            "x": 66,
             "y": 2,
-            "w": 24,
-            "h": 64
+            "w": 22,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -263,22 +263,22 @@
         {
           "filename": "cursed_skull_chest_closed",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 36,
-            "h": 32
+            "w": 38,
+            "h": 34
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 36,
-            "h": 32
+            "y": 5,
+            "w": 38,
+            "h": 29
           },
           "frame": {
-            "x": 184,
-            "y": 84,
-            "w": 36,
-            "h": 32
+            "x": 172,
+            "y": 135,
+            "w": 38,
+            "h": 29
           },
           "pivot": {
             "x": 0.5,
@@ -288,21 +288,21 @@
         {
           "filename": "cursed_skull_chest_open",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 36,
-            "h": 32
+            "w": 38,
+            "h": 34
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 36,
+            "y": 2,
+            "w": 38,
             "h": 32
           },
           "frame": {
-            "x": 222,
-            "y": 84,
-            "w": 36,
+            "x": 114,
+            "y": 135,
+            "w": 38,
             "h": 32
           },
           "pivot": {
@@ -313,22 +313,22 @@
         {
           "filename": "elite_steam_gate_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 1,
+            "y": 1,
+            "w": 14,
+            "h": 62
           },
           "frame": {
-            "x": 150,
+            "x": 90,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 14,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -338,22 +338,22 @@
         {
           "filename": "elite_steam_gate_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 1,
+            "y": 1,
+            "w": 14,
+            "h": 62
           },
           "frame": {
-            "x": 168,
+            "x": 106,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 14,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -363,22 +363,22 @@
         {
           "filename": "entrance_vessel_tube",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 28,
             "h": 56
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 28,
-            "h": 56
+            "x": 3,
+            "y": 1,
+            "w": 22,
+            "h": 54
           },
           "frame": {
-            "x": 222,
+            "x": 201,
             "y": 2,
-            "w": 28,
-            "h": 56
+            "w": 22,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -388,22 +388,22 @@
         {
           "filename": "exit_mercury_lift",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 48,
-            "h": 56
+            "w": 52,
+            "h": 60
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
-            "w": 48,
-            "h": 56
+            "w": 49,
+            "h": 60
           },
           "frame": {
-            "x": 252,
+            "x": 150,
             "y": 2,
-            "w": 48,
-            "h": 56
+            "w": 49,
+            "h": 60
           },
           "pivot": {
             "x": 0.5,
@@ -413,22 +413,22 @@
         {
           "filename": "flame_jet_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 80
+            "x": 2,
+            "y": 3,
+            "w": 16,
+            "h": 76
           },
           "frame": {
             "x": 2,
             "y": 2,
-            "w": 20,
-            "h": 80
+            "w": 16,
+            "h": 76
           },
           "pivot": {
             "x": 0.5,
@@ -438,22 +438,22 @@
         {
           "filename": "flame_jet_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 80
+            "x": 2,
+            "y": 3,
+            "w": 16,
+            "h": 76
           },
           "frame": {
-            "x": 24,
+            "x": 20,
             "y": 2,
-            "w": 20,
-            "h": 80
+            "w": 16,
+            "h": 76
           },
           "pivot": {
             "x": 0.5,
@@ -463,22 +463,22 @@
         {
           "filename": "flame_nozzle_housing",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 16
+            "x": 1,
+            "y": 4,
+            "w": 14,
+            "h": 12
           },
           "frame": {
-            "x": 20,
-            "y": 126,
-            "w": 16,
-            "h": 16
+            "x": 181,
+            "y": 181,
+            "w": 14,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,
@@ -488,22 +488,22 @@
         {
           "filename": "gold_amalgam_nugget_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 18,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 18,
-            "h": 16
+            "x": 2,
+            "y": 3,
+            "w": 14,
+            "h": 11
           },
           "frame": {
-            "x": 38,
-            "y": 126,
-            "w": 18,
-            "h": 16
+            "x": 2,
+            "y": 201,
+            "w": 14,
+            "h": 11
           },
           "pivot": {
             "x": 0.5,
@@ -513,22 +513,22 @@
         {
           "filename": "gold_amalgam_nugget_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 18,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 18,
-            "h": 16
+            "x": 2,
+            "y": 3,
+            "w": 14,
+            "h": 11
           },
           "frame": {
-            "x": 58,
-            "y": 126,
-            "w": 18,
-            "h": 16
+            "x": 18,
+            "y": 201,
+            "w": 14,
+            "h": 11
           },
           "pivot": {
             "x": 0.5,
@@ -538,22 +538,22 @@
         {
           "filename": "gold_mercury_coin_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 14,
             "h": 14
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 14,
-            "h": 14
+            "x": 2,
+            "y": 1,
+            "w": 10,
+            "h": 12
           },
           "frame": {
-            "x": 166,
-            "y": 126,
-            "w": 14,
-            "h": 14
+            "x": 197,
+            "y": 181,
+            "w": 10,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,
@@ -563,22 +563,22 @@
         {
           "filename": "gold_mercury_coin_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 14,
             "h": 14
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 14,
-            "h": 14
+            "x": 3,
+            "y": 1,
+            "w": 8,
+            "h": 12
           },
           "frame": {
-            "x": 182,
-            "y": 126,
-            "w": 14,
-            "h": 14
+            "x": 209,
+            "y": 181,
+            "w": 8,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,
@@ -588,22 +588,22 @@
         {
           "filename": "gold_mercury_coin_2",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 14,
             "h": 14
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 14,
-            "h": 14
+            "x": 5,
+            "y": 1,
+            "w": 4,
+            "h": 12
           },
           "frame": {
-            "x": 198,
-            "y": 126,
-            "w": 14,
-            "h": 14
+            "x": 219,
+            "y": 181,
+            "w": 4,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,
@@ -613,22 +613,22 @@
         {
           "filename": "lore_notice_board",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 36,
-            "h": 40
+            "w": 38,
+            "h": 44
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 2,
             "y": 0,
-            "w": 36,
-            "h": 40
+            "w": 33,
+            "h": 44
           },
           "frame": {
-            "x": 54,
-            "y": 84,
-            "w": 36,
-            "h": 40
+            "x": 212,
+            "y": 80,
+            "w": 33,
+            "h": 44
           },
           "pivot": {
             "x": 0.5,
@@ -638,22 +638,22 @@
         {
           "filename": "mercury_warp_streak_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 48
+            "x": 6,
+            "y": 1,
+            "w": 12,
+            "h": 46
           },
           "frame": {
-            "x": 302,
-            "y": 2,
-            "w": 24,
-            "h": 48
+            "x": 184,
+            "y": 80,
+            "w": 12,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -663,22 +663,22 @@
         {
           "filename": "mercury_warp_streak_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 48
+            "x": 6,
+            "y": 1,
+            "w": 12,
+            "h": 46
           },
           "frame": {
-            "x": 328,
-            "y": 2,
-            "w": 24,
-            "h": 48
+            "x": 198,
+            "y": 80,
+            "w": 12,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -688,22 +688,22 @@
         {
           "filename": "pendulum_crescent_blade",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 40,
+            "w": 44,
             "h": 68
           },
           "spriteSourceSize": {
             "x": 0,
             "y": 0,
-            "w": 40,
-            "h": 68
+            "w": 44,
+            "h": 53
           },
           "frame": {
-            "x": 46,
-            "y": 2,
-            "w": 40,
-            "h": 68
+            "x": 2,
+            "y": 80,
+            "w": 44,
+            "h": 53
           },
           "pivot": {
             "x": 0.5,
@@ -713,22 +713,22 @@
         {
           "filename": "pendulum_pivot",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 16
+            "x": 2,
+            "y": 1,
+            "w": 12,
+            "h": 12
           },
           "frame": {
-            "x": 78,
-            "y": 126,
-            "w": 16,
-            "h": 16
+            "x": 225,
+            "y": 181,
+            "w": 12,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,
@@ -738,22 +738,22 @@
         {
           "filename": "rune_altar_pedestal",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 40,
-            "h": 36
+            "w": 42,
+            "h": 40
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 9,
             "y": 0,
-            "w": 40,
-            "h": 36
+            "w": 24,
+            "h": 40
           },
           "frame": {
-            "x": 142,
-            "y": 84,
-            "w": 40,
-            "h": 36
+            "x": 44,
+            "y": 135,
+            "w": 24,
+            "h": 40
           },
           "pivot": {
             "x": 0.5,
@@ -763,22 +763,22 @@
         {
           "filename": "rune_sigil_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 20
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 20
+            "x": 3,
+            "y": 3,
+            "w": 14,
+            "h": 14
           },
           "frame": {
-            "x": 398,
-            "y": 84,
-            "w": 20,
-            "h": 20
+            "x": 99,
+            "y": 181,
+            "w": 14,
+            "h": 14
           },
           "pivot": {
             "x": 0.5,
@@ -788,22 +788,22 @@
         {
           "filename": "rune_sigil_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 20
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 20
+            "x": 3,
+            "y": 3,
+            "w": 14,
+            "h": 14
           },
           "frame": {
-            "x": 420,
-            "y": 84,
-            "w": 20,
-            "h": 20
+            "x": 115,
+            "y": 181,
+            "w": 14,
+            "h": 14
           },
           "pivot": {
             "x": 0.5,
@@ -813,22 +813,22 @@
         {
           "filename": "rune_sigil_2",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 20
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 20
+            "x": 3,
+            "y": 3,
+            "w": 14,
+            "h": 14
           },
           "frame": {
-            "x": 442,
-            "y": 84,
-            "w": 20,
-            "h": 20
+            "x": 131,
+            "y": 181,
+            "w": 14,
+            "h": 14
           },
           "pivot": {
             "x": 0.5,
@@ -838,22 +838,22 @@
         {
           "filename": "rune_sigil_3",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 20,
             "h": 20
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 20,
-            "h": 20
+            "x": 3,
+            "y": 3,
+            "w": 14,
+            "h": 14
           },
           "frame": {
-            "x": 464,
-            "y": 84,
-            "w": 20,
-            "h": 20
+            "x": 147,
+            "y": 181,
+            "w": 14,
+            "h": 14
           },
           "pivot": {
             "x": 0.5,
@@ -863,22 +863,22 @@
         {
           "filename": "shop_armory_rack",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 48,
-            "h": 40
+            "w": 52,
+            "h": 44
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 6,
             "y": 0,
-            "w": 48,
-            "h": 40
+            "w": 40,
+            "h": 44
           },
           "frame": {
-            "x": 92,
-            "y": 84,
-            "w": 48,
-            "h": 40
+            "x": 2,
+            "y": 135,
+            "w": 40,
+            "h": 44
           },
           "pivot": {
             "x": 0.5,
@@ -888,22 +888,22 @@
         {
           "filename": "shop_marrow_salve",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 18,
             "h": 22
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 18,
-            "h": 22
+            "x": 2,
+            "y": 4,
+            "w": 14,
+            "h": 16
           },
           "frame": {
-            "x": 358,
-            "y": 84,
-            "w": 18,
-            "h": 22
+            "x": 60,
+            "y": 181,
+            "w": 14,
+            "h": 16
           },
           "pivot": {
             "x": 0.5,
@@ -913,22 +913,22 @@
         {
           "filename": "shop_tonic_flask",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 18,
             "h": 22
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 18,
-            "h": 22
+            "x": 2,
+            "y": 1,
+            "w": 14,
+            "h": 19
           },
           "frame": {
-            "x": 378,
-            "y": 84,
-            "w": 18,
-            "h": 22
+            "x": 230,
+            "y": 135,
+            "w": 14,
+            "h": 19
           },
           "pivot": {
             "x": 0.5,
@@ -938,22 +938,22 @@
         {
           "filename": "spike_bed_strip",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 16
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
+            "y": 3,
             "w": 16,
-            "h": 16
+            "h": 13
           },
           "frame": {
-            "x": 96,
-            "y": 126,
+            "x": 163,
+            "y": 181,
             "w": 16,
-            "h": 16
+            "h": 13
           },
           "pivot": {
             "x": 0.5,
@@ -963,22 +963,22 @@
         {
           "filename": "stele_active_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 32,
-            "h": 48
+            "w": 34,
+            "h": 52
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "frame": {
-            "x": 354,
-            "y": 2,
+            "x": 48,
+            "y": 80,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "pivot": {
             "x": 0.5,
@@ -988,22 +988,22 @@
         {
           "filename": "stele_active_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 32,
-            "h": 48
+            "w": 34,
+            "h": 52
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "frame": {
-            "x": 388,
-            "y": 2,
+            "x": 82,
+            "y": 80,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "pivot": {
             "x": 0.5,
@@ -1013,22 +1013,22 @@
         {
           "filename": "stele_active_2",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 32,
-            "h": 48
+            "w": 34,
+            "h": 52
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "frame": {
-            "x": 422,
-            "y": 2,
+            "x": 116,
+            "y": 80,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "pivot": {
             "x": 0.5,
@@ -1038,22 +1038,22 @@
         {
           "filename": "stele_dormant",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 32,
-            "h": 48
+            "w": 34,
+            "h": 52
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "frame": {
-            "x": 456,
-            "y": 2,
+            "x": 150,
+            "y": 80,
             "w": 32,
-            "h": 48
+            "h": 52
           },
           "pivot": {
             "x": 0.5,
@@ -1063,22 +1063,22 @@
         {
           "filename": "tendril_grate",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 32,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 32,
-            "h": 16
+            "x": 1,
+            "y": 7,
+            "w": 30,
+            "h": 9
           },
           "frame": {
-            "x": 114,
-            "y": 126,
-            "w": 32,
-            "h": 16
+            "x": 52,
+            "y": 201,
+            "w": 30,
+            "h": 9
           },
           "pivot": {
             "x": 0.5,
@@ -1088,22 +1088,22 @@
         {
           "filename": "tendril_vine_crown",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 24,
             "h": 20
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 24,
-            "h": 20
+            "x": 2,
+            "y": 4,
+            "w": 21,
+            "h": 16
           },
           "frame": {
-            "x": 486,
-            "y": 84,
-            "w": 24,
-            "h": 20
+            "x": 76,
+            "y": 181,
+            "w": 21,
+            "h": 16
           },
           "pivot": {
             "x": 0.5,
@@ -1125,8 +1125,8 @@
             "h": 32
           },
           "frame": {
-            "x": 260,
-            "y": 84,
+            "x": 154,
+            "y": 135,
             "w": 16,
             "h": 32
           },
@@ -1138,22 +1138,22 @@
         {
           "filename": "voltaic_arc_beam_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 1,
+            "y": 1,
+            "w": 12,
+            "h": 62
           },
           "frame": {
-            "x": 186,
+            "x": 122,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 12,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -1163,22 +1163,22 @@
         {
           "filename": "voltaic_arc_beam_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 64
+            "x": 1,
+            "y": 1,
+            "w": 12,
+            "h": 62
           },
           "frame": {
-            "x": 204,
+            "x": 136,
             "y": 2,
-            "w": 16,
-            "h": 64
+            "w": 12,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -1188,22 +1188,22 @@
         {
           "filename": "voltaic_node",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 16,
             "h": 16
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 16,
-            "h": 16
+            "x": 2,
+            "y": 2,
+            "w": 12,
+            "h": 12
           },
           "frame": {
-            "x": 148,
-            "y": 126,
-            "w": 16,
-            "h": 16
+            "x": 239,
+            "y": 181,
+            "w": 12,
+            "h": 12
           },
           "pivot": {
             "x": 0.5,

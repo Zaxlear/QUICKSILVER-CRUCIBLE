@@ -17,6 +17,7 @@ import {
 } from '../data/storage.data';
 import { WEAPON_CATALOG, type WeaponId } from '../data/weapons.data';
 import { WeaponPixelIcon } from './LoadoutSlotCards';
+import { UI_SEAL_URL } from './UiAssetUrls';
 
 export interface SaveConflictModalProps {
   readonly payload: SaveConflictModalPayload | null;
@@ -100,10 +101,10 @@ function ConflictSnapshotCard({
               : 'bg-[#291A0E] border-[#FBBF24] text-[#FBBF24]'
           }`}
         >
-          {isLocal ? '本机活跃存档 · LOCAL' : '云端异端存档 · CLOUD'}
+          {isLocal ? '本机进度' : '云端进度'}
         </span>
-        <span class="text-[9px] text-[#B8C4D4] font-mono">
-          {formatRelativeSaveTime(snapshot.clientSavedAt)} · REV #{snapshot.revision}
+        <span class="text-[9px] text-[#B8C4D4]">
+          {formatRelativeSaveTime(snapshot.clientSavedAt)}
         </span>
       </div>
 
@@ -122,11 +123,11 @@ function ConflictSnapshotCard({
             <div class="text-[10px] sm:text-xs font-bold text-[#F8FAFC]" style={{ color: banner.accentHex }}>
               {banner.titleZh}
             </div>
-            <div class="text-[8px] text-[#D4DEE8] font-mono">
-              房间锚点: {snapshot.currentRoomId}
+            <div class="text-[8px] text-[#D4DEE8]">
+              所在区域：{snapshot.currentRoomId}
             </div>
           </div>
-          <span class="px-1.5 py-0.5 bg-[#0B0C10]/90 border border-[#556085] text-[9px] font-mono font-bold text-[#F8FAFC]">
+          <span class="px-1.5 py-0.5 bg-[#0B0C10]/90 border border-[#556085] text-[9px] font-bold text-[#F8FAFC]">
             ⏱ {formatDurationClock(snapshot.playtimeMs)}
           </span>
         </div>
@@ -170,7 +171,7 @@ function ConflictSnapshotCard({
             : 'bg-[#3D2817] border-[#FBBF24] text-[#FBBF24]'
         }`}
       >
-        {isLocal ? '[选择保留本机进度 · 覆写云端]' : '[选择继承云端进度 · 立即热切房间]'}
+        {isLocal ? '保留本机进度 · 同步至云端' : '继承云端进度 · 立即接力'}
       </div>
     </button>
   );
@@ -186,30 +187,30 @@ export function SaveConflictModal({ payload }: SaveConflictModalProps) {
       aria-modal="true"
       class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/90 flex items-center justify-center p-2 sm:p-4"
     >
-      <div class="w-full max-w-3xl max-h-[94vh] overflow-y-auto bg-[#11131C] border-2 border-[#C28B42] p-2.5 sm:p-4 shadow-2xl flex flex-col gap-2">
+      <div class="qc-panel qc-anim-fade w-full max-w-3xl max-h-[94vh] overflow-y-auto qc-scroll-region p-2.5 sm:p-4 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2 border-b border-[#3D2817] pb-1.5">
           <div class="flex items-center gap-2">
             <img
-              src="/assets/atlases/boot_crucible_seal.png"
-              alt="Conflict Astrolabe"
+              src={UI_SEAL_URL}
+              alt="星盘仲裁"
               class="w-6 h-6 pixel-crisp border border-[#7A5128] bg-[#161824] p-0.5"
             />
             <div>
-              <div class="text-[8px] sm:text-[9px] tracking-[0.18em] text-[#E0AE53] uppercase">
-                BIFURCATED TIMELINE DETECTED · OPTIMISTIC LOCK ARBITRATION
+              <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#E0AE53] uppercase">
+                TIMELINE ARBITRATION · 跨端进度抉择
               </div>
               <h2 class="text-xs sm:text-sm font-bold text-[#F8FAFC]">
-                检测到跨设备局内快照分叉 — 请选择接力时间线
+                检测到两份不同的轮回进度 — 请选择要继续的时间线
               </h2>
             </div>
           </div>
           <span class="px-2 py-0.5 bg-[#0B1F1D] border border-[#3CE682] text-[#3CE682] text-[8px] sm:text-[9px] font-bold shrink-0">
-            ✦ 局外解锁已 CRDT 零丢失合并
+            ✦ 永久解锁已零丢失合并
           </span>
         </div>
 
         <p class="text-[9px] sm:text-[10px] text-[#B8C4D4] leading-snug">
-          您在离线期间已解锁的所有永久符文、武器蓝图、真名封印与铁匠铺灵液均已通过幂等并集合入账号。点击下方任一卡片即可无刷新热切换当前局内房间：
+          您在离线期间已解锁的所有探索符文、兵器蓝图与大熔炉灵液均已自动合入账号。点击下方任一卡片即可无缝切入对应房间：
         </p>
 
         <div class="grid grid-cols-2 gap-2 sm:gap-3">

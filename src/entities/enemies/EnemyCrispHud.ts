@@ -11,7 +11,7 @@ import { EventBus } from '../../core/EventBus';
 import type { TelegraphKind } from '../../data/biomes.data';
 import type { IWorldDisplayRegistrar } from '../../world/ParallaxComposer';
 
-const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const MONO_FONT = "'FusionPixel12', ui-monospace, SFMono-Regular, Menlo, monospace";
 
 export interface EnemyCrispHudHandle {
   sync(

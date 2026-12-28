@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { PALETTE_VOID_HEX } from '../core/Constants';
+import { PlayerProfile } from '../core/PlayerProfileStore';
 
 // 静态确定性 1D 连续梯度表（[-1, 1] 均匀离散集），全程零非确定性随机调用
 const DETERMINISTIC_GRAD_64: readonly number[] = [
@@ -165,9 +166,10 @@ export class CameraRig {
     const t3 = t2 * this.trauma;
     const tSec = this.noiseClockSec;
 
-    const shakeX = t2 > 0 ? 14.0 * t2 * smoothContinuousNoise1D(28.0 * tSec) : 0;
-    const shakeY = t2 > 0 ? 10.0 * t2 * smoothContinuousNoise1D(28.0 * tSec + 100.0) : 0;
-    const shakeDeg = t3 > 0 ? 1.6 * t3 * smoothContinuousNoise1D(22.0 * tSec + 200.0) : 0;
+    const shakeMult = PlayerProfile.shakeMultiplier;
+    const shakeX = t2 > 0 && shakeMult > 0 ? 14.0 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec) : 0;
+    const shakeY = t2 > 0 && shakeMult > 0 ? 10.0 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec + 100.0) : 0;
+    const shakeDeg = t3 > 0 && shakeMult > 0 ? 1.6 * t3 * shakeMult * smoothContinuousNoise1D(22.0 * tSec + 200.0) : 0;
 
     this.worldMainCam.setScroll(baseScrollX + shakeX, baseScrollY + shakeY);
     this.worldMainCam.setRotation((shakeDeg * Math.PI) / 180.0);

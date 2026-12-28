@@ -4,10 +4,12 @@
  */
 
 import { EventBus, type MinimapNodeSnapshot, type MinimapSnapshotPayload } from '../core/EventBus';
+import { NarrativeStore } from '../core/NarrativeSessionStore';
+import { checkSealDiscoveryVisible } from '../data/codex.data';
 import { ALL_TRUE_ENDING_SEALS, TRUE_ENDING_SEAL_META } from '../data/dialogue.data';
 import { MinimapDevWarpControls } from './MinimapDevWarpControls';
 
-const MAP_ICON_SHEET = '/assets/atlases/minimap_ui_sheet.png';
+import { MINIMAP_ICON_SHEET_URL as MAP_ICON_SHEET } from './UiAssetUrls';
 
 export function resolveRoleMeta(role: string): {
   readonly labelZh: string;
@@ -58,20 +60,24 @@ export function MinimapTacticalModal({
   const activeSteles: readonly MinimapNodeSnapshot[] = minimap.nodes.filter((n) => n.teleporterActive);
   const sealsSet = new Set(minimap.collectedSeals ?? []);
   const heat = minimap.crucibleHeat ?? 0;
+  const sealsVisible = showDevCheats || checkSealDiscoveryVisible(
+    NarrativeStore.collectedSeals, NarrativeStore.normalEndingCleared, minimap.unlockedRunes
+  );
 
   return (
     <div
       data-testid="minimap-expanded-modal"
       class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-3"
     >
-      <div class="max-w-2xl w-full max-h-[94vh] overflow-y-auto bg-[#11131C] border-2 border-[#C28B42] shadow-2xl p-3 text-[#E8EFF5]">
+      <div class="qc-panel qc-anim-fade max-w-2xl w-full max-h-[94vh] overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5]">
         <div class="flex items-center justify-between border-b border-[#323954] pb-2 mb-2">
           <div>
             <div class="text-xs font-bold tracking-wider text-[#FBBF24]">
               {minimap.biomeNameZh} · 衔尾蛇尖塔战术星盘
             </div>
             <div class="text-[10px] text-[#9AA5B8]">
-              RUN SEED #{minimap.runSeed.toString(16).toUpperCase()} · 热阶 HEAT {heat}
+              坩埚热阶 Heat {heat} · 已点亮传送碑 {activeSteles.length} 处
+              {showDevCheats ? ` · SEED #${minimap.runSeed.toString(16).toUpperCase()}` : ''}
             </div>
           </div>
           <div class="flex items-center gap-1.5">
@@ -93,16 +99,18 @@ export function MinimapTacticalModal({
               onClick={() => EventBus.emit('ui:command:toggle_minimap', { expanded: false })}
               class="cursor-pointer bg-[#240B12] hover:bg-[#3B121E] border border-[#CF3650] px-2.5 py-1 text-[10px] text-[#FB7185]"
             >
-              [CLOSE ✕]
+              关闭 <span class="qc-kbd ml-1">ESC</span>
             </button>
           </div>
         </div>
 
         {showDevCheats && <MinimapDevWarpControls minimap={minimap} />}
 
-        {/* 原初质三枚真名封印状态栏（正式模式为纯只读徽标，仅开发模式可点击调试切换） */}
+        {/* 反剧透星印栏：发掘前以神秘星印隐藏，发掘后渐次点亮真名 */}
         <div class="flex flex-wrap items-center justify-between gap-1.5 bg-[#0B0C10] border border-[#272C42] px-2 py-1 mb-2">
-          <span class="text-[9px] text-[#9AA5B8]">真结局原初质真名封印 ({sealsSet.size}/3)：</span>
+          <span class="text-[9px] text-[#9AA5B8]">
+            {sealsVisible ? `原初质真名封印 (${sealsSet.size}/3)：` : '尖塔隐秘星印：'}
+          </span>
           <div class="flex flex-wrap gap-1">
             {ALL_TRUE_ENDING_SEALS.map((flag) => {
               const meta = TRUE_ENDING_SEAL_META[flag];
@@ -111,6 +119,7 @@ export function MinimapTacticalModal({
               const badgeCls = `px-1.5 py-0.5 border text-[9px] font-bold ${
                 lit ? 'bg-[#1E2233] text-[#F8FAFC]' : 'bg-[#0B0C10] border-[#323954] text-[#556085]'
               }`;
+              const label = lit ? `✦ ${meta.shortZh}` : sealsVisible ? `○ ${meta.shortZh}` : '○ ？？？';
               return showDevCheats ? (
                 <button
                   key={flag}
@@ -121,11 +130,11 @@ export function MinimapTacticalModal({
                   class={`cursor-pointer ${badgeCls}`}
                   style={badgeStyle}
                 >
-                  {lit ? '✦ ' : '○ '}{meta.shortZh}
+                  {label}
                 </button>
               ) : (
                 <span key={flag} data-testid={`badge-seal-${flag}`} class={badgeCls} style={badgeStyle}>
-                  {lit ? '✦ ' : '○ '}{meta.shortZh}
+                  {label}
                 </span>
               );
             })}

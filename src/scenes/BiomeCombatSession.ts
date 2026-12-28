@@ -24,6 +24,7 @@ import type { BaseEnemy } from '../entities/enemies/BaseEnemy';
 import { EnemyDirector } from '../entities/enemies/EnemyDirector';
 import type { PlayerEntity } from '../entities/player/PlayerEntity';
 import type { CameraRig } from '../render/CameraRig';
+import type { GhostTrailRenderer } from '../render/GhostTrailRenderer';
 import type { LightingDirector } from '../render/LightingDirector';
 import type { ActiveCameraPostFXBundle } from '../render/pipelines/PipelineRegistry';
 import { ParticleDirector } from '../render/vfx/ParticleDirector';
@@ -37,6 +38,7 @@ import {
   buildPlayerCombatHudSnapshot, CombatModalController, executePlayerWeaponStageSpawn,
   resolvePlayerShieldAndCarapaceHooks, stepEnemyDirectorRoster,
 } from './CombatModalAndRosterBridge';
+import { QuicksilverEchoController } from './QuicksilverEchoSystem';
 import { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
 
 export class BiomeCombatSession {
@@ -52,6 +54,7 @@ export class BiomeCombatSession {
   public readonly defenseHooks: ReturnType<typeof resolvePlayerShieldAndCarapaceHooks>;
 
   private readonly dag: GeneratedBiomeDag;
+  private readonly echoCtrl = new QuicksilverEchoController();
   private readonly targetViewsScratch: CombatTargetView[] = [];
   private readonly chainSegScratch: VoltaicChainSegment[] = [];
   private lastRecordedHitStopMs = 0;
@@ -69,7 +72,8 @@ export class BiomeCombatSession {
     private readonly lighting: LightingDirector,
     private readonly postFx: ActiveCameraPostFXBundle,
     private readonly heroSprite: Phaser.GameObjects.Sprite,
-    private readonly onRespawnPlayer: () => void
+    private readonly onRespawnPlayer: () => void,
+    private readonly ghostTrail: GhostTrailRenderer | null = null
   ) {
     this.dag = dag;
     const lootRng = rootRng.fork(RNG_CHANNEL_HASH.LOOT_AND_AFFIX);
@@ -168,6 +172,11 @@ export class BiomeCombatSession {
     if (projImpacts.length > 0) applyResolvedProjectileImpacts(this.resolverCtx(), projImpacts, this.onRespawnPlayer);
 
     stepEnemyDirectorRoster(dtSec, this.director, this.baked.solidRects, this.player, this.projectiles, this.particles, this.lighting, this.synergy, this.onRespawnPlayer, this.cameraRig, activeRoomId, this.baked.oneWayPlatforms, this.dag.biomeId);
+    this.echoCtrl.stepFixed({
+      dtMs: dtSec * 1000, clock: this.clock, player: this.player, enemies: this.director.enemies,
+      projectiles: this.projectiles, particles: this.particles, lighting: this.lighting,
+      cameraRig: this.cameraRig, postFx: this.postFx, ghostTrail: this.ghostTrail, heroFrameName: this.heroSprite.frame.name,
+    });
     this.synergy.stepFixed(dtSec, this.heroSprite);
     const interactReady = interactPressed && !this.modals.isModalOpen;
     this.loot.stepFixed(

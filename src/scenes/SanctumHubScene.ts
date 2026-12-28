@@ -34,6 +34,7 @@ import {
   buildEnclosedHallDag, buildSanctumPropsAndNpcs, buildSingleHallMinimapSnapshot,
   publishEnclosedSceneTelemetry, SANCTUM_FLOOR_Y, stepSanctumInteractionTick, type SanctumStageObjects,
 } from './SanctumStageBuilder';
+import { attachSceneExperienceBridge } from './SceneExperienceBridge';
 import { attachSceneSaveHotReload } from './SceneSaveBridge';
 import { ShowcaseShaderController } from './ShowcaseShaderController';
 
@@ -144,13 +145,14 @@ export class SanctumHubScene extends Phaser.Scene {
     if (!NarrativeStore.prologueCompleted && !data?.skipPrologue) { NarrativeStore.prologueCompleted = true; this.bannerCtrl.startPrologueSequence(spawnX); }
 
     this.mapKeyHandler = (ev: KeyboardEvent): void => {
-      if (ev.repeat) return;
+      if (ev.repeat || (ev.target instanceof HTMLElement && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA'))) return;
       if (ev.code === 'KeyV') { this.modals.setMutationForgeOpen(!this.modals.isModalOpen); return; }
       if (ev.code === 'KeyM' || ev.code === 'Tab') { if (ev.code === 'Tab') ev.preventDefault(); this.mapExpanded = !this.mapExpanded; this.emitMinimap(); }
     };
     window.addEventListener('keydown', this.mapKeyHandler);
 
     const unbindSave = attachSceneSaveHotReload(this);
+    const unbindExp = attachSceneExperienceBridge({ scene: this, heroSprite: this.heroSprite });
     const unbindCmd = bindBiomeUiCommands({
       clock: this.clock, player: this.player, cameraRig: this.cameraRig, lighting: this.lighting, postFx: this.postFx, shaderCtrl: this.shaderCtrl,
       getSafeCheckpoint: () => ({ x: spawnX, y: SANCTUM_FLOOR_Y }),
@@ -161,7 +163,7 @@ export class SanctumHubScene extends Phaser.Scene {
       onWarpStage: (target) => this.warpStage(target),
       onSealToggled: () => this.emitMinimap(),
     });
-    this.unbindUi = () => { unbindCmd(); unbindSave(); };
+    this.unbindUi = () => { unbindCmd(); unbindSave(); unbindExp(); };
     window.__QC_ACTION_MAP__ = this.actionMap;
     this.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.cleanup, this);
@@ -219,7 +221,7 @@ export class SanctumHubScene extends Phaser.Scene {
     if (target !== 'sanctum') this.scene.start('BossArenaScene', { bossId: target, carryover: captureRunCarryover(this.player, NarrativeStore.unlockedRunes) });
   }
   private emitMinimap(): void {
-    EventBus.emit('world:minimap_updated', buildSingleHallMinimapSnapshot('biome_01_slag_retort', '永恒锻炉圣所 · Athanor Sanctum', 'sanctum_athanor_01', WIDTH_TILES, this.mapExpanded, this.activePrompt));
+    EventBus.emit('world:minimap_updated', buildSingleHallMinimapSnapshot('biome_01_slag_retort', '永恒锻炉圣所', 'sanctum_athanor_01', WIDTH_TILES, this.mapExpanded, this.activePrompt));
   }
   private syncTelemetry(): void {
     publishEnclosedSceneTelemetry({ sceneKey: 'SanctumHubScene', game: this.game, clock: this.clock, cameraRig: this.cameraRig, lighting: this.lighting, shaderCtrl: this.shaderCtrl, heroSprite: this.heroSprite, player: this.player });

@@ -132,14 +132,14 @@ export class BiomeRunRig {
     this.settlement = new RunSettlementController(scene, clock, this.player, dag.biomeId, dag.seed, () => this.teleporters.activeRoomId);
     this.combat = new BiomeCombatSession(
       scene, registrar, dag, baked, rootRng, this.player, clock, cameraRig, lighting, postFx,
-      targets.heroSprite, () => this.settlement.triggerPermadeath('biome_combat')
+      targets.heroSprite, () => this.settlement.triggerPermadeath('biome_combat'), this.ghostTrail
     );
 
     cameraRig.setWorldBounds(computeRoomBoundsPx(startNode));
     cameraRig.setFocus(spawnX, spawnY - 26);
 
     this.mapKeyHandler = (ev: KeyboardEvent): void => {
-      if (ev.repeat) return;
+      if (ev.repeat || (ev.target instanceof HTMLElement && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA'))) return;
       if (ev.code === 'KeyV') { this.combat.modals.setMutationForgeOpen(!this.combat.modals.isModalOpen); return; }
       if (ev.code !== 'KeyM' && ev.code !== 'Tab') return;
       if (ev.code === 'Tab') ev.preventDefault();

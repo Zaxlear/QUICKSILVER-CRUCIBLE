@@ -6,29 +6,29 @@
       "format": "RGBA8888",
       "size": {
         "w": 1024,
-        "h": 1024
+        "h": 512
       },
       "scale": 1,
       "frames": [
         {
           "filename": "mob_01_slag_husk_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 6,
+            "y": 3,
+            "w": 58,
+            "h": 61
           },
           "frame": {
-            "x": 594,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 592,
+            "y": 186,
+            "w": 58,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -38,22 +38,22 @@
         {
           "filename": "mob_01_slag_husk_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 2,
+            "w": 58,
+            "h": 61
           },
           "frame": {
-            "x": 660,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 652,
+            "y": 186,
+            "w": 58,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -63,22 +63,22 @@
         {
           "filename": "mob_01_slag_husk_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 3,
+            "w": 60,
+            "h": 61
           },
           "frame": {
-            "x": 726,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 712,
+            "y": 186,
+            "w": 60,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -88,22 +88,22 @@
         {
           "filename": "mob_01_slag_husk_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 4,
+            "w": 60,
+            "h": 60
           },
           "frame": {
-            "x": 792,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 257,
+            "w": 60,
+            "h": 60
           },
           "pivot": {
             "x": 0.5,
@@ -113,22 +113,22 @@
         {
           "filename": "mob_01_slag_husk_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 4,
+            "y": 2,
+            "w": 60,
+            "h": 61
           },
           "frame": {
-            "x": 858,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 774,
+            "y": 186,
+            "w": 60,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -138,22 +138,22 @@
         {
           "filename": "mob_01_slag_husk_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 4,
+            "w": 59,
+            "h": 60
           },
           "frame": {
-            "x": 924,
-            "y": 198,
-            "w": 64,
-            "h": 64
+            "x": 64,
+            "y": 257,
+            "w": 59,
+            "h": 60
           },
           "pivot": {
             "x": 0.5,
@@ -163,22 +163,22 @@
         {
           "filename": "mob_01_slag_husk_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 3,
+            "w": 61,
+            "h": 61
           },
           "frame": {
-            "x": 2,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 836,
+            "y": 186,
+            "w": 61,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -188,22 +188,22 @@
         {
           "filename": "mob_02_frenzied_miner_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 10,
+            "w": 59,
+            "h": 54
           },
           "frame": {
-            "x": 68,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 549,
+            "y": 257,
+            "w": 59,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -213,22 +213,22 @@
         {
           "filename": "mob_02_frenzied_miner_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 9,
+            "w": 57,
+            "h": 54
           },
           "frame": {
-            "x": 134,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 610,
+            "y": 257,
+            "w": 57,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -238,22 +238,22 @@
         {
           "filename": "mob_02_frenzied_miner_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 10,
+            "w": 60,
+            "h": 54
           },
           "frame": {
-            "x": 200,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 669,
+            "y": 257,
+            "w": 60,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -263,22 +263,22 @@
         {
           "filename": "mob_02_frenzied_miner_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 11,
+            "w": 60,
+            "h": 53
           },
           "frame": {
-            "x": 266,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 854,
+            "y": 257,
+            "w": 60,
+            "h": 53
           },
           "pivot": {
             "x": 0.5,
@@ -288,22 +288,22 @@
         {
           "filename": "mob_02_frenzied_miner_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 3,
+            "y": 9,
+            "w": 61,
+            "h": 54
           },
           "frame": {
-            "x": 332,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 731,
+            "y": 257,
+            "w": 61,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -313,22 +313,22 @@
         {
           "filename": "mob_02_frenzied_miner_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 1,
+            "y": 11,
+            "w": 61,
+            "h": 53
           },
           "frame": {
-            "x": 398,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 916,
+            "y": 257,
+            "w": 61,
+            "h": 53
           },
           "pivot": {
             "x": 0.5,
@@ -338,22 +338,22 @@
         {
           "filename": "mob_02_frenzied_miner_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 10,
+            "w": 58,
+            "h": 54
           },
           "frame": {
-            "x": 464,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 794,
+            "y": 257,
+            "w": 58,
+            "h": 54
           },
           "pivot": {
             "x": 0.5,
@@ -363,22 +363,22 @@
         {
           "filename": "mob_03_alembic_thrower_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 10,
+            "y": 2,
+            "w": 54,
+            "h": 62
           },
           "frame": {
-            "x": 530,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 317,
+            "y": 186,
+            "w": 54,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -388,22 +388,22 @@
         {
           "filename": "mob_03_alembic_thrower_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 1,
+            "w": 52,
+            "h": 62
           },
           "frame": {
-            "x": 596,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 373,
+            "y": 186,
+            "w": 52,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -413,22 +413,22 @@
         {
           "filename": "mob_03_alembic_thrower_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 2,
+            "w": 53,
+            "h": 62
           },
           "frame": {
-            "x": 662,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 427,
+            "y": 186,
+            "w": 53,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -438,22 +438,22 @@
         {
           "filename": "mob_03_alembic_thrower_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 3,
+            "w": 53,
+            "h": 61
           },
           "frame": {
-            "x": 728,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 899,
+            "y": 186,
+            "w": 53,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -463,22 +463,22 @@
         {
           "filename": "mob_03_alembic_thrower_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 7,
+            "y": 1,
+            "w": 54,
+            "h": 62
           },
           "frame": {
-            "x": 794,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 482,
+            "y": 186,
+            "w": 54,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -488,22 +488,22 @@
         {
           "filename": "mob_03_alembic_thrower_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 3,
+            "w": 53,
+            "h": 61
           },
           "frame": {
-            "x": 860,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 954,
+            "y": 186,
+            "w": 53,
+            "h": 61
           },
           "pivot": {
             "x": 0.5,
@@ -513,22 +513,22 @@
         {
           "filename": "mob_03_alembic_thrower_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 3,
+            "y": 2,
+            "w": 52,
+            "h": 62
           },
           "frame": {
-            "x": 926,
-            "y": 272,
-            "w": 64,
-            "h": 64
+            "x": 538,
+            "y": 186,
+            "w": 52,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -538,22 +538,22 @@
         {
           "filename": "mob_04_acid_spitter_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 16,
+            "w": 59,
+            "h": 48
           },
           "frame": {
-            "x": 2,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 386,
+            "y": 319,
+            "w": 59,
+            "h": 48
           },
           "pivot": {
             "x": 0.5,
@@ -563,22 +563,22 @@
         {
           "filename": "mob_04_acid_spitter_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 20,
+            "w": 58,
+            "h": 43
           },
           "frame": {
-            "x": 68,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 155,
+            "y": 370,
+            "w": 58,
+            "h": 43
           },
           "pivot": {
             "x": 0.5,
@@ -588,22 +588,22 @@
         {
           "filename": "mob_04_acid_spitter_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 21,
+            "w": 60,
+            "h": 43
           },
           "frame": {
-            "x": 134,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 215,
+            "y": 370,
+            "w": 60,
+            "h": 43
           },
           "pivot": {
             "x": 0.5,
@@ -613,22 +613,22 @@
         {
           "filename": "mob_04_acid_spitter_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 22,
+            "w": 60,
+            "h": 42
           },
           "frame": {
-            "x": 200,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 340,
+            "y": 370,
+            "w": 60,
+            "h": 42
           },
           "pivot": {
             "x": 0.5,
@@ -638,22 +638,22 @@
         {
           "filename": "mob_04_acid_spitter_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 3,
+            "y": 20,
+            "w": 61,
+            "h": 43
           },
           "frame": {
-            "x": 266,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 277,
+            "y": 370,
+            "w": 61,
+            "h": 43
           },
           "pivot": {
             "x": 0.5,
@@ -663,22 +663,22 @@
         {
           "filename": "mob_04_acid_spitter_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 1,
+            "y": 22,
+            "w": 60,
+            "h": 42
           },
           "frame": {
-            "x": 332,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 402,
+            "y": 370,
+            "w": 60,
+            "h": 42
           },
           "pivot": {
             "x": 0.5,
@@ -688,22 +688,22 @@
         {
           "filename": "mob_04_acid_spitter_swell_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
+            "y": 16,
             "w": 64,
-            "h": 64
+            "h": 48
           },
           "frame": {
-            "x": 398,
-            "y": 338,
+            "x": 447,
+            "y": 319,
             "w": 64,
-            "h": 64
+            "h": 48
           },
           "pivot": {
             "x": 0.5,
@@ -713,22 +713,22 @@
         {
           "filename": "mob_04_acid_spitter_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 17,
+            "w": 59,
+            "h": 47
           },
           "frame": {
-            "x": 464,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 669,
+            "y": 319,
+            "w": 59,
+            "h": 47
           },
           "pivot": {
             "x": 0.5,
@@ -738,22 +738,22 @@
         {
           "filename": "mob_05_brass_sentinel_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 11,
+            "y": 2,
+            "w": 69,
+            "h": 78
           },
           "frame": {
-            "x": 394,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 284,
+            "y": 98,
+            "w": 69,
+            "h": 78
           },
           "pivot": {
             "x": 0.5,
@@ -763,22 +763,22 @@
         {
           "filename": "mob_05_brass_sentinel_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "y": 1,
+            "w": 71,
+            "h": 78
           },
           "frame": {
-            "x": 476,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 355,
+            "y": 98,
+            "w": 71,
+            "h": 78
           },
           "pivot": {
             "x": 0.5,
@@ -788,22 +788,22 @@
         {
           "filename": "mob_05_brass_sentinel_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 5,
+            "y": 2,
+            "w": 70,
+            "h": 78
           },
           "frame": {
-            "x": 558,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 428,
+            "y": 98,
+            "w": 70,
+            "h": 78
           },
           "pivot": {
             "x": 0.5,
@@ -813,22 +813,22 @@
         {
           "filename": "mob_05_brass_sentinel_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 5,
+            "y": 3,
+            "w": 70,
+            "h": 77
           },
           "frame": {
-            "x": 640,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 646,
+            "y": 98,
+            "w": 70,
+            "h": 77
           },
           "pivot": {
             "x": 0.5,
@@ -838,22 +838,22 @@
         {
           "filename": "mob_05_brass_sentinel_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 7,
+            "y": 1,
+            "w": 70,
+            "h": 78
           },
           "frame": {
-            "x": 722,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 500,
+            "y": 98,
+            "w": 70,
+            "h": 78
           },
           "pivot": {
             "x": 0.5,
@@ -863,22 +863,22 @@
         {
           "filename": "mob_05_brass_sentinel_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 5,
+            "y": 3,
+            "w": 70,
+            "h": 77
           },
           "frame": {
-            "x": 804,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 718,
+            "y": 98,
+            "w": 70,
+            "h": 77
           },
           "pivot": {
             "x": 0.5,
@@ -888,22 +888,22 @@
         {
           "filename": "mob_05_brass_sentinel_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 2,
+            "y": 2,
+            "w": 72,
+            "h": 78
           },
           "frame": {
-            "x": 886,
-            "y": 100,
-            "w": 80,
-            "h": 80
+            "x": 572,
+            "y": 98,
+            "w": 72,
+            "h": 78
           },
           "pivot": {
             "x": 0.5,
@@ -913,22 +913,22 @@
         {
           "filename": "mob_06_flail_executor_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 7,
+            "y": 10,
+            "w": 89,
+            "h": 86
           },
           "frame": {
-            "x": 2,
+            "x": 630,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 89,
+            "h": 86
           },
           "pivot": {
             "x": 0.5,
@@ -938,22 +938,22 @@
         {
           "filename": "mob_06_flail_executor_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "y": 9,
+            "w": 89,
+            "h": 86
           },
           "frame": {
-            "x": 100,
+            "x": 721,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 89,
+            "h": 86
           },
           "pivot": {
             "x": 0.5,
@@ -963,22 +963,22 @@
         {
           "filename": "mob_06_flail_executor_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 10,
+            "w": 92,
+            "h": 86
           },
           "frame": {
-            "x": 198,
+            "x": 812,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 92,
+            "h": 86
           },
           "pivot": {
             "x": 0.5,
@@ -988,22 +988,22 @@
         {
           "filename": "mob_06_flail_executor_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 11,
+            "w": 92,
+            "h": 85
           },
           "frame": {
-            "x": 296,
-            "y": 2,
-            "w": 96,
-            "h": 96
+            "x": 96,
+            "y": 98,
+            "w": 92,
+            "h": 85
           },
           "pivot": {
             "x": 0.5,
@@ -1013,22 +1013,22 @@
         {
           "filename": "mob_06_flail_executor_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 4,
+            "y": 9,
+            "w": 92,
+            "h": 86
           },
           "frame": {
-            "x": 394,
+            "x": 906,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 92,
+            "h": 86
           },
           "pivot": {
             "x": 0.5,
@@ -1038,22 +1038,22 @@
         {
           "filename": "mob_06_flail_executor_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 11,
+            "w": 92,
+            "h": 85
           },
           "frame": {
-            "x": 492,
-            "y": 2,
-            "w": 96,
-            "h": 96
+            "x": 190,
+            "y": 98,
+            "w": 92,
+            "h": 85
           },
           "pivot": {
             "x": 0.5,
@@ -1063,22 +1063,22 @@
         {
           "filename": "mob_06_flail_executor_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "y": 10,
+            "w": 92,
+            "h": 86
           },
           "frame": {
-            "x": 590,
-            "y": 2,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 98,
+            "w": 92,
+            "h": 86
           },
           "pivot": {
             "x": 0.5,
@@ -1088,22 +1088,22 @@
         {
           "filename": "mob_07_voltaic_weaver_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 10,
+            "y": 16,
+            "w": 54,
+            "h": 47
           },
           "frame": {
-            "x": 530,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 730,
+            "y": 319,
+            "w": 54,
+            "h": 47
           },
           "pivot": {
             "x": 0.5,
@@ -1113,22 +1113,22 @@
         {
           "filename": "mob_07_voltaic_weaver_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 16,
+            "w": 55,
+            "h": 46
           },
           "frame": {
-            "x": 596,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 786,
+            "y": 319,
+            "w": 55,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1138,22 +1138,22 @@
         {
           "filename": "mob_07_voltaic_weaver_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 17,
+            "w": 55,
+            "h": 46
           },
           "frame": {
-            "x": 662,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 843,
+            "y": 319,
+            "w": 55,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1163,22 +1163,22 @@
         {
           "filename": "mob_07_voltaic_weaver_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 16,
+            "w": 55,
+            "h": 46
           },
           "frame": {
-            "x": 728,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 900,
+            "y": 319,
+            "w": 55,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1188,22 +1188,22 @@
         {
           "filename": "mob_07_voltaic_weaver_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 7,
+            "y": 16,
+            "w": 55,
+            "h": 46
           },
           "frame": {
-            "x": 794,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 957,
+            "y": 319,
+            "w": 55,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1213,22 +1213,22 @@
         {
           "filename": "mob_07_voltaic_weaver_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 4,
+            "y": 18,
+            "w": 56,
+            "h": 46
           },
           "frame": {
-            "x": 860,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 370,
+            "w": 56,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1238,22 +1238,22 @@
         {
           "filename": "mob_07_voltaic_weaver_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 3,
+            "y": 17,
+            "w": 55,
+            "h": 46
           },
           "frame": {
-            "x": 926,
-            "y": 338,
-            "w": 64,
-            "h": 64
+            "x": 60,
+            "y": 370,
+            "w": 55,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1263,22 +1263,22 @@
         {
           "filename": "mob_08_clockwork_tick_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 6,
+            "y": 12,
+            "w": 42,
+            "h": 35
           },
           "frame": {
-            "x": 166,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 464,
+            "y": 370,
+            "w": 42,
+            "h": 35
           },
           "pivot": {
             "x": 0.5,
@@ -1288,22 +1288,22 @@
         {
           "filename": "mob_08_clockwork_tick_ball_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 12,
+            "y": 22,
+            "w": 25,
+            "h": 25
           },
           "frame": {
-            "x": 216,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 784,
+            "y": 370,
+            "w": 25,
+            "h": 25
           },
           "pivot": {
             "x": 0.5,
@@ -1313,22 +1313,22 @@
         {
           "filename": "mob_08_clockwork_tick_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "y": 13,
+            "w": 42,
+            "h": 33
           },
           "frame": {
-            "x": 266,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 555,
+            "y": 370,
+            "w": 42,
+            "h": 33
           },
           "pivot": {
             "x": 0.5,
@@ -1338,22 +1338,22 @@
         {
           "filename": "mob_08_clockwork_tick_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 2,
+            "y": 14,
+            "w": 44,
+            "h": 33
           },
           "frame": {
-            "x": 316,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 599,
+            "y": 370,
+            "w": 44,
+            "h": 33
           },
           "pivot": {
             "x": 0.5,
@@ -1363,22 +1363,22 @@
         {
           "filename": "mob_08_clockwork_tick_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 2,
+            "y": 15,
+            "w": 44,
+            "h": 33
           },
           "frame": {
-            "x": 366,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 645,
+            "y": 370,
+            "w": 44,
+            "h": 33
           },
           "pivot": {
             "x": 0.5,
@@ -1388,22 +1388,22 @@
         {
           "filename": "mob_08_clockwork_tick_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 3,
+            "y": 13,
+            "w": 45,
+            "h": 33
           },
           "frame": {
-            "x": 416,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 691,
+            "y": 370,
+            "w": 45,
+            "h": 33
           },
           "pivot": {
             "x": 0.5,
@@ -1413,22 +1413,22 @@
         {
           "filename": "mob_08_clockwork_tick_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 1,
+            "y": 15,
+            "w": 44,
+            "h": 33
           },
           "frame": {
-            "x": 466,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 738,
+            "y": 370,
+            "w": 44,
+            "h": 33
           },
           "pivot": {
             "x": 0.5,
@@ -1438,22 +1438,22 @@
         {
           "filename": "mob_08_clockwork_tick_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 48,
             "h": 48
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 48,
-            "h": 48
+            "x": 1,
+            "y": 12,
+            "w": 45,
+            "h": 35
           },
           "frame": {
-            "x": 516,
-            "y": 470,
-            "w": 48,
-            "h": 48
+            "x": 508,
+            "y": 370,
+            "w": 45,
+            "h": 35
           },
           "pivot": {
             "x": 0.5,
@@ -1463,22 +1463,22 @@
         {
           "filename": "mob_09_ossuary_prelate_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 9,
+            "y": 3,
+            "w": 63,
+            "h": 69
           },
           "frame": {
-            "x": 2,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 790,
+            "y": 98,
+            "w": 63,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1488,22 +1488,22 @@
         {
           "filename": "mob_09_ossuary_prelate_chant_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 5,
+            "y": 1,
+            "w": 61,
+            "h": 69
           },
           "frame": {
-            "x": 76,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 855,
+            "y": 98,
+            "w": 61,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1513,22 +1513,22 @@
         {
           "filename": "mob_09_ossuary_prelate_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 1,
+            "y": 2,
+            "w": 58,
+            "h": 69
           },
           "frame": {
-            "x": 150,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 918,
+            "y": 98,
+            "w": 58,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1538,22 +1538,22 @@
         {
           "filename": "mob_09_ossuary_prelate_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 5,
+            "y": 3,
+            "w": 61,
+            "h": 69
           },
           "frame": {
-            "x": 224,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 2,
+            "y": 186,
+            "w": 61,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1563,22 +1563,22 @@
         {
           "filename": "mob_09_ossuary_prelate_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 5,
+            "y": 4,
+            "w": 61,
+            "h": 68
           },
           "frame": {
-            "x": 298,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 190,
+            "y": 186,
+            "w": 61,
+            "h": 68
           },
           "pivot": {
             "x": 0.5,
@@ -1588,22 +1588,22 @@
         {
           "filename": "mob_09_ossuary_prelate_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 6,
+            "y": 2,
+            "w": 63,
+            "h": 69
           },
           "frame": {
-            "x": 372,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 65,
+            "y": 186,
+            "w": 63,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1613,22 +1613,22 @@
         {
           "filename": "mob_09_ossuary_prelate_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 4,
+            "y": 4,
+            "w": 62,
+            "h": 68
           },
           "frame": {
-            "x": 446,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 253,
+            "y": 186,
+            "w": 62,
+            "h": 68
           },
           "pivot": {
             "x": 0.5,
@@ -1638,22 +1638,22 @@
         {
           "filename": "mob_09_ossuary_prelate_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 72,
             "h": 72
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 72,
-            "h": 72
+            "x": 4,
+            "y": 3,
+            "w": 58,
+            "h": 69
           },
           "frame": {
-            "x": 520,
-            "y": 198,
-            "w": 72,
-            "h": 72
+            "x": 130,
+            "y": 186,
+            "w": 58,
+            "h": 69
           },
           "pivot": {
             "x": 0.5,
@@ -1663,22 +1663,22 @@
         {
           "filename": "mob_10_pendulum_assassin_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 8,
+            "y": 6,
+            "w": 56,
+            "h": 58
           },
           "frame": {
-            "x": 2,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 125,
+            "y": 257,
+            "w": 56,
+            "h": 58
           },
           "pivot": {
             "x": 0.5,
@@ -1688,22 +1688,22 @@
         {
           "filename": "mob_10_pendulum_assassin_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 5,
+            "w": 56,
+            "h": 58
           },
           "frame": {
-            "x": 68,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 183,
+            "y": 257,
+            "w": 56,
+            "h": 58
           },
           "pivot": {
             "x": 0.5,
@@ -1713,22 +1713,22 @@
         {
           "filename": "mob_10_pendulum_assassin_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 6,
+            "w": 60,
+            "h": 58
           },
           "frame": {
-            "x": 134,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 241,
+            "y": 257,
+            "w": 60,
+            "h": 58
           },
           "pivot": {
             "x": 0.5,
@@ -1738,22 +1738,22 @@
         {
           "filename": "mob_10_pendulum_assassin_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 7,
+            "w": 60,
+            "h": 57
           },
           "frame": {
-            "x": 200,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 425,
+            "y": 257,
+            "w": 60,
+            "h": 57
           },
           "pivot": {
             "x": 0.5,
@@ -1763,22 +1763,22 @@
         {
           "filename": "mob_10_pendulum_assassin_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 5,
+            "y": 5,
+            "w": 59,
+            "h": 58
           },
           "frame": {
-            "x": 266,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 303,
+            "y": 257,
+            "w": 59,
+            "h": 58
           },
           "pivot": {
             "x": 0.5,
@@ -1788,22 +1788,22 @@
         {
           "filename": "mob_10_pendulum_assassin_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 7,
+            "w": 60,
+            "h": 57
           },
           "frame": {
-            "x": 332,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 487,
+            "y": 257,
+            "w": 60,
+            "h": 57
           },
           "pivot": {
             "x": 0.5,
@@ -1813,22 +1813,22 @@
         {
           "filename": "mob_10_pendulum_assassin_smoke_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 14,
+            "y": 15,
+            "w": 36,
+            "h": 46
           },
           "frame": {
-            "x": 398,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 117,
+            "y": 370,
+            "w": 36,
+            "h": 46
           },
           "pivot": {
             "x": 0.5,
@@ -1838,22 +1838,22 @@
         {
           "filename": "mob_10_pendulum_assassin_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "y": 6,
+            "w": 59,
+            "h": 58
           },
           "frame": {
-            "x": 464,
-            "y": 404,
-            "w": 64,
-            "h": 64
+            "x": 364,
+            "y": 257,
+            "w": 59,
+            "h": 58
           },
           "pivot": {
             "x": 0.5,
@@ -1863,22 +1863,22 @@
         {
           "filename": "mob_11_mercury_stalker_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 7,
+            "y": 15,
+            "w": 73,
+            "h": 49
           },
           "frame": {
-            "x": 530,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 2,
+            "y": 319,
+            "w": 73,
+            "h": 49
           },
           "pivot": {
             "x": 0.5,
@@ -1888,22 +1888,22 @@
         {
           "filename": "mob_11_mercury_stalker_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "y": 14,
+            "w": 73,
+            "h": 49
           },
           "frame": {
-            "x": 612,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 77,
+            "y": 319,
+            "w": 73,
+            "h": 49
           },
           "pivot": {
             "x": 0.5,
@@ -1913,22 +1913,22 @@
         {
           "filename": "mob_11_mercury_stalker_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 2,
+            "y": 15,
+            "w": 76,
+            "h": 49
           },
           "frame": {
-            "x": 694,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 152,
+            "y": 319,
+            "w": 76,
+            "h": 49
           },
           "pivot": {
             "x": 0.5,
@@ -1938,22 +1938,22 @@
         {
           "filename": "mob_11_mercury_stalker_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 2,
+            "y": 16,
+            "w": 76,
+            "h": 48
           },
           "frame": {
-            "x": 776,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 513,
+            "y": 319,
+            "w": 76,
+            "h": 48
           },
           "pivot": {
             "x": 0.5,
@@ -1963,22 +1963,22 @@
         {
           "filename": "mob_11_mercury_stalker_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 4,
+            "y": 14,
+            "w": 76,
+            "h": 49
           },
           "frame": {
-            "x": 858,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 230,
+            "y": 319,
+            "w": 76,
+            "h": 49
           },
           "pivot": {
             "x": 0.5,
@@ -1988,22 +1988,22 @@
         {
           "filename": "mob_11_mercury_stalker_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 2,
+            "y": 16,
+            "w": 76,
+            "h": 48
           },
           "frame": {
-            "x": 940,
-            "y": 404,
-            "w": 80,
-            "h": 64
+            "x": 591,
+            "y": 319,
+            "w": 76,
+            "h": 48
           },
           "pivot": {
             "x": 0.5,
@@ -2013,22 +2013,22 @@
         {
           "filename": "mob_11_mercury_stalker_puddle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "x": 11,
+            "y": 55,
+            "w": 59,
+            "h": 9
           },
           "frame": {
-            "x": 2,
-            "y": 470,
-            "w": 80,
-            "h": 64
+            "x": 811,
+            "y": 370,
+            "w": 59,
+            "h": 9
           },
           "pivot": {
             "x": 0.5,
@@ -2038,22 +2038,22 @@
         {
           "filename": "mob_11_mercury_stalker_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 64
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 64
+            "y": 15,
+            "w": 76,
+            "h": 49
           },
           "frame": {
-            "x": 84,
-            "y": 470,
-            "w": 80,
-            "h": 64
+            "x": 308,
+            "y": 319,
+            "w": 76,
+            "h": 49
           },
           "pivot": {
             "x": 0.5,
@@ -2063,22 +2063,22 @@
         {
           "filename": "mob_12_astral_inquisitor_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 10,
+            "y": 2,
+            "w": 86,
+            "h": 94
           },
           "frame": {
-            "x": 688,
+            "x": 2,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 86,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,
@@ -2088,22 +2088,22 @@
         {
           "filename": "mob_12_astral_inquisitor_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "y": 1,
+            "w": 88,
+            "h": 94
           },
           "frame": {
-            "x": 786,
+            "x": 90,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 88,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,
@@ -2113,22 +2113,22 @@
         {
           "filename": "mob_12_astral_inquisitor_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 4,
+            "y": 2,
+            "w": 88,
+            "h": 94
           },
           "frame": {
-            "x": 884,
+            "x": 180,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 88,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,
@@ -2138,22 +2138,22 @@
         {
           "filename": "mob_12_astral_inquisitor_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 4,
+            "y": 1,
+            "w": 88,
+            "h": 94
           },
           "frame": {
-            "x": 2,
-            "y": 100,
-            "w": 96,
-            "h": 96
+            "x": 270,
+            "y": 2,
+            "w": 88,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,
@@ -2163,22 +2163,22 @@
         {
           "filename": "mob_12_astral_inquisitor_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 7,
+            "y": 1,
+            "w": 87,
+            "h": 94
           },
           "frame": {
-            "x": 100,
-            "y": 100,
-            "w": 96,
-            "h": 96
+            "x": 360,
+            "y": 2,
+            "w": 87,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,
@@ -2188,22 +2188,22 @@
         {
           "filename": "mob_12_astral_inquisitor_move_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 4,
+            "y": 3,
+            "w": 87,
+            "h": 93
           },
           "frame": {
-            "x": 198,
-            "y": 100,
-            "w": 96,
-            "h": 96
+            "x": 541,
+            "y": 2,
+            "w": 87,
+            "h": 93
           },
           "pivot": {
             "x": 0.5,
@@ -2213,22 +2213,22 @@
         {
           "filename": "mob_12_astral_inquisitor_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 1,
+            "y": 2,
+            "w": 90,
+            "h": 94
           },
           "frame": {
-            "x": 296,
-            "y": 100,
-            "w": 96,
-            "h": 96
+            "x": 449,
+            "y": 2,
+            "w": 90,
+            "h": 94
           },
           "pivot": {
             "x": 0.5,

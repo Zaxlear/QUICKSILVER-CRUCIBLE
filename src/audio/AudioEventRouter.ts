@@ -12,20 +12,14 @@ import type { WebAudioFilterRack } from './WebAudioFilterRack';
 
 const COMBAT_PREWARM_SFX: readonly SfxGroupId[] = [
   'sfx_swing_light',
-  'sfx_swing_heavy',
   'sfx_hit_flesh',
-  'sfx_hit_clockwork',
   'sfx_crit_impact',
   'sfx_parry_clang',
   'sfx_dodge_whoosh',
-  'sfx_enemy_warn_parry',
-  'sfx_enemy_warn_red',
-  'sfx_enemy_dissolve',
-  'sfx_ichor_pickup',
-  'sfx_breach_stun',
+  'sfx_ui_confirm_cancel',
 ];
 
-/** 手势解锁后按 40ms 间隔分片预热高频战斗音效池，消除进战斗图首次挥砍解码卡顿 */
+/** 手势解锁后按 320ms 温和节奏分片预热核心战斗音效池，兼顾低首击延迟与零并发网络洪峰 */
 export function startCombatSfxPrewarmQueue(
   sfxPool: SfxPoolPlayer,
   isAlive: () => boolean
@@ -38,9 +32,9 @@ export function startCombatSfxPrewarmQueue(
       return;
     }
     sfxPool.prewarmGroup(COMBAT_PREWARM_SFX[cursor++]!);
-    timerId = setTimeout(step, 40);
+    timerId = setTimeout(step, 320);
   };
-  timerId = setTimeout(step, 60);
+  timerId = setTimeout(step, 400);
   return () => {
     if (timerId !== null) {
       clearTimeout(timerId);
@@ -149,6 +143,22 @@ export function bindAudioEventRoutes(hooks: AudioEventRouteHooks): Array<() => v
     bus.on('world:shop_modal_opened', (p) => hooks.setSubModalOpen(5, Boolean(p?.open))),
     bus.on('narrative:collector_modal_opened', (p) => hooks.setSubModalOpen(6, Boolean(p?.open))),
     bus.on('world:cursed_chest_modal_opened', (p) => hooks.setSubModalOpen(7, Boolean(p?.open))),
+    bus.on('ui:title_state_changed', ({ active }) => {
+      hooks.setSubModalOpen(8, active);
+      if (active) {
+        hooks.setActiveSceneKey('TitleScene');
+        hooks.setPauseMenuOpen(false);
+        stemMixer.setProgram('sanctum', 1, hooks.getEffectiveBgmGain());
+      }
+    }),
+    bus.on('ui:settlement_opened', (rec) => hooks.setSubModalOpen(9, Boolean(rec))),
+    bus.on('ui:command:open_departure_modal', ({ open }) => hooks.setSubModalOpen(10, open)),
+    bus.on('ui:command:open_codex_modal', ({ open }) => hooks.setSubModalOpen(11, open)),
+    bus.on('ui:command:open_archive_modal', ({ open }) => hooks.setSubModalOpen(12, open)),
+    bus.on('ui:command:open_records_modal', ({ open }) => hooks.setSubModalOpen(13, open)),
+    bus.on('ui:command:open_settings_modal', ({ open }) => hooks.setSubModalOpen(14, open)),
+    bus.on('save:sync_status_updated', (s) => hooks.setSubModalOpen(15, Boolean(s.drawerOpen))),
+    bus.on('save:conflict_modal_updated', (p) => hooks.setSubModalOpen(16, Boolean(p?.open))),
     bus.on('audio:sfx_requested', ({ sfxId, worldX }) => hooks.triggerSfx(sfxId, worldX)),
     bus.on('combat:hit_landed', (ev) => {
       hooks.triggerSfx(ev.isMetallicTarget ? 'sfx_hit_clockwork' : 'sfx_hit_flesh', ev.worldX);

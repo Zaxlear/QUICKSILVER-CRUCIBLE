@@ -1,3 +1,5 @@
+import { EventBus } from '../core/EventBus';
+import { PlayerProfile } from '../core/PlayerProfileStore';
 import {
   ALL_ACTION_IDS,
   DEFAULT_KEYBOARD_BINDINGS,
@@ -9,14 +11,14 @@ function isUiInteractiveTarget(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).closest !== 'function') {
     return false;
   }
-  return Boolean((target as Element).closest('[data-ui-interactive="true"], button'));
+  return Boolean((target as Element).closest('[data-ui-interactive="true"], button, input, textarea'));
 }
 
 /**
  * 桌面端键鼠输入采样器：
  * - 支持 WASD + 方向键双轨移动、鼠标左右键挥砍/招架与瞄准向量计算；
  * - 内置亚帧边沿锁存（Sub-Frame Latch），根除两次 rAF 之间极速轻点跳跃丢指令问题；
- * - 支持运行时按键重绑定 rebindKey()。
+ * - 自动同步 PlayerProfileStore 持久化自定义键位与预设方案。
  */
 export class KeyboardMouseProvider implements IInputProvider {
   public readonly kind = 'KEYBOARD_MOUSE' as const;
@@ -24,6 +26,10 @@ export class KeyboardMouseProvider implements IInputProvider {
   private readonly bindings = new Map<ActionId, string[]>();
   private readonly codeToActionMask = new Map<string, number>();
   private readonly heldKeys = new Set<string>();
+  private moveLeftCodes: readonly string[] = ['KeyA', 'ArrowLeft'];
+  private moveRightCodes: readonly string[] = ['KeyD', 'ArrowRight'];
+  private moveUpCodes: readonly string[] = ['KeyW', 'ArrowUp'];
+  private moveDownCodes: readonly string[] = ['KeyS', 'ArrowDown'];
 
   private mouseButtonsMask = 0;
   private latchedPressMask = 0;
@@ -33,15 +39,14 @@ export class KeyboardMouseProvider implements IInputProvider {
   private refScreenX = 320;
   private refScreenY = 180;
   private readonly win: Window | null;
+  private readonly unbindProfile: () => void;
   /** 在移动端超宽视口下忽略模拟鼠标点击，交由 TouchVirtualPadProvider 处理虚拟按键 */
   private suppressMouseButtons = false;
 
   public constructor(win: Window | null = typeof window !== 'undefined' ? window : null) {
     this.win = win;
-    for (const action of ALL_ACTION_IDS) {
-      this.bindings.set(action, [...DEFAULT_KEYBOARD_BINDINGS[action]]);
-    }
-    this.rebuildLookup();
+    this.syncFromProfile();
+    this.unbindProfile = EventBus.on('profile:updated', () => this.syncFromProfile());
 
     if (this.win) {
       this.refScreenX = (this.win.innerWidth || 640) * 0.5;
@@ -56,11 +61,22 @@ export class KeyboardMouseProvider implements IInputProvider {
     }
   }
 
+  public syncFromProfile(): void {
+    const kb = PlayerProfile.settings.keybinds;
+    this.moveLeftCodes = kb.move_left?.length ? kb.move_left : ['KeyA', 'ArrowLeft'];
+    this.moveRightCodes = kb.move_right?.length ? kb.move_right : ['KeyD', 'ArrowRight'];
+    this.moveUpCodes = kb.move_up?.length ? kb.move_up : ['KeyW', 'ArrowUp'];
+    this.moveDownCodes = kb.move_down?.length ? kb.move_down : ['KeyS', 'ArrowDown'];
+    for (const action of ALL_ACTION_IDS) {
+      const custom = kb[action];
+      this.bindings.set(action, custom?.length ? [...custom] : [...DEFAULT_KEYBOARD_BINDINGS[action]]);
+    }
+    this.rebuildLookup();
+  }
+
   public setSuppressMouseButtons(suppress: boolean): void {
     this.suppressMouseButtons = suppress;
-    if (suppress) {
-      this.mouseButtonsMask = 0;
-    }
+    if (suppress) this.mouseButtonsMask = 0;
   }
 
   public setHeroScreenReference(screenX: number, screenY: number): void {
@@ -108,10 +124,14 @@ export class KeyboardMouseProvider implements IInputProvider {
   }
 
   public sampleInto(out: RawDeviceSample): void {
-    const left = this.heldKeys.has('KeyA') || this.heldKeys.has('ArrowLeft');
-    const right = this.heldKeys.has('KeyD') || this.heldKeys.has('ArrowRight');
-    const up = this.heldKeys.has('KeyW') || this.heldKeys.has('ArrowUp');
-    const down = this.heldKeys.has('KeyS') || this.heldKeys.has('ArrowDown');
+    const hasAny = (codes: readonly string[]): boolean => {
+      for (let i = 0; i < codes.length; i++) if (this.heldKeys.has(codes[i]!)) return true;
+      return false;
+    };
+    const left = hasAny(this.moveLeftCodes);
+    const right = hasAny(this.moveRightCodes);
+    const up = hasAny(this.moveUpCodes);
+    const down = hasAny(this.moveDownCodes);
 
     out.moveX = (right ? 1 : 0) - (left ? 1 : 0);
     out.moveY = (down ? 1 : 0) - (up ? 1 : 0);
@@ -149,6 +169,7 @@ export class KeyboardMouseProvider implements IInputProvider {
   };
 
   public destroy(): void {
+    this.unbindProfile();
     if (!this.win) return;
     this.win.removeEventListener('keydown', this.onKeyDown);
     this.win.removeEventListener('keyup', this.onKeyUp);
@@ -172,6 +193,8 @@ export class KeyboardMouseProvider implements IInputProvider {
 
   private readonly onKeyDown = (ev: KeyboardEvent): void => {
     if (ev.repeat) return;
+    const tag = (ev.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const isMovementKey =
       ev.code === 'Space' ||
       ev.code === 'ArrowUp' ||

@@ -11,6 +11,9 @@ class PooledGhostImage implements IPoolable {
   public readonly image: Phaser.GameObjects.Image;
   public active = false;
   public elapsedSec = 0;
+  public lifetimeSec = GHOST_LIFETIME_SEC;
+  public initAlpha = GHOST_INITIAL_ALPHA;
+  public isEcho = false;
 
   public constructor(scene: Phaser.Scene, cameraRig: CameraRig) {
     this.image = scene.add
@@ -29,17 +32,23 @@ class PooledGhostImage implements IPoolable {
     y: number,
     frameKey: string,
     flipX: boolean,
-    scale: number
+    scale: number,
+    lifetimeSec = GHOST_LIFETIME_SEC,
+    initAlpha = GHOST_INITIAL_ALPHA,
+    isEcho = false
   ): void {
     this.active = true;
     this.elapsedSec = 0;
+    this.lifetimeSec = lifetimeSec;
+    this.initAlpha = initAlpha;
+    this.isEcho = isEcho;
     this.image
       .setTexture('hero_atlas', frameKey)
       .setPosition(x, y)
       .setFlipX(flipX)
       .setScale(scale)
-      .setTintFill(GHOST_CYAN_TINT)
-      .setAlpha(GHOST_INITIAL_ALPHA)
+      .setTintFill(isEcho ? 0x38bdf8 : GHOST_CYAN_TINT)
+      .setAlpha(initAlpha)
       .setVisible(true)
       .setActive(true);
   }
@@ -47,13 +56,14 @@ class PooledGhostImage implements IPoolable {
   public reset(): void {
     this.active = false;
     this.elapsedSec = 0;
+    this.lifetimeSec = GHOST_LIFETIME_SEC;
+    this.isEcho = false;
     this.image.setVisible(false).setActive(false).setAlpha(0);
   }
 }
 
 /**
- * 翻滚与突进动作零 GC 青蓝水银残影池（src/render/GhostTrailRenderer.ts）。
- * 严格遵循 docs/04 第 2.2.6 节：预分配容量 24，0x38BDF8 纯色填充 + ADD 加法混合，180ms 衰减归池。
+ * 翻滚残影与「水银残影（Quicksilver Echo）」留驻诱饵零 GC 对象池（src/render/GhostTrailRenderer.ts）。
  */
 export class GhostTrailRenderer {
   private readonly pool: ObjectPool<PooledGhostImage>;
@@ -70,25 +80,25 @@ export class GhostTrailRenderer {
     return this.pool.activeCount;
   }
 
-  public spawnGhost(
-    x: number,
-    y: number,
-    frameKey: string,
-    flipX: boolean,
-    scale = 1.0
-  ): void {
+  public spawnGhost(x: number, y: number, frameKey: string, flipX: boolean, scale = 1.0): void {
     const slot = this.pool.acquire();
     slot.activate(x, y, frameKey, flipX, scale);
+  }
+
+  public spawnEchoDecoy(x: number, y: number, frameKey: string, flipX: boolean, scale = 1.18): void {
+    const slot = this.pool.acquire();
+    slot.activate(x, y, frameKey, flipX, scale, 1.75, 0.92, true);
   }
 
   public step(dtSec: number): void {
     this.pool.forEachActive((slot) => {
       slot.elapsedSec += dtSec;
-      if (slot.elapsedSec >= GHOST_LIFETIME_SEC) {
+      if (slot.elapsedSec >= slot.lifetimeSec) {
         this.pool.release(slot);
       } else {
-        const ratio = 1 - slot.elapsedSec / GHOST_LIFETIME_SEC;
-        slot.image.setAlpha(GHOST_INITIAL_ALPHA * ratio);
+        const ratio = 1 - slot.elapsedSec / slot.lifetimeSec;
+        const pulse = slot.isEcho ? 0.72 + 0.28 * Math.sin(slot.elapsedSec * 16) : 1.0;
+        slot.image.setAlpha(slot.initAlpha * ratio * pulse);
       }
     });
   }

@@ -29,8 +29,10 @@ import { buildBiomeDagDebugTelemetry, computeRoomBoundsPx, type BiomeDagDebugTel
 import { BiomeRunRig } from './BiomeRunRig';
 import { dispatchBiomeRoute, type RunCarryoverSnapshot } from './BiomeUiCommandBridge';
 import { applyResumeSnapshotToBiomeRig, attachSceneSaveHotReload, snapshotToCarryover } from './SceneSaveBridge';
+import { attachSceneExperienceBridge } from './SceneExperienceBridge';
 import { ShowcaseShaderController } from './ShowcaseShaderController';
 import type { ShowcaseStageRefs } from './ShowcaseStageBuilder';
+import type { WeaponId } from '../data/weapons.data';
 
 declare global {
   interface Window {
@@ -71,6 +73,7 @@ export class BiomeRunScene extends Phaser.Scene {
     readonly biomeId?: BiomeId;
     readonly carryover?: RunCarryoverSnapshot;
     readonly resumeSnapshot?: ActiveRunSnapshot;
+    readonly starterOverride?: { readonly primaryWeaponId: WeaponId; readonly secondaryWeaponId: WeaponId };
   }): void {
     const resume = data?.resumeSnapshot;
     const seed = (resume?.runSeed ?? data?.seed ?? 0x51c0ffee) >>> 0;
@@ -135,13 +138,19 @@ export class BiomeRunScene extends Phaser.Scene {
       (destId, nextSeed, carry) => dispatchBiomeRoute(this, destId, nextSeed, carry),
       () => this.publishTelemetry()
     );
+    if (data?.starterOverride && !carryover && !resume) {
+      this.rig.player.inventory.equipToSlot('primary', this.rig.player.inventory.rollWeaponInstance(this.rng, data.starterOverride.primaryWeaponId, 'I'));
+      this.rig.player.inventory.equipToSlot('secondary', this.rig.player.inventory.rollWeaponInstance(this.rng, data.starterOverride.secondaryWeaponId, 'I'));
+    }
     if (resume) {
       applyResumeSnapshotToBiomeRig(this.dag, this.rig, resume, (node, x, y) => {
         this.cameraRig.setWorldBounds(computeRoomBoundsPx(node));
         this.cameraRig.setFocus(x, y - 26);
       });
     }
-    this.unbindSave = attachSceneSaveHotReload(this, { dag: this.dag, rng: this.rng, rig: this.rig });
+    const unbindSave = attachSceneSaveHotReload(this, { dag: this.dag, rng: this.rng, rig: this.rig });
+    const unbindExp = attachSceneExperienceBridge({ scene: this, heroSprite: this.heroSprite, biomeId });
+    this.unbindSave = () => { unbindSave(); unbindExp(); };
     window.__QC_ACTION_MAP__ = this.rig.actionMap;
 
     this.scale.on(Phaser.Scale.Events.RESIZE, this.handleScaleResize, this);

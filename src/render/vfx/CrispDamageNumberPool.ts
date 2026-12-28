@@ -26,7 +26,7 @@ class PooledDamagePopup implements IPoolable {
   public constructor(scene: Phaser.Scene, cameraRig: CameraRig) {
     this.text = scene.add
       .text(0, 0, '', {
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        fontFamily: "'FusionPixel12', ui-monospace, SFMono-Regular, Menlo, monospace",
         fontSize: '12px',
         fontStyle: 'bold',
         color: '#F8FAFC',

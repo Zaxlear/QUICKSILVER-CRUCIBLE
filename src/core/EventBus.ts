@@ -22,20 +22,22 @@ import type {
   Milestone5WeaponId, PlayerCombatHudSnapshot, ScrollPickModalPayload,
   StatColor, WeaponCompareModalPayload, WeaponId, WeaponSlotId,
 } from '../data/weapons.data';
+import type { BiomeChapterCardSpec, RunRecordEntry } from '../data/codex.data';
+import type { CombatCalloutBannerPayload, CombatMomentumSnapshot } from './CombatMomentumTracker';
 import type {
   BootTelemetryPayload, ShowcaseShaderId, ShowcaseStatePayload, ViewportSnapshotPayload, ViewportTierId,
 } from './SystemPayloads';
 
 export type {
   ActiveRunSnapshot, AudioProgramId, AudioTelemetrySnapshot, AudioUserSettings, AuthPromoteMethod,
-  BiomeId, BootTelemetryPayload, BossHudSnapshot, BossId, CampaignStageTarget, ChemicalReactionId,
-  CloudSyncStatusSnapshot, CollectorBlueprintModalPayload, CursedChestModalPayload, DialogueBannerSnapshot,
-  ForgeUpgradeId, MetaProgressionRecord, Milestone5WeaponId, MinimapBridgeSnapshot, MinimapNodeSnapshot,
-  MinimapSnapshotPayload, MutationForgeModalPayload, MutationId, PauseAudioMenuPayload, PlayerCombatHudSnapshot,
-  RuneId, SaveConflictChoice, SaveConflictModalPayload, ScrollPickModalPayload, ShopPurchaseModalPayload,
-  SfxGroupId, ShowcaseShaderId, ShowcaseStatePayload, SkillCompareModalPayload, SkillId, SkillSlotId,
-  SnapshotConflictState, StatColor, TrueEndingSealFlag, ViewportSnapshotPayload, ViewportTierId,
-  WeaponCompareModalPayload, WeaponId, WeaponSlotId, WorldBannerNotice,
+  BiomeChapterCardSpec, BiomeId, BootTelemetryPayload, BossHudSnapshot, BossId, CampaignStageTarget, ChemicalReactionId,
+  CloudSyncStatusSnapshot, CollectorBlueprintModalPayload, CombatCalloutBannerPayload, CombatMomentumSnapshot,
+  CursedChestModalPayload, DialogueBannerSnapshot, ForgeUpgradeId, MetaProgressionRecord, Milestone5WeaponId,
+  MinimapBridgeSnapshot, MinimapNodeSnapshot, MinimapSnapshotPayload, MutationForgeModalPayload, MutationId,
+  PauseAudioMenuPayload, PlayerCombatHudSnapshot, RunRecordEntry, RuneId, SaveConflictChoice, SaveConflictModalPayload,
+  ScrollPickModalPayload, ShopPurchaseModalPayload, SfxGroupId, ShowcaseShaderId, ShowcaseStatePayload,
+  SkillCompareModalPayload, SkillId, SkillSlotId, SnapshotConflictState, StatColor, TrueEndingSealFlag,
+  ViewportSnapshotPayload, ViewportTierId, WeaponCompareModalPayload, WeaponId, WeaponSlotId, WorldBannerNotice,
 };
 
 export type ElementStatusId = ElementStatusKey;
@@ -157,6 +159,21 @@ export interface GameEventMap {
   'ui:command:simulate_save_conflict': Record<string, never>;
   'ui:command:resolve_save_conflict': { readonly choice: SaveConflictChoice };
   'ui:command:auth_promote': { readonly method: AuthPromoteMethod; readonly email?: string };
+  'profile:updated': { readonly version: number };
+  'profile:achievement_unlocked': { readonly id: string; readonly titleZh: string; readonly rewardMarks: number; readonly rewardTitleZh?: string };
+  'combat:momentum_updated': CombatMomentumSnapshot;
+  'combat:callout_banner': CombatCalloutBannerPayload;
+  'world:chapter_card_triggered': BiomeChapterCardSpec;
+  'ui:settlement_opened': RunRecordEntry | null;
+  'ui:title_state_changed': { readonly active: boolean; readonly hasActiveRun: boolean };
+  'ui:command:start_from_title': { readonly mode: 'DEPARTURE' | 'SANCTUM' | 'RESUME' | 'QUICK_RUN'; readonly primaryWeaponId?: WeaponId; readonly secondaryWeaponId?: WeaponId; readonly crucibleHeat?: number };
+  'ui:command:return_to_title': Record<string, never>;
+  'ui:command:quick_restart_run': Record<string, never>;
+  'ui:command:open_departure_modal': { readonly open: boolean };
+  'ui:command:open_codex_modal': { readonly open: boolean; readonly tab?: 'CONTROLS' | 'ARSENAL' | 'WORLD' | 'BESTIARY' | 'CHRONICLE' };
+  'ui:command:open_archive_modal': { readonly open: boolean; readonly tab?: 'ACHIEVEMENTS' | 'TITLES' | 'CLOAKS' };
+  'ui:command:open_records_modal': { readonly open: boolean; readonly tab?: 'OVERVIEW' | 'RECENT' | 'SAVE' };
+  'ui:command:open_settings_modal': { readonly open: boolean; readonly tab?: 'GAMEPLAY' | 'KEYS' | 'AUDIO' };
 }
 
 export type GameEventKey = keyof GameEventMap;

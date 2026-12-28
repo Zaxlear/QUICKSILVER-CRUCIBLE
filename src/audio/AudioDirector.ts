@@ -221,6 +221,7 @@ export class AudioDirector {
   }
 
   private handlePauseToggleOrCloseModal(): void {
+    if (this.subModalMask & 0x1ff00) return;
     if (this.subModalMask & 1) { this.bus.emit('ui:command:resolve_weapon_compare', { action: 'cancel' }); return; }
     if (this.subModalMask & 4) { this.bus.emit('ui:command:toggle_mutation_forge', { open: false }); return; }
     if (this.subModalMask & 8) { this.bus.emit('ui:command:toggle_minimap', { expanded: false }); return; }

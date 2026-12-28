@@ -13,22 +13,22 @@
         {
           "filename": "npc_corvus_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 11,
+            "y": 1,
+            "w": 41,
+            "h": 63
           },
           "frame": {
-            "x": 412,
+            "x": 372,
             "y": 2,
-            "w": 64,
-            "h": 64
+            "w": 41,
+            "h": 63
           },
           "pivot": {
             "x": 0.5,
@@ -38,22 +38,22 @@
         {
           "filename": "npc_corvus_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 11,
+            "y": 2,
+            "w": 41,
+            "h": 62
           },
           "frame": {
-            "x": 2,
-            "y": 100,
-            "w": 64,
-            "h": 64
+            "x": 44,
+            "y": 99,
+            "w": 41,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -63,22 +63,22 @@
         {
           "filename": "npc_isolde_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 11,
+            "y": 1,
+            "w": 41,
+            "h": 63
           },
           "frame": {
-            "x": 68,
-            "y": 100,
-            "w": 64,
-            "h": 64
+            "x": 415,
+            "y": 2,
+            "w": 41,
+            "h": 63
           },
           "pivot": {
             "x": 0.5,
@@ -88,22 +88,22 @@
         {
           "filename": "npc_isolde_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 11,
+            "y": 2,
+            "w": 41,
+            "h": 62
           },
           "frame": {
-            "x": 134,
-            "y": 100,
-            "w": 64,
-            "h": 64
+            "x": 87,
+            "y": 99,
+            "w": 41,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,
@@ -113,22 +113,22 @@
         {
           "filename": "npc_vesper_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 64
+            "x": 12,
+            "y": 1,
+            "w": 40,
+            "h": 63
           },
           "frame": {
-            "x": 200,
-            "y": 100,
-            "w": 64,
-            "h": 64
+            "x": 458,
+            "y": 2,
+            "w": 40,
+            "h": 63
           },
           "pivot": {
             "x": 0.5,
@@ -138,22 +138,22 @@
         {
           "filename": "npc_vesper_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
             "h": 64
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 12,
             "y": 0,
-            "w": 64,
-            "h": 64
+            "w": 40,
+            "h": 63
           },
           "frame": {
-            "x": 266,
-            "y": 100,
-            "w": 64,
-            "h": 64
+            "x": 2,
+            "y": 99,
+            "w": 40,
+            "h": 63
           },
           "pivot": {
             "x": 0.5,
@@ -163,22 +163,22 @@
         {
           "filename": "sanctum_athanor_hearth_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 1,
+            "w": 91,
+            "h": 95
           },
           "frame": {
             "x": 2,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 91,
+            "h": 95
           },
           "pivot": {
             "x": 0.5,
@@ -188,22 +188,22 @@
         {
           "filename": "sanctum_athanor_hearth_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 96,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 96,
-            "h": 96
+            "x": 2,
+            "y": 1,
+            "w": 91,
+            "h": 95
           },
           "frame": {
-            "x": 100,
+            "x": 95,
             "y": 2,
-            "w": 96,
-            "h": 96
+            "w": 91,
+            "h": 95
           },
           "pivot": {
             "x": 0.5,
@@ -213,22 +213,22 @@
         {
           "filename": "sanctum_departure_pipe",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 64,
-            "h": 88
+            "w": 72,
+            "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 88
+            "x": 1,
+            "y": 11,
+            "w": 70,
+            "h": 85
           },
           "frame": {
-            "x": 280,
+            "x": 188,
             "y": 2,
-            "w": 64,
-            "h": 88
+            "w": 70,
+            "h": 85
           },
           "pivot": {
             "x": 0.5,
@@ -238,22 +238,22 @@
         {
           "filename": "sanctum_hanging_flask_empty",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 28,
-            "h": 56
+            "w": 32,
+            "h": 60
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 28,
-            "h": 56
+            "x": 5,
+            "y": 1,
+            "w": 22,
+            "h": 59
           },
           "frame": {
-            "x": 332,
-            "y": 100,
-            "w": 28,
-            "h": 56
+            "x": 130,
+            "y": 99,
+            "w": 22,
+            "h": 59
           },
           "pivot": {
             "x": 0.5,
@@ -263,22 +263,22 @@
         {
           "filename": "sanctum_hanging_flask_lit",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 28,
-            "h": 56
+            "w": 32,
+            "h": 60
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 28,
-            "h": 56
+            "x": 5,
+            "y": 1,
+            "w": 22,
+            "h": 59
           },
           "frame": {
-            "x": 362,
-            "y": 100,
-            "w": 28,
-            "h": 56
+            "x": 154,
+            "y": 99,
+            "w": 22,
+            "h": 59
           },
           "pivot": {
             "x": 0.5,
@@ -288,21 +288,21 @@
         {
           "filename": "sanctum_rebirth_slab",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 80,
-            "h": 40
+            "w": 84,
+            "h": 44
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
+            "x": 9,
+            "y": 4,
+            "w": 66,
             "h": 40
           },
           "frame": {
-            "x": 392,
-            "y": 100,
-            "w": 80,
+            "x": 178,
+            "y": 99,
+            "w": 66,
             "h": 40
           },
           "pivot": {
@@ -313,22 +313,22 @@
         {
           "filename": "sanctum_seal_pedestal",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 64,
-            "h": 72
+            "h": 76
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 64,
-            "h": 72
+            "x": 13,
+            "y": 1,
+            "w": 38,
+            "h": 75
           },
           "frame": {
-            "x": 346,
+            "x": 332,
             "y": 2,
-            "w": 64,
-            "h": 72
+            "w": 38,
+            "h": 75
           },
           "pivot": {
             "x": 0.5,
@@ -338,22 +338,22 @@
         {
           "filename": "throne_portal_gate",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
-            "w": 80,
+            "w": 72,
             "h": 96
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 96
+            "x": 1,
+            "y": 11,
+            "w": 70,
+            "h": 85
           },
           "frame": {
-            "x": 198,
+            "x": 260,
             "y": 2,
-            "w": 80,
-            "h": 96
+            "w": 70,
+            "h": 85
           },
           "pivot": {
             "x": 0.5,

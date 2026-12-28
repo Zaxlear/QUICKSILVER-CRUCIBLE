@@ -70,6 +70,12 @@ export class CloudSyncCoordinator {
     return this.activeRun?.lifecycleState === 'ACTIVE' ? this.activeRun : null;
   }
   public beginNewRunSession(initialCarryPlaytimeMs = 0): string {
+    if (this.activeRun?.lifecycleState === 'ACTIVE') {
+      const ab: ActiveRunSnapshot = { ...this.activeRun, lifecycleState: 'ABANDONED' };
+      this.activeRun = ab;
+      void this.vault.saveActiveRun(ab);
+      if (this.isOnline) void this.gateway.pushActiveRunSnapshot(ab, true);
+    }
     this.currentRunId = createSecureUuid();
     this.runStartedAtMs = Date.now() - initialCarryPlaytimeMs;
     this.localRunDirty = true;

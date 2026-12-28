@@ -130,24 +130,25 @@ export function bindBiomeUiCommands(deps: {
   let orientationPaused = Boolean(window.__QC_GAME_APP__?.isPortraitLocked);
   let pauseMenuOpen = false;
   let conflictModalOpen = false;
+  let metaModalMask = 0;
   const syncClockPause = (): void => {
-    clock.setPaused(orientationPaused || pauseMenuOpen || conflictModalOpen);
+    clock.setPaused(orientationPaused || pauseMenuOpen || conflictModalOpen || metaModalMask !== 0);
     onStateChanged();
+  };
+  const setMetaBit = (bit: number, open: boolean): void => {
+    metaModalMask = open ? (metaModalMask | (1 << bit)) : (metaModalMask & ~(1 << bit));
+    syncClockPause();
   };
 
   const unbinds: Array<() => void> = [
-    EventBus.on('ui:command:set_orientation_pause', ({ paused }) => {
-      orientationPaused = paused;
-      syncClockPause();
-    }),
-    EventBus.on('ui:pause_menu_updated', ({ open }) => {
-      pauseMenuOpen = open;
-      syncClockPause();
-    }),
-    EventBus.on('save:conflict_modal_updated', (payload) => {
-      conflictModalOpen = Boolean(payload?.open);
-      syncClockPause();
-    }),
+    EventBus.on('ui:command:set_orientation_pause', ({ paused }) => { orientationPaused = paused; syncClockPause(); }),
+    EventBus.on('ui:pause_menu_updated', ({ open }) => { pauseMenuOpen = open; syncClockPause(); }),
+    EventBus.on('save:conflict_modal_updated', (payload) => { conflictModalOpen = Boolean(payload?.open); syncClockPause(); }),
+    EventBus.on('ui:command:open_departure_modal', ({ open }) => setMetaBit(0, open)),
+    EventBus.on('ui:command:open_codex_modal', ({ open }) => setMetaBit(1, open)),
+    EventBus.on('ui:command:open_archive_modal', ({ open }) => setMetaBit(2, open)),
+    EventBus.on('ui:command:open_records_modal', ({ open }) => setMetaBit(3, open)),
+    EventBus.on('ui:command:open_settings_modal', ({ open }) => setMetaBit(4, open)),
     EventBus.on('ui:command:trigger_trauma_pulse', ({ amount }) => {
       if (!import.meta.env.DEV) return;
       const px = player.physics.x;

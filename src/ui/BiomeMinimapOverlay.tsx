@@ -8,7 +8,7 @@ import { EventBus, type MinimapSnapshotPayload } from '../core/EventBus';
 import { ALL_RUNE_IDS, EXPLORATION_RUNES } from '../data/runes.data';
 import { computeNormalizedMapBounds, resolveRoleMeta } from './MinimapTacticalModal';
 
-const MAP_ICON_SHEET = '/assets/atlases/minimap_ui_sheet.png';
+import { MINIMAP_ICON_SHEET_URL as MAP_ICON_SHEET } from './UiAssetUrls';
 
 export interface BiomeMinimapWidgetProps {
   readonly minimap: MinimapSnapshotPayload | null;
@@ -31,7 +31,7 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
       class="pointer-events-auto bg-[#11131C]/92 border border-[#7A5128] p-1.5 shadow-lg flex flex-col gap-1"
     >
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[9px] font-semibold tracking-wider text-[#FBBF24]">
+        <span class="text-[9px] font-semibold tracking-wider text-[#FBBF24] truncate max-w-[100px]">
           {minimap.biomeNameZh} · ✦{activeSteleCount}
         </span>
         <button
@@ -39,9 +39,9 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
           data-ui-interactive="true"
           data-testid="btn-open-minimap"
           onClick={() => EventBus.emit('ui:command:toggle_minimap', { expanded: true })}
-          class="cursor-pointer bg-[#1E2233] hover:bg-[#272C42] border border-[#38BDF8] px-1.5 py-0.5 text-[9px] font-bold text-[#38BDF8]"
+          class="cursor-pointer bg-[#1E2233] hover:bg-[#272C42] border border-[#38BDF8] px-1.5 py-0.5 text-[9px] font-bold text-[#38BDF8] shrink-0"
         >
-          [MAP / 传送 ▾]
+          {compactMobileMode ? '星盘' : '星盘 [M]'}
         </button>
       </div>
 
@@ -53,7 +53,7 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
         aria-label="Open Tactical Teleporter Map"
         onClick={() => EventBus.emit('ui:command:toggle_minimap', { expanded: true })}
         class={`cursor-pointer relative bg-[#0B0C10] border border-[#323954] overflow-hidden ${
-          compactMobileMode ? 'w-32 h-10' : 'w-44 h-14'
+          compactMobileMode ? 'w-28 h-8' : 'w-44 h-14'
         }`}
       >
         {minimap.bridges.map((br) => {

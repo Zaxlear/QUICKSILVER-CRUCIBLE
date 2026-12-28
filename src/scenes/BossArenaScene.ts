@@ -22,10 +22,12 @@ import { ParallaxComposer, type IWorldDisplayRegistrar } from '../world/Parallax
 import { WorldTileRenderer } from '../world/WorldTileRenderer';
 import { bindBiomeUiCommands, captureRunCarryover, type RunCarryoverSnapshot } from './BiomeUiCommandBridge';
 import { BossArenaRig } from './BossArenaRig';
-import { RunSettlementController } from './RunSettlementController';
+import { PlayerProfile } from '../core/PlayerProfileStore';
+import { buildRunRecordEntry, RunSettlementController } from './RunSettlementController';
 import {
   buildEnclosedHallDag, buildSingleHallMinimapSnapshot, publishEnclosedSceneTelemetry, SANCTUM_FLOOR_Y,
 } from './SanctumStageBuilder';
+import { attachSceneExperienceBridge } from './SceneExperienceBridge';
 import { attachSceneSaveHotReload, finalizeBossArenaRunInVault } from './SceneSaveBridge';
 import { ShowcaseShaderController } from './ShowcaseShaderController';
 
@@ -113,7 +115,8 @@ export class BossArenaScene extends Phaser.Scene {
     this.cameraRig.setFocus(260, SANCTUM_FLOOR_Y - 36);
 
     this.mapKeyHandler = (ev: KeyboardEvent): void => {
-      if (ev.repeat || (ev.code !== 'KeyM' && ev.code !== 'Tab')) return;
+      if (ev.repeat || (ev.target instanceof HTMLElement && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA'))) return;
+      if (ev.code !== 'KeyM' && ev.code !== 'Tab') return;
       if (ev.code === 'Tab') ev.preventDefault();
       this.mapExpanded = !this.mapExpanded;
       this.emitMinimap();
@@ -121,6 +124,7 @@ export class BossArenaScene extends Phaser.Scene {
     window.addEventListener('keydown', this.mapKeyHandler);
 
     const unbindSave = attachSceneSaveHotReload(this);
+    const unbindExp = attachSceneExperienceBridge({ scene: this, heroSprite: this.heroSprite, bossId: this.bossId });
     const unbindCmd = bindBiomeUiCommands({
       clock: this.clock, player: this.arenaRig.player, cameraRig: this.cameraRig, lighting: this.lighting,
       postFx: this.postFx, shaderCtrl: this.shaderCtrl,
@@ -132,7 +136,7 @@ export class BossArenaScene extends Phaser.Scene {
       onWarpStage: (target) => this.warpStage(target),
       onSealToggled: () => { this.arenaRig.emitBossHud(); this.emitMinimap(); },
     });
-    this.unbindUi = () => { unbindCmd(); unbindSave(); };
+    this.unbindUi = () => { unbindCmd(); unbindSave(); unbindExp(); };
 
     window.__QC_ACTION_MAP__ = this.actionMap;
     this.scale.on(Phaser.Scale.Events.RESIZE, this.handleResize, this);
@@ -187,7 +191,13 @@ export class BossArenaScene extends Phaser.Scene {
       this.scene.start('BiomeRunScene', { biomeId: 'biome_03_clockwork_ossuary', seed: 0x51c0ffee, carryover: carry });
     } else {
       finalizeBossArenaRunInVault(this.arenaRig.player, this.bossId, 'VICTORY');
-      this.scene.start('SanctumHubScene', { carryover: carry, skipPrologue: true });
+      const rec = buildRunRecordEntry({
+        outcome: NarrativeStore.trueEndingCleared ? 'VICTORY_TRUE' : 'VICTORY_FALSE',
+        player: this.arenaRig.player, biomeId: 'biome_04_crucible_apex', killedById: '', inheritedGold: this.arenaRig.player.stats.gold,
+      });
+      PlayerProfile.recordRunCompleted(rec);
+      this.clock.setPaused(true);
+      EventBus.emit('ui:settlement_opened', rec);
     }
   }
 

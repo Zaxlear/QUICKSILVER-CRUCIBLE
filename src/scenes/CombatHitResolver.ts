@@ -8,7 +8,9 @@ import type { CombatTargetView, ProjectileImpactEvent, ResolvedWeaponHit } from 
 import { calculateFinalHitDamage, computeStatDamageMultiplier } from '../combat/DamageCalculator';
 import type { HitStopController } from '../combat/HitStopController';
 import type { ProjectilePool } from '../combat/ProjectilePool';
+import { CombatMomentum } from '../core/CombatMomentumTracker';
 import { EventBus } from '../core/EventBus';
+import { PlayerProfile } from '../core/PlayerProfileStore';
 import { BIOME_CATALOG, type BiomeId } from '../data/biomes.data';
 import { SKILL_CONSTANTS } from '../data/skills.data';
 import { WEAPON_CATALOG, type RolledWeaponInstance, type WeaponId } from '../data/weapons.data';
@@ -18,22 +20,15 @@ import type { CameraRig } from '../render/CameraRig';
 import type { LightingDirector } from '../render/LightingDirector';
 import type { ActiveCameraPostFXBundle } from '../render/pipelines/PipelineRegistry';
 import type { ParticleDirector } from '../render/vfx/ParticleDirector';
+import { resolveExplicitCritTagZh } from './QuicksilverEchoSystem';
 import type { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
 
 export interface CombatResolverContext {
-  readonly biomeId: BiomeId;
-  readonly player: PlayerEntity;
-  readonly agents: readonly BaseEnemy[];
-  readonly projectilePool: ProjectilePool;
-  readonly hitStop: HitStopController;
-  readonly particles: ParticleDirector;
-  readonly cameraRig: CameraRig;
-  readonly lighting: LightingDirector;
-  readonly postFx: ActiveCameraPostFXBundle;
-  readonly synergy: SkillAndSynergyCoordinator;
-  readonly getTargets: () => readonly CombatTargetView[];
-  readonly isPlayerInConductiveHazard: () => boolean;
-  readonly onEnemySlain: (victim: BaseEnemy) => void;
+  readonly biomeId: BiomeId; readonly player: PlayerEntity; readonly agents: readonly BaseEnemy[];
+  readonly projectilePool: ProjectilePool; readonly hitStop: HitStopController; readonly particles: ParticleDirector;
+  readonly cameraRig: CameraRig; readonly lighting: LightingDirector; readonly postFx: ActiveCameraPostFXBundle;
+  readonly synergy: SkillAndSynergyCoordinator; readonly getTargets: () => readonly CombatTargetView[];
+  readonly isPlayerInConductiveHazard: () => boolean; readonly onEnemySlain: (victim: BaseEnemy) => void;
   readonly onPlayerKilled: () => void;
 }
 
@@ -48,14 +43,10 @@ function resolveEquippedInstance(ctx: CombatResolverContext, weaponId: WeaponId)
 function snapshotTargetStatuses(ctx: CombatResolverContext, agent: BaseEnemy): TargetStatusSnapshotForAffix & { readonly isOiled: boolean } {
   const sm = ctx.synergy.statusMachine;
   return {
-    isBleeding: sm.has(agent.id, 'bleeding'),
-    isPoisoned: sm.has(agent.id, 'poisoned'),
-    isIgnited: sm.has(agent.id, 'ignited'),
-    isVioletNapalm: sm.isVioletNapalm(agent.id),
-    isFrozen: sm.has(agent.id, 'frozen'),
-    isElectrified: sm.has(agent.id, 'electrified'),
-    isStunnedOrRooted: sm.isImmobilized(agent.id, agent.isStunned),
-    isOiled: sm.has(agent.id, 'oiled'),
+    isBleeding: sm.has(agent.id, 'bleeding'), isPoisoned: sm.has(agent.id, 'poisoned'),
+    isIgnited: sm.has(agent.id, 'ignited'), isVioletNapalm: sm.isVioletNapalm(agent.id),
+    isFrozen: sm.has(agent.id, 'frozen'), isElectrified: sm.has(agent.id, 'electrified'),
+    isStunnedOrRooted: sm.isImmobilized(agent.id, agent.isStunned), isOiled: sm.has(agent.id, 'oiled'),
   };
 }
 
@@ -71,7 +62,7 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
     const slashDir: -1 | 1 = ctx.player.physics.x <= agent.x ? 1 : -1;
     if (h.blockedByFrontShield || agent.isShieldedByPrelate) {
       ctx.particles.bloodSparks.emitBrassSparks(h.impactX, h.impactY, -slashDir as -1 | 1, 18);
-      ctx.particles.damageNumbers.spawnLabel(h.impactX, h.impactY - 12, agent.isShieldedByPrelate ? '⛨WARDED' : 'BLOCKED', 'BLOCKED');
+      ctx.particles.damageNumbers.spawnLabel(h.impactX, h.impactY - 12, agent.isShieldedByPrelate ? '⛨护盾庇护' : '格挡', 'BLOCKED');
       ctx.lighting.spawnTransientFlash(h.impactX, h.impactY, 0xfbbf24, 135, 1.9, 95);
       ctx.cameraRig.addTrauma(0.09);
       EventBus.emit('audio:sfx_requested', { sfxId: 'sfx_hit_clockwork', worldX: h.impactX });
@@ -92,6 +83,7 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
       distancePx: distPx, nearDeployedConstruct: ctx.synergy.skillRuntime.isNearAnyConstruct(ctx.player.physics.x, ctx.player.physics.y),
     });
 
+    const usedEcho = CombatMomentum.consumeEchoCrit();
     const out = calculateFinalHitDamage({
       weaponId: h.weaponId, stageIndex: h.stageIndex, level: inst.level, forgeGrade: inst.forgeGrade,
       bonusStatColor: inst.bonusStatColor, isColorlessLegendary: inst.isColorlessLegendary, affixIds: inst.affixIds,
@@ -104,7 +96,7 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
         cleaverRhythmPrimed: ctx.player.stats.cleaverRhythmPrimed, distancePx: distPx,
         targetStuckArrows: ctx.projectilePool.getEmbeddedArrowCount(agent.id),
         inConductiveHazard: ctx.isPlayerInConductiveHazard() || agent.toTargetView(false).inConductiveHazard,
-        chainBounceIndex: h.chainBounceIndex, forceParryCrit: h.forceParryCrit,
+        chainBounceIndex: h.chainBounceIndex, forceParryCrit: Boolean(h.forceParryCrit || usedEcho),
       },
     });
 
@@ -114,7 +106,6 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
       if (h.stageIndex === 0) ctx.player.stats.notifyCleaverStageOneHit();
       else ctx.player.stats.clearCleaverRhythm();
     }
-
     if (isMelee) {
       const ripped = ctx.projectilePool.ripOutArrowsFromTarget(agent.id);
       if (ripped > 0) {
@@ -124,8 +115,9 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
       }
     }
 
+    const critTag = out.isCrit ? resolveExplicitCritTagZh(def.critRule, usedEcho, Boolean(h.forceParryCrit)) : null;
     commitDamageAndSynergyFeedback(
-      ctx, agent, out.finalDamage, stage.baseDamage, out.statMultiplier, out.breachDamage, out.isCrit,
+      ctx, agent, out.finalDamage, stage.baseDamage, out.statMultiplier, out.breachDamage, out.isCrit, critTag,
       def.rallyCoeff, stage.hitWeight, inst.affixIds, isMelee, h.impactX, h.impactY, slashDir, extraTargets,
       (ms) => { lastHitStopMs = Math.max(lastHitStopMs, ms); }
     );
@@ -134,15 +126,15 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
 }
 
 export function applyResolvedProjectileImpacts(
-  ctx: CombatResolverContext,
-  impacts: readonly ProjectileImpactEvent[],
-  onPlayerKilled: () => void
+  ctx: CombatResolverContext, impacts: readonly ProjectileImpactEvent[], onPlayerKilled: () => void
 ): void {
   for (let i = 0; i < impacts.length; i++) {
     const imp = impacts[i]!;
     if (imp.faction === 'ENEMY') {
       const dirX: -1 | 1 = imp.originX < ctx.player.physics.x ? 1 : -1;
-      if (ctx.player.receiveIncomingHit(imp.rawEnemyDamage, dirX, true) === 'dead') onPlayerKilled();
+      const res = ctx.player.receiveIncomingHit(imp.rawEnemyDamage, dirX, true);
+      if (res === 'hurt') CombatMomentum.registerPlayerDamaged();
+      else if (res === 'dead') onPlayerKilled();
       continue;
     }
 
@@ -152,7 +144,7 @@ export function applyResolvedProjectileImpacts(
     const dirX: -1 | 1 = imp.originX <= agent.x ? 1 : -1;
     if (imp.blockedByFrontShield || agent.isShieldedByPrelate) {
       ctx.particles.bloodSparks.emitBrassSparks(imp.impactX, imp.impactY, -dirX as -1 | 1, 14);
-      ctx.particles.damageNumbers.spawnLabel(imp.impactX, imp.impactY - 12, agent.isShieldedByPrelate ? '⛨WARDED' : 'BLOCKED', 'BLOCKED');
+      ctx.particles.damageNumbers.spawnLabel(imp.impactX, imp.impactY - 12, agent.isShieldedByPrelate ? '⛨护盾庇护' : '格挡', 'BLOCKED');
       continue;
     }
 
@@ -165,7 +157,7 @@ export function applyResolvedProjectileImpacts(
       activeIds: ctx.player.inventory.loadout.activeMutationIds, stats: levels, isMelee: false, isRanged: true,
       distancePx: imp.distanceTravelledPx, nearDeployedConstruct: ctx.synergy.skillRuntime.isNearAnyConstruct(ctx.player.physics.x, ctx.player.physics.y),
     });
-
+    const usedEcho = CombatMomentum.consumeEchoCrit();
     const out = calculateFinalHitDamage({
       weaponId: imp.weaponId, stageIndex: 0, level: wpnInst.level, forgeGrade: wpnInst.forgeGrade,
       bonusStatColor: wpnInst.bonusStatColor, isColorlessLegendary: wpnInst.isColorlessLegendary, affixIds: wpnInst.affixIds, playerStats: levels, targetStatuses,
@@ -174,13 +166,13 @@ export function applyResolvedProjectileImpacts(
         rule: wpnDef.critRule, attackerX: imp.originX, targetX: agent.x, targetFacing: agent.facing,
         rapierCritWindowMs: 0, comboIndex: 0, cleaverRhythmPrimed: false, distancePx: imp.distanceTravelledPx,
         targetStuckArrows: imp.embeddedArrowsBeforeHit + 1, inConductiveHazard: false, chainBounceIndex: 0,
-        forceParryCrit: imp.isReflectedParryBolt || imp.kind === 'PRISM_BEAM',
+        forceParryCrit: Boolean(imp.isReflectedParryBolt || imp.kind === 'PRISM_BEAM' || usedEcho),
       },
     });
-
+    const critTag = out.isCrit ? resolveExplicitCritTagZh(wpnDef.critRule, usedEcho, Boolean(imp.isReflectedParryBolt)) : null;
     commitDamageAndSynergyFeedback(
       ctx, agent, out.finalDamage, wpnDef.stages[0]!.baseDamage, out.statMultiplier,
-      imp.isReflectedParryBolt ? 99 : out.breachDamage, out.isCrit, wpnDef.rallyCoeff,
+      imp.isReflectedParryBolt ? 99 : out.breachDamage, out.isCrit, critTag, wpnDef.rallyCoeff,
       imp.isReflectedParryBolt ? 'PARRY' : 'LIGHT', wpnInst.affixIds, false, imp.impactX, imp.impactY, dirX, 0
     );
   }
@@ -188,7 +180,7 @@ export function applyResolvedProjectileImpacts(
 
 function commitDamageAndSynergyFeedback(
   ctx: CombatResolverContext, agent: BaseEnemy, damage: number, baseWeaponDamage: number, statScale: number,
-  breach: number, isCrit: boolean, rallyCoeff: number, weight: 'LIGHT' | 'MEDIUM' | 'HEAVY' | 'PARRY',
+  breach: number, isCrit: boolean, critTag: string | null, rallyCoeff: number, weight: 'LIGHT' | 'MEDIUM' | 'HEAVY' | 'PARRY',
   affixIds: readonly string[], isMelee: boolean, impactX: number, impactY: number, slashDir: -1 | 1,
   extraTargets: number, onStopMs?: (ms: number) => void
 ): void {
@@ -217,12 +209,16 @@ function commitDamageAndSynergyFeedback(
   const cue = ctx.hitStop.registerImpact(weight, isCrit, res.triggeredBreachStun, agent.id, extraTargets);
   onStopMs?.(cue.hitStopMs);
   ctx.cameraRig.addTrauma(cue.traumaDelta);
-  if (cue.chromaticIntensity > 0) ctx.postFx.chromaticImpact.triggerPulse(cue.chromaticIntensity, impactX, impactY, ctx.cameraRig.worldMainCam);
+  if (cue.chromaticIntensity > 0 && PlayerProfile.settings.hitFlash) {
+    ctx.postFx.chromaticImpact.triggerPulse(cue.chromaticIntensity, impactX, impactY, ctx.cameraRig.worldMainCam);
+  }
   ctx.lighting.spawnTransientFlash(impactX, impactY, isCrit ? 0xfbbf24 : 0xff5e2b, isCrit ? 210 : 145, isCrit ? 2.5 : 1.9, 130);
 
   if (agent.isMetallicClockwork) ctx.particles.bloodSparks.emitBrassSparks(impactX, impactY, slashDir, isCrit ? 24 : 15);
   else ctx.particles.bloodSparks.emitMercuryBlood(impactX, impactY, slashDir, isCrit);
   ctx.particles.damageNumbers.spawnDamageNumber(impactX, impactY - 12, damage, isCrit);
+  if (critTag) ctx.particles.damageNumbers.spawnLabel(impactX, impactY - 28, critTag, 'CRIT');
+  CombatMomentum.registerHit(isCrit);
 
   if (ctx.synergy.skillRuntime.crimsonTransfusionSec > 0) {
     const splash = Math.max(1, Math.round(SKILL_CONSTANTS.CRIMSON_TRANSFUSION_SPLASH_BASE_DMG * computeStatDamageMultiplier(['rubedo'], levels)));
@@ -241,6 +237,7 @@ function commitDamageAndSynergyFeedback(
     ctx.synergy.skillRuntime.extendCrimsonOnKill();
     ctx.onEnemySlain(agent);
     ctx.synergy.mutations.onEnemyKilled(mutIds, agent.id, agent.x, agent.y - 18, isMelee, controlledBefore, ctx.getTargets());
+    CombatMomentum.registerKill(agent.speciesId, agent.isBoss);
     EventBus.emit('combat:enemy_killed', { enemyId: agent.id, archetypeId: agent.archetype, worldX: agent.x, worldY: agent.y - 18, killerAffixIds: affixIds, killedByMelee: isMelee, isElite: agent.isElite, isBoss: agent.isBoss, speciesId: agent.speciesId });
     ctx.synergy.statusMachine.clearTarget(agent.id);
   }

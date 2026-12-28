@@ -6,7 +6,7 @@ export interface TouchControlsOverlayProps {
   readonly touchHud?: TouchHudSnapshot | null;
 }
 
-const HUD_SHEET_URL = '/assets/atlases/touch_hud_sheet.png';
+import { TOUCH_HUD_SHEET_URL as HUD_SHEET_URL } from './UiAssetUrls';
 
 function readInitialTouchSnapshot(): TouchHudSnapshot | null {
   const am = typeof window !== 'undefined' ? window.__QC_ACTION_MAP__ : undefined;
@@ -83,8 +83,8 @@ export function TouchControlsOverlay({ touchHud: externalHud }: TouchControlsOve
           }}
         />
         {!stick.active && (
-          <div class="mt-0.5 text-center text-[8px] tracking-widest text-[#9AA5B8] uppercase">
-            FLOAT STICK
+          <div class="mt-0.5 text-center text-[8px] tracking-widest text-[#9AA5B8]">
+            滑动移动
           </div>
         )}
       </div>

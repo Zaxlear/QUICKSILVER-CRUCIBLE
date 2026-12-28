@@ -1,15 +1,13 @@
 /**
- * 底部不遮挡视野的暗黑炼金 NPC 台词卷轴与自动平滑折叠伴随轻字幕组件
- * （src/ui/DialogueBanner.tsx）。
- *
- * 严格遵循 docs/03 §1.4.2 与零占位符铁律：
- * - FULL 态：展示 npc_portraits_sheet.png 48 色像素立绘、说话人头衔与完整台词，绝不锁死玩家行动；
- * - COMPACT_SUBTITLE 态：当玩家半途翻滚或走离说话人时，自动平滑收拢为底部一行轻字幕。
+ * 暗黑炼金非阻断叙事剧场卷轴与伴随轻字幕组件（src/ui/DialogueBanner.tsx，严格 <= 140 行）：
+ * - 适配全新 384×64（6 × 64×64）哥特像素立绘条；
+ * - 顶部安全定位（避开主角脚下与底部兵器槽），自带打字机渐显动画；
+ * - 与科尔维斯 / 伊索尔德交谈时提供行内直达【秘银蓝图圣柜】/【永恒大熔炉】按钮，绝不强弹弹窗压死台词。
  */
 
+import { useEffect, useState } from 'preact/hooks';
 import { EventBus, type DialogueBannerSnapshot } from '../core/EventBus';
-
-const PORTRAIT_SHEET = '/assets/atlases/npc_portraits_sheet.png';
+import { NPC_PORTRAIT_SHEET_URL as PORTRAIT_SHEET } from './UiAssetUrls';
 
 export interface DialogueBannerProps {
   readonly payload: DialogueBannerSnapshot | null;
@@ -17,23 +15,51 @@ export interface DialogueBannerProps {
 }
 
 export function DialogueBanner({ payload, compactMobileMode = false }: DialogueBannerProps) {
+  const [revealChars, setRevealChars] = useState(0);
+
+  useEffect(() => {
+    if (!payload) {
+      setRevealChars(0);
+      return;
+    }
+    if (payload.mode === 'COMPACT_SUBTITLE') {
+      setRevealChars(payload.bodyZh.length);
+      return;
+    }
+    setRevealChars(0);
+    const total = payload.bodyZh.length;
+    const tid = setInterval(() => {
+      setRevealChars((n) => {
+        if (n + 3 >= total) {
+          clearInterval(tid);
+          return total;
+        }
+        return n + 3;
+      });
+    }, 20);
+    return () => clearInterval(tid);
+  }, [payload?.id, payload?.bodyZh, payload?.mode]);
+
   if (!payload) return null;
+
+  const isCorvus = payload.portraitSlot === 1;
+  const isIsolde = payload.portraitSlot === 2;
 
   if (payload.mode === 'COMPACT_SUBTITLE') {
     return (
       <div
         data-testid="dialogue-banner-compact"
         class={`pointer-events-none fixed left-1/2 -translate-x-1/2 ${
-          compactMobileMode ? 'bottom-14 max-w-sm' : 'bottom-20 max-w-xl'
-        } w-[88%] z-30 bg-[#0B0C10]/88 border px-3 py-1 shadow-lg flex items-center gap-2 transition-all duration-300`}
+          compactMobileMode ? 'bottom-12 max-w-md' : 'bottom-16 max-w-2xl'
+        } w-[88%] z-30 bg-[#0B0C10]/90 border px-3 py-1.5 shadow-xl flex items-center gap-2 transition-all duration-300`}
         style={{ borderColor: payload.accentHex }}
       >
         <span
-          class="w-4 h-4 pixel-crisp shrink-0 inline-block"
+          class="w-6 h-6 pixel-crisp shrink-0 inline-block border border-[#323954] bg-[#0B0C10]"
           style={{
             backgroundImage: `url('${PORTRAIT_SHEET}')`,
-            backgroundSize: '96px 16px',
-            backgroundPosition: `-${payload.portraitSlot * 16}px 0px`,
+            backgroundSize: '144px 24px',
+            backgroundPosition: `-${payload.portraitSlot * 24}px 0px`,
           }}
         />
         <span class="text-[10px] font-bold shrink-0" style={{ color: payload.accentHex }}>
@@ -44,27 +70,30 @@ export function DialogueBanner({ payload, compactMobileMode = false }: DialogueB
     );
   }
 
+  const visibleBody = payload.bodyZh.slice(0, revealChars);
+
   return (
     <div
       data-testid="dialogue-banner-full"
       class={`pointer-events-auto fixed left-1/2 -translate-x-1/2 ${
-        compactMobileMode ? 'bottom-16 max-w-md' : 'bottom-24 max-w-2xl'
-      } w-[90%] z-35 bg-[#11131C]/95 border-2 p-3 shadow-2xl transition-all duration-300`}
+        compactMobileMode ? 'top-16 max-w-lg' : 'top-20 max-w-2xl'
+      } w-[90%] z-35 qc-panel qc-anim-fade p-3 transition-all duration-300`}
       style={{ borderColor: payload.accentHex }}
     >
       <div class="flex items-start gap-3">
         <div
-          class="w-12 h-12 pixel-crisp shrink-0 border border-[#323954] bg-[#0B0C10]"
+          class="w-16 h-16 pixel-crisp shrink-0 border-2 bg-[#0B0C10] shadow-inner"
           style={{
+            borderColor: payload.accentHex,
             backgroundImage: `url('${PORTRAIT_SHEET}')`,
-            backgroundSize: '288px 48px',
-            backgroundPosition: `-${payload.portraitSlot * 48}px 0px`,
+            backgroundSize: '384px 64px',
+            backgroundPosition: `-${payload.portraitSlot * 64}px 0px`,
           }}
         />
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
-            <div>
-              <span class="text-xs font-bold mr-2" style={{ color: payload.accentHex }}>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="text-xs font-bold" style={{ color: payload.accentHex }}>
                 {payload.speakerNameZh}
               </span>
               <span class="text-[9px] text-[#9AA5B8]">{payload.speakerTitleZh}</span>
@@ -78,25 +107,56 @@ export function DialogueBanner({ payload, compactMobileMode = false }: DialogueB
                   {payload.badgeChipZh}
                 </span>
               )}
+              {isCorvus && (
+                <button
+                  type="button"
+                  data-ui-interactive="true"
+                  data-testid="btn-dialogue-open-corvus"
+                  onClick={() => {
+                    EventBus.emit('ui:command:advance_or_dismiss_dialogue', { action: 'dismiss' });
+                    EventBus.emit('ui:command:open_collector_modal', {});
+                  }}
+                  class="cursor-pointer px-2 py-0.5 bg-[#0B1F1D] hover:bg-[#12332F] border border-[#38BDF8] text-[9px] font-bold text-[#38BDF8]"
+                >
+                  📜 开启蓝图圣柜
+                </button>
+              )}
+              {isIsolde && (
+                <button
+                  type="button"
+                  data-ui-interactive="true"
+                  data-testid="btn-dialogue-open-forge"
+                  onClick={() => {
+                    EventBus.emit('ui:command:advance_or_dismiss_dialogue', { action: 'dismiss' });
+                    EventBus.emit('ui:command:toggle_mutation_forge', { open: true });
+                  }}
+                  class="cursor-pointer px-2 py-0.5 bg-[#291A0E] hover:bg-[#3D2817] border border-[#FBBF24] text-[9px] font-bold text-[#FBBF24]"
+                >
+                  🔥 开启永恒大熔炉
+                </button>
+              )}
               {payload.canAdvance && (
                 <button
                   type="button"
                   data-ui-interactive="true"
                   data-testid="btn-dialogue-next"
-                  onClick={() => EventBus.emit('ui:command:advance_or_dismiss_dialogue', { action: 'next' })}
+                  onClick={() => {
+                    if (revealChars < payload.bodyZh.length) setRevealChars(payload.bodyZh.length);
+                    else EventBus.emit('ui:command:advance_or_dismiss_dialogue', { action: 'next' });
+                  }}
                   class="cursor-pointer px-2 py-0.5 bg-[#1E2233] hover:bg-[#272C42] border border-[#556085] text-[9px] text-[#D4DEE8]"
                 >
-                  [继续 / 收起]
+                  {revealChars < payload.bodyZh.length ? '跳过' : '继续 / 收起'}
                 </button>
               )}
             </div>
           </div>
 
-          <p class="text-[11px] text-[#E8EFF5] leading-relaxed">{payload.bodyZh}</p>
+          <p class="text-[11px] text-[#E8EFF5] leading-relaxed min-h-[2.4em]">{visibleBody}</p>
           <div class="text-[9px] text-[#7C8599] mt-1">
             {payload.sourceKind === 'LORE'
-              ? '提示：按任意移动或翻滚键可立即零阻断收起卷轴继续跑图'
-              : '提示：角色行动未锁定，直接翻滚或走开将自动收起为底部伴随轻字幕'}
+              ? '移动或翻滚可随时零阻断收起石碑铭文'
+              : '角色行动未锁定，直接移动或翻滚将自动折叠为底部伴随字幕'}
           </div>
         </div>
       </div>

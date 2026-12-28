@@ -7,6 +7,7 @@
 
 import { useState } from 'preact/hooks';
 import { EventBus, type CloudSyncStatusSnapshot } from '../core/EventBus';
+import { UI_SEAL_URL } from './UiAssetUrls';
 
 export interface AuthSyncDrawerProps {
   readonly syncStatus: CloudSyncStatusSnapshot | null;
@@ -29,23 +30,23 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
       class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/84 flex items-center justify-end p-2 sm:p-4"
     >
       <div
-        class={`w-full h-full max-h-[94vh] overflow-y-auto bg-[#11131C] border-2 border-[#C28B42] shadow-2xl flex flex-col gap-2.5 ${
+        class={`qc-panel qc-anim-fade w-full h-full max-h-[94vh] overflow-y-auto qc-scroll-region flex flex-col gap-2.5 ${
           compactMobileMode ? 'max-w-md p-2.5' : 'max-w-lg p-4'
         }`}
       >
         <div class="flex items-center justify-between gap-2 border-b border-[#3D2817] pb-2">
           <div class="flex items-center gap-2">
             <img
-              src="/assets/atlases/boot_crucible_seal.png"
-              alt="Athanor Vault"
+              src={UI_SEAL_URL}
+              alt="炼金云端金库"
               class="w-6 h-6 pixel-crisp border border-[#7A5128] bg-[#161824] p-0.5"
             />
             <div>
-              <div class="text-[8px] tracking-[0.18em] text-[#E0AE53] uppercase">
-                LOCAL-FIRST VAULT &amp; SUPABASE CRDT SYNC
+              <div class="text-[8px] tracking-[0.2em] text-[#E0AE53] uppercase">
+                ATHANOR CLOUD VAULT · 跨端存档中枢
               </div>
               <h2 class="text-xs sm:text-sm font-bold text-[#F8FAFC]">
-                炼金契约账号与双轨云存档中枢
+                炼金契约与云端存档金库
               </h2>
             </div>
           </div>
@@ -57,33 +58,32 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
             onClick={() => EventBus.emit('ui:command:toggle_auth_drawer', { open: false })}
             class="cursor-pointer px-2.5 py-1 bg-[#240B12] hover:bg-[#3B121E] border border-[#CF3650] text-[#FB7185] text-[10px] font-bold"
           >
-            [关闭 ✕]
+            关闭 <span class="qc-kbd ml-1">ESC</span>
           </button>
         </div>
 
-        {/* 实时连接态、SHA-256 完整性与 PWA 离线缓存状态 */}
+        {/* 连接态与本地安全校验状态 */}
         <div class="grid grid-cols-2 gap-1.5 text-[9px]">
           <div class="bg-[#161824] border border-[#323954] px-2 py-1.5">
-            <div class="text-[#9AA5B8]">网络与网关状态</div>
+            <div class="text-[#9AA5B8]">同步连接状态</div>
             <div class={`font-bold mt-0.5 ${isOnline ? 'text-[#3CE682]' : 'text-[#FBBF24]'}`}>
-              {isOnline ? `● ONLINE (${syncStatus.connectionMode})` : '⚡ OFFLINE VAULT'}
+              {isOnline ? '● 在线云同步就绪' : '⚡ 离线本地金库模式'}
             </div>
           </div>
           <div class="bg-[#161824] border border-[#323954] px-2 py-1.5">
-            <div class="text-[#9AA5B8]">PWA 离线缓存 / 仲裁机</div>
+            <div class="text-[#9AA5B8]">离线缓存状态</div>
             <div class="font-bold text-[#38BDF8] mt-0.5 truncate">
-              {syncStatus.pwaSwReady ? 'SW READY · ' : 'LOCAL · '}
-              {syncStatus.fsmState}
+              {syncStatus.pwaSwReady ? '✦ 离线可玩已就绪' : '本地持久化已启用'}
             </div>
           </div>
           <div class="bg-[#161824] border border-[#323954] px-2 py-1.5">
-            <div class="text-[#9AA5B8]">WebCrypto SHA-256 摘要</div>
-            <div class="font-mono text-[#E8EFF5] mt-0.5">#{syncStatus.metaSha256Short}</div>
+            <div class="text-[#9AA5B8]">存档完整性印记</div>
+            <div class="text-[#E8EFF5] mt-0.5">#{syncStatus.metaSha256Short}</div>
           </div>
           <div class="bg-[#161824] border border-[#323954] px-2 py-1.5">
-            <div class="text-[#9AA5B8]">防篡改备份自愈拦截</div>
+            <div class="text-[#9AA5B8]">损坏自愈守护</div>
             <div class="font-bold text-[#FBBF24] mt-0.5">
-              已拦截 {syncStatus.tamperInterceptCount} 次异常篡改
+              已守护 {syncStatus.tamperInterceptCount} 次异常恢复
             </div>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
         <div class="bg-[#161824] border border-[#7A5128] p-2.5 flex flex-col gap-1.5">
           <div class="flex items-center justify-between text-[10px]">
             <span class="font-bold text-[#F8FAFC]">
-              {syncStatus.displayMoniker} · <span class="font-mono text-[#9AA5B8]">{syncStatus.userId}</span>
+              {syncStatus.displayMoniker} · <span class="text-[#9AA5B8]">{syncStatus.userId}</span>
             </span>
             <span
               class={`px-1.5 py-0.5 text-[8px] font-bold border ${
@@ -101,19 +101,19 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
                   : 'bg-[#291A0E] border-[#E0AE53] text-[#E0AE53]'
               }`}
             >
-              {syncStatus.isPromotedAccount ? '正式绑定账号' : '匿名游玩容器'}
+              {syncStatus.isPromotedAccount ? '已绑定正式账号' : '访客容器档案'}
             </span>
           </div>
           <div class="text-[9px] text-[#9AA5B8]">
-            当前终端: {syncStatus.deviceLabel}
-            {syncStatus.boundEmail ? ` · 已绑定 ${syncStatus.boundEmail}` : ' · 转正后原 UID 与存档 100% 原位继承'}
+            当前设备: {syncStatus.deviceLabel}
+            {syncStatus.boundEmail ? ` · 已绑定 ${syncStatus.boundEmail}` : ' · 绑定后全部进度 100% 原位继承'}
           </div>
 
           <div class="flex items-center gap-1.5 mt-0.5">
             <input
               type="email"
               value={emailInput}
-              placeholder="输入邮箱接收 Magic Link 转正信标..."
+              placeholder="输入邮箱接收免密绑定链接..."
               onInput={(e) => setEmailInput((e.currentTarget as HTMLInputElement).value)}
               class="flex-1 bg-[#0B0C10] border border-[#414A6B] px-2 py-1 text-[10px] text-[#F8FAFC] outline-none focus:border-[#FBBF24]"
             />
@@ -124,7 +124,7 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
               onClick={() => EventBus.emit('ui:command:auth_promote', { method: 'magic_link', email: emailInput })}
               class="cursor-pointer px-2 py-1 bg-[#3D2817] hover:bg-[#593A1E] border border-[#FBBF24] text-[#FBBF24] text-[9px] font-bold shrink-0"
             >
-              [邮箱转正]
+              邮箱绑定
             </button>
           </div>
 
@@ -136,7 +136,7 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
               onClick={() => EventBus.emit('ui:command:auth_promote', { method: 'github' })}
               class="flex-1 cursor-pointer py-1 bg-[#1E2233] hover:bg-[#272C42] border border-[#556085] text-[#E8EFF5] text-[9px] font-bold"
             >
-              [绑定 GitHub Identity]
+              绑定 GitHub 账号
             </button>
             <button
               type="button"
@@ -145,24 +145,24 @@ export function AuthSyncDrawer({ syncStatus, compactMobileMode }: AuthSyncDrawer
               onClick={() => EventBus.emit('ui:command:auth_promote', { method: 'google' })}
               class="flex-1 cursor-pointer py-1 bg-[#1E2233] hover:bg-[#272C42] border border-[#556085] text-[#E8EFF5] text-[9px] font-bold"
             >
-              [绑定 Google Identity]
+              绑定 Google 账号
             </button>
           </div>
         </div>
 
-        {/* CRDT Set-Union 局外永久进度总览 */}
+        {/* 跨轮回永久成长总览 */}
         <div class="bg-[#161824] border border-[#323954] p-2 flex flex-col gap-1 text-[9px]">
           <div class="flex items-center justify-between text-[#E0AE53] font-bold">
-            <span>轨道一：CRDT 幂等并集永久成长</span>
-            <span class="font-mono">CRDT REV #{metaSummary.crdtRevision}</span>
+            <span>跨端零丢失永久成长</span>
+            <span>同步版本 #{metaSummary.crdtRevision}</span>
           </div>
           <div class="grid grid-cols-3 gap-1 text-[#D4DEE8] mt-0.5">
             <span>符文: {metaSummary.unlockedRunesCount}/4</span>
             <span>武器蓝图: {metaSummary.unlockedWeaponsCount}/12</span>
-            <span>真名封印: {metaSummary.sealCount}/3</span>
+            <span>隐秘星印: {metaSummary.sealCount}/3</span>
             <span>入库灵液: ✦{metaSummary.bankedIchor}</span>
             <span>最高热阶: Heat {metaSummary.maxCrucibleHeat}</span>
-            <span>通关/图鉴: {metaSummary.totalRunsCleared}周·{metaSummary.totalBestiaryKills}杀</span>
+            <span>通关/斩敌: {metaSummary.totalRunsCleared}周·{metaSummary.totalBestiaryKills}杀</span>
           </div>
         </div>
 

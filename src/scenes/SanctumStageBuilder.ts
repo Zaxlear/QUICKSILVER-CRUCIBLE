@@ -114,17 +114,29 @@ export function buildSanctumPropsAndNpcs(
   registrar.registerAmbientLight({ id: 's_hearth', x: 502, y: floorY - 38, preset: 'FURNACE_CRIMSON', radiusPx: 230, flickerAmplitude: 0.14 });
   registrar.registerAmbientLight({ id: 's_depart', x: 648, y: floorY - 36, preset: 'VOLTAIC_CYAN', radiusPx: 185, flickerAmplitude: 0.08 });
 
+  const fontStack = "'FusionPixel12', ui-monospace, SFMono-Regular, Menlo, monospace";
   const promptLabel = registrar.registerCrispOverlay(
     scene.add
-      .text(0, 0, '', { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '10px', color: '#FBBF24', stroke: PALETTE_VOID_HEX, strokeThickness: 3 })
+      .text(0, 0, '', { fontFamily: fontStack, fontSize: '10px', color: '#FBBF24', stroke: PALETTE_VOID_HEX, strokeThickness: 3 })
       .setOrigin(0.5, 1.0).setDepth(DepthLayer.CRISP_TELEGRAPH + 1).setVisible(false)
+  );
+  const plaques: Phaser.GameObjects.Text[] = [
+    { x: 164, y: floorY - 62, label: '收藏官 · 科尔维斯', color: '#3CE682' },
+    { x: 446, y: floorY - 62, label: '大熔炉 · 伊索尔德', color: '#FF5E2B' },
+    { x: 648, y: floorY - 96, label: '✦ 启程 · 矿渣蒸馏厂 ▸', color: '#38BDF8' },
+  ].map((p) =>
+    registrar.registerCrispOverlay(
+      scene.add
+        .text(p.x, p.y, p.label, { fontFamily: fontStack, fontSize: '9px', color: p.color, stroke: PALETTE_VOID_HEX, strokeThickness: 3 })
+        .setOrigin(0.5, 1.0).setDepth(DepthLayer.CRISP_TELEGRAPH).setAlpha(0.92)
+    )
   );
 
   const stations: readonly SanctumInteractiveProp[] = [
-    { id: 'corvus', x: 164, y: floorY, promptZh: '[E/ACT] 与收藏官·科尔维斯对话 · [V] 灵液坩埚' },
-    { id: 'seals', x: 344, y: floorY, promptZh: '[E/ACT] 检视原初质三真名封印星盘碑' },
-    { id: 'isolde', x: 446, y: floorY, promptZh: '[E/ACT] 与断臂钟表匠·伊索尔德对话并淬火武器' },
-    { id: 'depart', x: 648, y: floorY, promptZh: '[E/ACT] 潜入毛细出发管 -> I. 矿渣蒸馏厂' },
+    { id: 'corvus', x: 164, y: floorY, promptZh: '[E] 交谈 · [V] 锻炉与蓝图' },
+    { id: 'seals', x: 344, y: floorY, promptZh: '[E] 检视三真名星盘碑' },
+    { id: 'isolde', x: 446, y: floorY, promptZh: '[E] 与伊索尔德交谈并淬火' },
+    { id: 'depart', x: 648, y: floorY, promptZh: '[E] 踏入出发管 -> I. 矿渣蒸馏厂' },
   ];
 
   return {
@@ -140,43 +152,30 @@ export function buildSanctumPropsAndNpcs(
     },
     destroy: () => {
       for (const s of allSprites) { registrar.unregister(s); s.destroy(); }
+      for (const t of plaques) { registrar.unregister(t); t.destroy(); }
       registrar.unregister(promptLabel); promptLabel.destroy();
     },
   };
 }
 
 export function buildSingleHallMinimapSnapshot(
-  biomeId: 'biome_01_slag_retort' | 'biome_04_crucible_apex',
-  titleZh: string,
-  roomId: string,
-  widthTiles: number,
-  expanded: boolean,
-  interactPrompt: string | null
+  biomeId: 'biome_01_slag_retort' | 'biome_04_crucible_apex', titleZh: string, roomId: string,
+  widthTiles: number, expanded: boolean, interactPrompt: string | null
 ): MinimapSnapshotPayload {
   return {
     biomeId, biomeNameZh: titleZh, runSeed: 0x51c0ffee, currentRoomId: roomId,
     expanded, isWarping: false, unlockedRunes: NarrativeStore.unlockedRunes,
-    nodes: [{
-      nodeId: roomId, role: 'ENTRANCE', worldTileX: 0, worldTileY: 0,
-      widthTiles, heightTiles: 30, isMainSpine: true, visited: true, hasTeleporter: true, teleporterActive: true,
-    }],
+    nodes: [{ nodeId: roomId, role: 'ENTRANCE', worldTileX: 0, worldTileY: 0, widthTiles, heightTiles: 30, isMainSpine: true, visited: true, hasTeleporter: true, teleporterActive: true }],
     bridges: [], banner: null, interactPrompt,
-    collectedSeals: NarrativeStore.collectedSeals,
-    crucibleHeat: NarrativeStore.maxCrucibleHeat,
+    collectedSeals: NarrativeStore.collectedSeals, crucibleHeat: NarrativeStore.maxCrucibleHeat,
   };
 }
 
 export function publishEnclosedSceneTelemetry(params: {
-  readonly sceneKey: string;
-  readonly game: Phaser.Game;
-  readonly clock: ClockController;
-  readonly cameraRig: CameraRig;
-  readonly lighting: LightingDirector;
-  readonly shaderCtrl: ShowcaseShaderController;
-  readonly heroSprite: Phaser.GameObjects.Sprite;
-  readonly player: PlayerEntity;
-  readonly synergy?: SkillAndSynergyCoordinator;
-  readonly lastHitStopMs?: number;
+  readonly sceneKey: string; readonly game: Phaser.Game; readonly clock: ClockController;
+  readonly cameraRig: CameraRig; readonly lighting: LightingDirector; readonly shaderCtrl: ShowcaseShaderController;
+  readonly heroSprite: Phaser.GameObjects.Sprite; readonly player: PlayerEntity;
+  readonly synergy?: SkillAndSynergyCoordinator; readonly lastHitStopMs?: number;
 }): void {
   const boot: BootTelemetryPayload = {
     rendererType: params.game.renderer.type, isWebGL: params.game.renderer.type === Phaser.WEBGL, framebufferLit: true,
@@ -199,18 +198,10 @@ export function publishEnclosedSceneTelemetry(params: {
 }
 
 export function stepSanctumInteractionTick(params: {
-  readonly dtMs: number;
-  readonly animMs: number;
-  readonly interactPressed: boolean;
-  readonly player: PlayerEntity;
-  readonly props: SanctumStageObjects;
-  readonly bannerCtrl: DialogueBannerController;
-  readonly particles: ParticleDirector;
-  readonly lighting: LightingDirector;
-  readonly prevPrompt: string | null;
-  readonly onPromptChanged: (next: string | null) => void;
-  readonly onDepart: () => void;
-  readonly onOpenCorvusArchive?: (newlyArchivedCount: number) => void;
+  readonly dtMs: number; readonly animMs: number; readonly interactPressed: boolean; readonly player: PlayerEntity;
+  readonly props: SanctumStageObjects; readonly bannerCtrl: DialogueBannerController; readonly particles: ParticleDirector;
+  readonly lighting: LightingDirector; readonly prevPrompt: string | null; readonly onPromptChanged: (next: string | null) => void;
+  readonly onDepart: () => void; readonly onOpenCorvusArchive?: (newlyArchivedCount: number) => void;
 }): void {
   const bit = (Math.floor(params.animMs / 380) & 1) as 0 | 1;
   params.props.corvusSprite.setFrame(`npc_corvus_idle_${bit}`);
@@ -220,24 +211,24 @@ export function stepSanctumInteractionTick(params: {
   const { x: px, y: py, vx } = params.player.physics;
   params.bannerCtrl.stepFixed(params.dtMs, px, params.player.state === 'DodgeRoll', Math.abs(vx) > 25);
 
-  const near = params.props.stations.find((s) => Math.hypot(px - s.x, py - s.y) <= 46) ?? null;
+  const near = params.props.stations.find((s) => Math.hypot(px - s.x, py - s.y) <= 48) ?? null;
   params.props.promptLabel.setVisible(Boolean(near));
-  if (near) params.props.promptLabel.setText(near.promptZh).setPosition(near.x, near.y - 58);
+  if (near) params.props.promptLabel.setText(near.promptZh).setPosition(near.x, near.y - 74);
   if ((near?.promptZh ?? null) !== params.prevPrompt) params.onPromptChanged(near?.promptZh ?? null);
   if (!near || !params.interactPressed) return;
 
   const guard = buildPlayerNpcGuardContext(params.player, 'sanctum', NarrativeStore.unlockedRunes);
   if (near.id === 'corvus') {
     const newlyArchived = NarrativeStore.archiveCarriedBlueprints();
+    if (newlyArchived > 0) params.particles.damageNumbers.spawnLabel(near.x, near.y - 46, `✦归档 ${newlyArchived} 份蓝图!`, 'PARRY');
     params.bannerCtrl.showNpcLine(NarrativeStore.selectNextNpcDialogue('corvus', guard), near.x);
-    params.onOpenCorvusArchive?.(newlyArchived);
-  }
-  else if (near.id === 'isolde') {
+  } else if (near.id === 'isolde') {
     NarrativeStore.recordForgeInvestment(50);
     params.particles.damageNumbers.spawnLabel(near.x, near.y - 44, '✦炉温淬火完成!', 'PARRY');
     params.lighting.spawnTransientFlash(near.x + 32, near.y - 24, 0xff5e2b, 220, 2.5, 220);
     params.bannerCtrl.showNpcLine(NarrativeStore.selectNextNpcDialogue('isolde', guard), near.x);
   } else if (near.id === 'seals') {
-    params.particles.damageNumbers.spawnLabel(near.x, near.y - 48, `真名封印 ${NarrativeStore.collectedSeals.length}/3`, 'REACTION');
+    const found = NarrativeStore.collectedSeals.length;
+    params.particles.damageNumbers.spawnLabel(near.x, near.y - 48, found > 0 ? `真名封印 ${found}/3` : '未知星盘铭文 · 待寻', 'REACTION');
   } else if (near.id === 'depart') params.onDepart();
 }

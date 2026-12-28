@@ -13,22 +13,22 @@
         {
           "filename": "boss_01_furnace_warden_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "y": 16,
+            "w": 152,
+            "h": 144
           },
           "frame": {
-            "x": 196,
-            "y": 196,
-            "w": 160,
-            "h": 160
+            "x": 2,
+            "y": 327,
+            "w": 152,
+            "h": 144
           },
           "pivot": {
             "x": 0.5,
@@ -38,22 +38,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 13,
+            "y": 15,
+            "w": 147,
+            "h": 145
           },
           "frame": {
-            "x": 358,
-            "y": 196,
-            "w": 160,
-            "h": 160
+            "x": 190,
+            "y": 167,
+            "w": 147,
+            "h": 145
           },
           "pivot": {
             "x": 0.5,
@@ -63,22 +63,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 4,
+            "y": 15,
+            "w": 153,
+            "h": 145
           },
           "frame": {
-            "x": 520,
-            "y": 196,
-            "w": 160,
-            "h": 160
+            "x": 339,
+            "y": 167,
+            "w": 153,
+            "h": 145
           },
           "pivot": {
             "x": 0.5,
@@ -88,22 +88,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 4,
+            "y": 17,
+            "w": 153,
+            "h": 143
           },
           "frame": {
-            "x": 682,
-            "y": 196,
-            "w": 160,
-            "h": 160
+            "x": 156,
+            "y": 327,
+            "w": 153,
+            "h": 143
           },
           "pivot": {
             "x": 0.5,
@@ -113,22 +113,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_leap_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 7,
+            "y": 5,
+            "w": 151,
+            "h": 145
           },
           "frame": {
-            "x": 844,
-            "y": 196,
-            "w": 160,
-            "h": 160
+            "x": 494,
+            "y": 167,
+            "w": 151,
+            "h": 145
           },
           "pivot": {
             "x": 0.5,
@@ -138,22 +138,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 9,
+            "y": 13,
+            "w": 151,
+            "h": 145
           },
           "frame": {
-            "x": 2,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 647,
+            "y": 167,
+            "w": 151,
+            "h": 145
           },
           "pivot": {
             "x": 0.5,
@@ -163,22 +163,22 @@
         {
           "filename": "boss_01_furnace_warden_p1_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "y": 15,
+            "w": 156,
+            "h": 145
           },
           "frame": {
-            "x": 164,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 800,
+            "y": 167,
+            "w": 156,
+            "h": 145
           },
           "pivot": {
             "x": 0.5,
@@ -188,22 +188,22 @@
         {
           "filename": "boss_01_furnace_warden_p2_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 10,
+            "y": 44,
+            "w": 150,
+            "h": 116
           },
           "frame": {
-            "x": 326,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 623,
+            "y": 327,
+            "w": 150,
+            "h": 116
           },
           "pivot": {
             "x": 0.5,
@@ -213,22 +213,22 @@
         {
           "filename": "boss_01_furnace_warden_p2_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 3,
+            "y": 44,
+            "w": 154,
+            "h": 116
           },
           "frame": {
-            "x": 488,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 775,
+            "y": 327,
+            "w": 154,
+            "h": 116
           },
           "pivot": {
             "x": 0.5,
@@ -238,22 +238,22 @@
         {
           "filename": "boss_01_furnace_warden_p2_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 6,
+            "y": 42,
+            "w": 154,
+            "h": 116
           },
           "frame": {
-            "x": 650,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 2,
+            "y": 473,
+            "w": 154,
+            "h": 116
           },
           "pivot": {
             "x": 0.5,
@@ -263,22 +263,22 @@
         {
           "filename": "boss_01_furnace_warden_p2_whirl_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 3,
+            "y": 44,
+            "w": 154,
+            "h": 116
           },
           "frame": {
-            "x": 812,
-            "y": 390,
-            "w": 160,
-            "h": 160
+            "x": 158,
+            "y": 473,
+            "w": 154,
+            "h": 116
           },
           "pivot": {
             "x": 0.5,
@@ -288,22 +288,22 @@
         {
           "filename": "boss_01_furnace_warden_p2_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 1,
+            "y": 34,
+            "w": 154,
+            "h": 126
           },
           "frame": {
-            "x": 2,
-            "y": 552,
-            "w": 160,
-            "h": 160
+            "x": 311,
+            "y": 327,
+            "w": 154,
+            "h": 126
           },
           "pivot": {
             "x": 0.5,
@@ -313,22 +313,22 @@
         {
           "filename": "boss_01_furnace_warden_roar_open_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 160,
             "h": 160
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 160,
-            "h": 160
+            "x": 3,
+            "y": 32,
+            "w": 154,
+            "h": 125
           },
           "frame": {
-            "x": 164,
-            "y": 552,
-            "w": 160,
-            "h": 160
+            "x": 467,
+            "y": 327,
+            "w": 154,
+            "h": 125
           },
           "pivot": {
             "x": 0.5,
@@ -338,22 +338,22 @@
         {
           "filename": "boss_02_grand_alchemist_p1_attack_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 6,
+            "y": 15,
+            "w": 74,
+            "h": 65
           },
           "frame": {
-            "x": 326,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 472,
+            "y": 473,
+            "w": 74,
+            "h": 65
           },
           "pivot": {
             "x": 0.5,
@@ -363,22 +363,22 @@
         {
           "filename": "boss_02_grand_alchemist_p1_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "y": 15,
+            "w": 73,
+            "h": 65
           },
           "frame": {
-            "x": 408,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 548,
+            "y": 473,
+            "w": 73,
+            "h": 65
           },
           "pivot": {
             "x": 0.5,
@@ -388,22 +388,22 @@
         {
           "filename": "boss_02_grand_alchemist_p1_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 1,
+            "y": 15,
+            "w": 77,
+            "h": 65
           },
           "frame": {
-            "x": 490,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 623,
+            "y": 473,
+            "w": 77,
+            "h": 65
           },
           "pivot": {
             "x": 0.5,
@@ -413,22 +413,22 @@
         {
           "filename": "boss_02_grand_alchemist_p1_idle_1",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 1,
+            "y": 13,
+            "w": 77,
+            "h": 65
           },
           "frame": {
-            "x": 572,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 702,
+            "y": 473,
+            "w": 77,
+            "h": 65
           },
           "pivot": {
             "x": 0.5,
@@ -438,22 +438,22 @@
         {
           "filename": "boss_02_grand_alchemist_p1_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "y": 14,
+            "w": 77,
+            "h": 66
           },
           "frame": {
-            "x": 654,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 393,
+            "y": 473,
+            "w": 77,
+            "h": 66
           },
           "pivot": {
             "x": 0.5,
@@ -463,22 +463,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "y": 28,
+            "w": 180,
+            "h": 163
           },
           "frame": {
             "x": 2,
             "y": 2,
-            "w": 192,
-            "h": 192
+            "w": 180,
+            "h": 163
           },
           "pivot": {
             "x": 0.5,
@@ -488,22 +488,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "x": 3,
+            "y": 28,
+            "w": 186,
+            "h": 163
           },
           "frame": {
-            "x": 196,
+            "x": 184,
             "y": 2,
-            "w": 192,
-            "h": 192
+            "w": 186,
+            "h": 163
           },
           "pivot": {
             "x": 0.5,
@@ -513,22 +513,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_laser_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "x": 3,
+            "y": 28,
+            "w": 186,
+            "h": 163
           },
           "frame": {
-            "x": 390,
+            "x": 372,
             "y": 2,
-            "w": 192,
-            "h": 192
+            "w": 186,
+            "h": 163
           },
           "pivot": {
             "x": 0.5,
@@ -538,22 +538,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_slam_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "x": 3,
+            "y": 34,
+            "w": 186,
+            "h": 158
           },
           "frame": {
-            "x": 584,
-            "y": 2,
-            "w": 192,
-            "h": 192
+            "x": 2,
+            "y": 167,
+            "w": 186,
+            "h": 158
           },
           "pivot": {
             "x": 0.5,
@@ -563,22 +563,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_slash_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "x": 13,
+            "y": 28,
+            "w": 179,
+            "h": 163
           },
           "frame": {
-            "x": 778,
+            "x": 560,
             "y": 2,
-            "w": 192,
-            "h": 192
+            "w": 179,
+            "h": 163
           },
           "pivot": {
             "x": 0.5,
@@ -588,22 +588,22 @@
         {
           "filename": "boss_02_grand_alchemist_p2_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 192,
             "h": 192
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 192,
-            "h": 192
+            "x": 3,
+            "y": 24,
+            "w": 186,
+            "h": 163
           },
           "frame": {
-            "x": 2,
-            "y": 196,
-            "w": 192,
-            "h": 192
+            "x": 741,
+            "y": 2,
+            "w": 186,
+            "h": 163
           },
           "pivot": {
             "x": 0.5,
@@ -613,22 +613,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_hurt_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "y": 33,
+            "w": 72,
+            "h": 47
           },
           "frame": {
-            "x": 736,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 933,
+            "y": 473,
+            "w": 72,
+            "h": 47
           },
           "pivot": {
             "x": 0.5,
@@ -638,22 +638,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_idle_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 1,
+            "y": 33,
+            "w": 77,
+            "h": 47
           },
           "frame": {
-            "x": 818,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 2,
+            "y": 591,
+            "w": 77,
+            "h": 47
           },
           "pivot": {
             "x": 0.5,
@@ -663,22 +663,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_move_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 4,
+            "y": 32,
+            "w": 76,
+            "h": 47
           },
           "frame": {
-            "x": 900,
-            "y": 552,
-            "w": 80,
-            "h": 80
+            "x": 81,
+            "y": 591,
+            "w": 76,
+            "h": 47
           },
           "pivot": {
             "x": 0.5,
@@ -688,22 +688,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_submerge_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 15,
+            "y": 70,
+            "w": 51,
+            "h": 10
           },
           "frame": {
-            "x": 2,
-            "y": 714,
-            "w": 80,
-            "h": 80
+            "x": 159,
+            "y": 591,
+            "w": 51,
+            "h": 10
           },
           "pivot": {
             "x": 0.5,
@@ -713,22 +713,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_sun_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
+            "x": 1,
             "y": 0,
-            "w": 80,
-            "h": 80
+            "w": 77,
+            "h": 76
           },
           "frame": {
-            "x": 84,
-            "y": 714,
-            "w": 80,
-            "h": 80
+            "x": 314,
+            "y": 473,
+            "w": 77,
+            "h": 76
           },
           "pivot": {
             "x": 0.5,
@@ -738,22 +738,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_thrust_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
-            "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "x": 7,
+            "y": 32,
+            "w": 73,
+            "h": 48
           },
           "frame": {
-            "x": 166,
-            "y": 714,
-            "w": 80,
-            "h": 80
+            "x": 858,
+            "y": 473,
+            "w": 73,
+            "h": 48
           },
           "pivot": {
             "x": 0.5,
@@ -763,22 +763,22 @@
         {
           "filename": "boss_02_grand_alchemist_p3_windup_0",
           "rotated": false,
-          "trimmed": false,
+          "trimmed": true,
           "sourceSize": {
             "w": 80,
             "h": 80
           },
           "spriteSourceSize": {
             "x": 0,
-            "y": 0,
-            "w": 80,
-            "h": 80
+            "y": 18,
+            "w": 75,
+            "h": 62
           },
           "frame": {
-            "x": 248,
-            "y": 714,
-            "w": 80,
-            "h": 80
+            "x": 781,
+            "y": 473,
+            "w": 75,
+            "h": 62
           },
           "pivot": {
             "x": 0.5,

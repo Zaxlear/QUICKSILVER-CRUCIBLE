@@ -47,7 +47,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
       aria-modal="true"
       class="pointer-events-auto fixed inset-0 z-40 bg-[#0B0C10]/88 flex items-center justify-center p-3"
     >
-      <div class="max-w-4xl w-full max-h-[92vh] overflow-y-auto bg-[#11131C] border-2 border-[#A855F7] p-3.5 shadow-2xl text-[#E8EFF5] flex flex-col gap-3">
+      <div class="qc-panel qc-anim-fade max-w-4xl w-full max-h-[92vh] overflow-y-auto qc-scroll-region p-3.5 text-[#E8EFF5] flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#323954] pb-2">
           <div>
             <div class="text-[10px] tracking-[0.18em] text-[#A855F7] uppercase font-bold">
@@ -71,7 +71,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
               }}
               class="cursor-pointer px-2.5 py-1 bg-[#0B1F1D] hover:bg-[#12332F] border border-[#38BDF8] text-[10px] font-bold text-[#38BDF8]"
             >
-              [📜 秘银蓝图圣柜]
+              📜 秘银蓝图圣柜
             </button>
             <button
               type="button"
@@ -81,7 +81,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
               onClick={() => EventBus.emit('ui:command:respec_mutations', {})}
               class="cursor-pointer disabled:opacity-45 px-2.5 py-1 bg-[#291A0E] hover:bg-[#3D2817] border border-[#FBBF24] text-[10px] font-bold text-[#FBBF24]"
             >
-              [洗点重铸 -{payload.respecCostGold}G]
+              洗点重铸 -{payload.respecCostGold}G
             </button>
             <button
               type="button"
@@ -90,7 +90,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
               onClick={() => EventBus.emit('ui:command:toggle_mutation_forge', { open: false })}
               class="cursor-pointer px-2.5 py-1 bg-[#240B12] hover:bg-[#3B121E] border border-[#E11D48] text-[10px] font-bold text-[#FB7185]"
             >
-              [返回战斗 ESC]
+              返回战斗 <span class="qc-kbd ml-1">ESC</span>
             </button>
           </div>
         </div>
@@ -144,7 +144,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
         {/* 下半区：永恒锻炉灵液结晶（Ichor）品质池永久升级 */}
         <div class="border-t border-[#323954] pt-2.5">
           <div class="text-[10px] font-bold tracking-wider text-[#E0AE53] uppercase mb-1.5">
-            LEGENDARY FORGE ICHOR INFUSION · 永恒大熔炉灵液灌注（跨局 CRDT 永久保存）
+            ETERNAL FORGE ICHOR INFUSION · 永恒大熔炉灵液灌注（跨轮回永久留存）
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             {ETERNAL_FORGE_UPGRADES.map((upg) => {

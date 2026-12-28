@@ -11,6 +11,7 @@ import { BootScene } from './scenes/BootScene';
 import { BossArenaScene } from './scenes/BossArenaScene';
 import { PreloadScene } from './scenes/PreloadScene';
 import { SanctumHubScene } from './scenes/SanctumHubScene';
+import { TitleScene } from './scenes/TitleScene';
 import { CloudSync } from './storage/CloudSyncCoordinator';
 import { UiOverlayRoot } from './ui/UiOverlayRoot';
 
@@ -63,7 +64,7 @@ function bootstrapCrucibleApp(): void {
 
   new GameApp({
     parentId: 'game-root',
-    scenes: [BootScene, PreloadScene, SanctumHubScene, BiomeRunScene, BossArenaScene],
+    scenes: [BootScene, PreloadScene, TitleScene, SanctumHubScene, BiomeRunScene, BossArenaScene],
     computeViewportSnapshot: buildViewportSnapshot,
     checkPortraitLocked: isPortraitOrientationLocked,
   });

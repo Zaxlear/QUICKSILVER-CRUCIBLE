@@ -40,6 +40,7 @@ import {
 } from './BossCombatHelpers';
 import { applyResolvedProjectileImpacts, applyResolvedWeaponHits } from './CombatHitResolver';
 import { resolvePlayerShieldAndCarapaceHooks } from './CombatModalAndRosterBridge';
+import { QuicksilverEchoController } from './QuicksilverEchoSystem';
 import type { ShowcaseShaderController } from './ShowcaseShaderController';
 import { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
 
@@ -60,6 +61,7 @@ export class BossArenaRig {
   public readonly bannerCtrl = new DialogueBannerController();
   public lastHitStopMs = 0;
 
+  private readonly echoCtrl = new QuicksilverEchoController();
   private readonly bossList: BaseEnemy[];
   private readonly goldRng = new DeterministicRng(0x51c0ffee).fork(RNG_CHANNEL_HASH.GOLD_AND_BLUEPRINT);
   private readonly targetScratch: CombatTargetView[] = [];
@@ -73,8 +75,8 @@ export class BossArenaRig {
     scene: Phaser.Scene, registrar: IWorldDisplayRegistrar, private readonly bossId: BossId,
     private readonly baked: BakedStitchedWorld, arenaWidthPx: number, floorY: number,
     actionMap: ActionMap, private readonly heroSprite: Phaser.GameObjects.Sprite,
-    ghostTrail: GhostTrailRenderer, locomotionVfx: LocomotionVfxRenderer,
-    clock: ClockController, private readonly cameraRig: CameraRig,
+    private readonly ghostTrail: GhostTrailRenderer, locomotionVfx: LocomotionVfxRenderer,
+    private readonly clock: ClockController, private readonly cameraRig: CameraRig,
     private readonly lighting: LightingDirector, private readonly postFx: ActiveCameraPostFXBundle,
     shaderCtrl: ShowcaseShaderController, carryover: RunCarryoverSnapshot | undefined,
     private readonly onExitGateActivated: () => void, private readonly onPlayerRespawnToSanctum: () => void
@@ -131,12 +133,9 @@ export class BossArenaRig {
     const biomeRef = bossId === 'boss_01_furnace_warden' ? 'biome_02_vitriol_sewers' : 'biome_04_crucible_apex';
     this.synergy = new SkillAndSynergyCoordinator(scene, biomeRef, this.player, this.bossList, this.projectiles, this.particles, cameraRig, lighting, postFx, () => this.targetScratch);
     const defenseHooks = resolvePlayerShieldAndCarapaceHooks(this.player, this.bossList, this.particles, lighting, this.synergy);
-
     this.unbindChoice = bindArenaUiCommands({
-      boss: this.boss, player: this.player,
-      onCommitVictory: () => this.commitBossVictory(),
-      onCheckVictory: () => this.checkBossVictory(),
-      onEmitHud: () => this.emitBossHud(),
+      boss: this.boss, player: this.player, onCommitVictory: () => this.commitBossVictory(),
+      onCheckVictory: () => this.checkBossVictory(), onEmitHud: () => this.emitBossHud(),
     });
     this.emitBossHud();
   }
@@ -179,12 +178,12 @@ export class BossArenaRig {
       onDrawGroundEffect: (k, gx, gy) => this.telegraph.drawGroundEffect(k, gx, gy),
     }, this.projectiles.getEmbeddedArrowCount(this.boss.id));
     this.telegraph.endFrame();
+    this.echoCtrl.stepFixed({ dtMs: dtSec * 1000, clock: this.clock, player: this.player, enemies: this.bossList, projectiles: this.projectiles, particles: this.particles, lighting: this.lighting, cameraRig: this.cameraRig, postFx: this.postFx, ghostTrail: this.ghostTrail, heroFrameName: this.heroSprite.frame.name });
 
     const shieldHp = this.boss instanceof GrandAlchemistBoss ? this.boss.prismShieldHp : 0;
     this.visuals.stepFixed(dtSec, px, py, this.boss.x, this.boss.y, shieldHp, (dmg, dirX) => {
       if (this.player.receiveIncomingHit(dmg, dirX, false) === 'dead') this.onPlayerRespawnToSanctum();
     });
-
     this.synergy.stepFixed(dtSec, this.heroSprite);
     this.goldPool.stepFixed(dtSec, px, py, this.baked.solidRects, this.baked.oneWayPlatforms, (amt, wx, wy) => {
       this.player.stats.gold += amt;
