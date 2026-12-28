@@ -53,6 +53,7 @@ export class GrandAlchemistBoss extends BaseEnemy implements IBossCombatEntity {
     const arena = init.arenaCallbacks ?? {};
     this.bag = {
       state: 'IDLE_DECIDE', timerMs: 300, subStepCounter: 0, subStepTimerMs: 0,
+      subStepPhase: 'WARN', anchorX: (init.minX + init.maxX) * 0.5,
       strikeCommitted: false, moveCycle: 0, desperationUsed: false,
       floorY: init.y, centerX: (init.minX + init.maxX) * 0.5, arena,
       enterState: (nx, dur, lbl) => this.enterState(nx, dur, lbl),
@@ -164,7 +165,13 @@ export class GrandAlchemistBoss extends BaseEnemy implements IBossCombatEntity {
       statusBadge: this.statusBadgeLabel, isTransitioning: this.isTransitioning,
       activeMoveLabelZh: this.activeMoveLabelZh, endingState: this.endingState,
       collectedSeals: NarrativeStore.collectedSeals,
+      poise: Number(this.poise.toFixed(1)), maxPoise: this.maxPoise,
     };
+  }
+
+  protected override onStunnedReset(): void {
+    this.clearArenaHazards();
+    if (!this.isTransitioning) this.enterState('IDLE_DECIDE', 240, '破防喘息');
   }
 
   protected override resolveStunPoseSuffix(): string { return `p${this.phase}_hurt_0`; }

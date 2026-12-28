@@ -54,38 +54,71 @@
       "tileY": 21,
       "widthTiles": 10,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 27,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 35,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 2
     }
   ],
   "oneWayPlatforms": [
     {
+      "tileX": 5,
+      "tileY": 25,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 33,
+      "tileY": 25,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 11,
+      "tileY": 20,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 27,
+      "tileY": 20,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 5,
+      "tileY": 15,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 33,
+      "tileY": 15,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 11,
+      "tileY": 10,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 27,
+      "tileY": 10,
+      "widthTiles": 8
+    },
+    {
       "tileX": 18,
-      "tileY": 30,
-      "widthTiles": 4
-    },
-    {
-      "tileX": 7,
-      "tileY": 25,
-      "widthTiles": 6
-    },
-    {
-      "tileX": 34,
-      "tileY": 25,
-      "widthTiles": 6
-    },
-    {
-      "tileX": 19,
-      "tileY": 17,
-      "widthTiles": 6
-    },
-    {
-      "tileX": 19,
-      "tileY": 13,
-      "widthTiles": 6
-    },
-    {
-      "tileX": 19,
-      "tileY": 9,
-      "widthTiles": 6
+      "tileY": 6,
+      "widthTiles": 8
     }
   ],
   "climbableWalls": [],
@@ -134,18 +167,46 @@
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 11,
+      "tileX": 8,
       "tileY": 27,
       "preset": "VOLTAIC_CYAN",
       "radiusPx": 200,
-      "flickerAmplitude": 0.06
+      "flickerAmplitude": 0.09
     },
     {
-      "tileX": 33,
-      "tileY": 27,
+      "tileX": 23,
+      "tileY": 26,
       "preset": "TORCH_AMBER",
-      "radiusPx": 180,
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 37,
+      "tileY": 27,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 15,
+      "tileY": 15,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 30,
+      "tileY": 15,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
       "flickerAmplitude": 0.08
+    },
+    {
+      "tileX": 23,
+      "tileY": 10,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.07
     }
   ]
 }

@@ -101,11 +101,18 @@ export class QuicksilverEchoController {
       postFx.chromaticImpact.triggerPulse(0.42, px, py - 18, cameraRig.worldMainCam);
     }
     cameraRig.addTrauma(0.16);
+    cameraRig.triggerZoomPunch(0.04);
     EventBus.emit('audio:sfx_requested', { sfxId: 'sfx_parry_clang', worldX: px });
 
     if (threatenedBy) {
-      threatenedBy.forceStun(560);
-      particles.damageNumbers.spawnLabel(threatenedBy.x, threatenedBy.y - 44, '? ?', 'PARRY');
+      if (threatenedBy.isBoss) {
+        // Boss 免疫闪避打断硬直（防止无限滚晕），但精准残影削减 1.5 韧性加速破防！
+        threatenedBy.poise = Math.max(0.4, threatenedBy.poise - 1.5);
+        particles.damageNumbers.spawnLabel(threatenedBy.x, threatenedBy.y - 54, '✦破韧!', 'PARRY');
+      } else {
+        threatenedBy.forceStun(560);
+        particles.damageNumbers.spawnLabel(threatenedBy.x, threatenedBy.y - 44, '? ?', 'PARRY');
+      }
     }
   }
 }

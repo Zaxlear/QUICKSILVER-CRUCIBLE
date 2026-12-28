@@ -50,11 +50,11 @@ export function DialogueBanner({ payload, compactMobileMode = false }: DialogueB
       <div
         data-testid="dialogue-banner-compact"
         class={`pointer-events-none fixed left-1/2 -translate-x-1/2 ${
-          compactMobileMode ? 'max-w-md' : 'bottom-16 max-w-2xl'
-        } w-[82%] z-30 bg-[#0B0C10]/90 border px-3 py-1.5 shadow-xl flex items-center gap-2 transition-all duration-300`}
+          compactMobileMode ? 'max-w-[336px] px-2 py-1' : 'bottom-16 max-w-2xl px-3 py-1.5'
+        } w-[82%] z-30 bg-[#0B0C10]/90 border shadow-xl flex items-center gap-2 transition-all duration-300`}
         style={{
           borderColor: payload.accentHex,
-          ...(compactMobileMode ? { bottom: 'calc(max(12px, var(--qc-safe-bottom, 12px)) + 28px)' } : {}),
+          ...(compactMobileMode ? { top: 'calc(max(12px, var(--qc-safe-top, 12px)) + 68px)' } : {}),
         }}
       >
         <span
@@ -79,8 +79,8 @@ export function DialogueBanner({ payload, compactMobileMode = false }: DialogueB
     <div
       data-testid="dialogue-banner-full"
       class={`pointer-events-auto fixed left-1/2 -translate-x-1/2 ${
-        compactMobileMode ? 'top-14 max-w-lg' : 'top-20 max-w-2xl'
-      } w-[82%] z-35 qc-panel qc-anim-fade p-3 transition-all duration-300`}
+        compactMobileMode ? 'top-[62px] max-w-lg p-2' : 'top-20 max-w-2xl p-3'
+      } w-[80%] z-35 qc-panel qc-anim-fade transition-all duration-300`}
       style={{ borderColor: payload.accentHex }}
     >
       <div class="flex items-start gap-3">

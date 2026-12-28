@@ -8,9 +8,9 @@
 
 import { BaseEnemy } from '../BaseEnemy';
 import type { EnemyStepContext } from '../EnemyTypes';
-import { clampGroundX, evaluateEnemyPerception } from '../PerceptionSensor';
+import { evaluateEnemyPerception } from '../PerceptionSensor';
 
-type SentinelPhase = 'MARCH' | 'WINDUP' | 'CHARGE' | 'RECOVER';
+type SentinelPhase = 'MARCH' | 'WINDUP' | 'CHARGE' | 'BASH_WINDUP' | 'BASH_STRIKE' | 'RECOVER';
 
 export class BrassSentinelEnemy extends BaseEnemy {
   private phase: SentinelPhase = 'MARCH';
@@ -22,6 +22,10 @@ export class BrassSentinelEnemy extends BaseEnemy {
     return this.isAlive && !this.isStunned;
   }
 
+  public override onParriedByPlayer(): number {
+    return 2500;
+  }
+
   protected override onStunnedReset(): void {
     this.phase = 'MARCH';
     this.phaseMs = 0;
@@ -29,8 +33,8 @@ export class BrassSentinelEnemy extends BaseEnemy {
   }
 
   protected override resolvePoseSuffix(): string {
-    if (this.phase === 'WINDUP') return 'windup_0';
-    if (this.phase === 'CHARGE') return 'attack_0';
+    if (this.phase === 'WINDUP' || this.phase === 'BASH_WINDUP') return 'windup_0';
+    if (this.phase === 'CHARGE' || this.phase === 'BASH_STRIKE') return 'attack_0';
     const bit = (Math.floor(this.animClockMs / 250) & 1) as 0 | 1;
     return this.aggroed ? `move_${bit}` : `idle_${bit}`;
   }
@@ -65,10 +69,12 @@ export class BrassSentinelEnemy extends BaseEnemy {
       }
       this.turnDelayMs = 0;
 
-      if (Math.abs(sense.dx) <= 96 && Math.abs(sense.dy) <= 46) {
-        this.phase = 'WINDUP';
-        this.phaseMs = 0;
-        this.bashHit = false;
+      const absDx = Math.abs(sense.dx);
+      if (absDx <= 48 && Math.abs(sense.dy) <= 46) {
+        this.phase = 'BASH_WINDUP'; this.phaseMs = 0; this.bashHit = false;
+        this.telegraph = 'YELLOW_PARRIABLE';
+      } else if (absDx <= 112 && Math.abs(sense.dy) <= 46) {
+        this.phase = 'WINDUP'; this.phaseMs = 0; this.bashHit = false;
         this.telegraph = 'YELLOW_PARRIABLE';
       } else {
         this.stepGroundMove(ctx, this.facing * this.spec.chaseSpeedPxS, dtSec, false);
@@ -76,29 +82,42 @@ export class BrassSentinelEnemy extends BaseEnemy {
       return;
     }
 
+    if (this.phase === 'BASH_WINDUP') {
+      this.telegraph = 'YELLOW_PARRIABLE';
+      if ((this.phaseMs += dtMs) >= 380) {
+        this.phase = 'BASH_STRIKE'; this.phaseMs = 0; this.telegraph = 'NONE';
+      }
+      return;
+    }
+
+    if (this.phase === 'BASH_STRIKE') {
+      this.phaseMs += dtMs;
+      this.stepHorizontalLunge(ctx, this.facing * 150 * dtSec);
+      if (!this.bashHit && Math.abs(ctx.playerX - this.x) <= 48 && Math.abs(ctx.playerY - this.y) <= 42) {
+        this.bashHit = true;
+        ctx.onStrikePlayer(Math.round(this.spec.primaryDamage * 0.85 * this.damageScale), this.facing, true, this);
+      }
+      if (this.phaseMs >= 110) { this.phase = 'RECOVER'; this.phaseMs = 560; }
+      return;
+    }
+
     if (this.phase === 'WINDUP') {
       this.telegraph = 'YELLOW_PARRIABLE';
       this.phaseMs += dtMs;
       if (this.phaseMs >= this.spec.primaryWindupMs) {
-        this.phase = 'CHARGE';
-        this.phaseMs = 0;
-        this.telegraph = 'NONE';
+        this.phase = 'CHARGE'; this.phaseMs = 0; this.telegraph = 'NONE';
       }
       return;
     }
 
     if (this.phase === 'CHARGE') {
       this.phaseMs += dtMs;
-      const speed = 128 / 0.32; // 400 px/s -> 128px over 320ms
-      this.x = clampGroundX(this.x + this.facing * speed * dtSec, this.patrolMinX, this.patrolMaxX);
+      this.stepHorizontalLunge(ctx, this.facing * 400 * dtSec);
       if (!this.bashHit && Math.abs(ctx.playerX - this.x) <= 44 && Math.abs(ctx.playerY - this.y) <= 42) {
         this.bashHit = true;
         ctx.onStrikePlayer(Math.round(this.spec.primaryDamage * this.damageScale), this.facing, true, this);
       }
-      if (this.phaseMs >= 320) {
-        this.phase = 'RECOVER';
-        this.phaseMs = 720;
-      }
+      if (this.phaseMs >= 320) { this.phase = 'RECOVER'; this.phaseMs = 700; }
       return;
     }
 
@@ -112,7 +131,7 @@ type ExecutorPhase = 'STALK' | 'SWEEP_WINDUP' | 'SWEEP_STRIKE' | 'SLAM_WINDUP' |
 export class FlailExecutorEnemy extends BaseEnemy {
   private phase: ExecutorPhase = 'STALK';
   private phaseMs = 0;
-  private useSlamNext = false;
+  private lastWasSlam = true;
   private strikeHit = false;
 
   protected override get poiseArmorFloor(): number {
@@ -120,8 +139,7 @@ export class FlailExecutorEnemy extends BaseEnemy {
   }
 
   protected override onStunnedReset(): void {
-    this.phase = 'STALK';
-    this.phaseMs = 0;
+    this.phase = 'STALK'; this.phaseMs = 0;
   }
 
   protected override resolvePoseSuffix(): string {
@@ -146,22 +164,16 @@ export class FlailExecutorEnemy extends BaseEnemy {
 
     if (this.phase === 'STALK') {
       this.telegraph = 'NONE';
-      if (!sense.detected) {
-        this.stepGroundMove(ctx, this.facing * this.spec.patrolSpeedPxS, dtSec, true);
-        return;
-      }
+      if (!sense.detected) { this.stepGroundMove(ctx, this.facing * this.spec.patrolSpeedPxS, dtSec, true); return; }
       this.facing = sense.dirToPlayer;
-      if (Math.abs(sense.dx) <= 108 && Math.abs(sense.dy) <= 52) {
-        this.strikeHit = false;
-        this.phaseMs = 0;
-        if (this.useSlamNext) {
-          this.phase = 'SLAM_WINDUP';
-          this.telegraph = 'RED_UNPARRIABLE';
-        } else {
-          this.phase = 'SWEEP_WINDUP';
-          this.telegraph = 'YELLOW_PARRIABLE';
-        }
-        this.useSlamNext = !this.useSlamNext;
+      const absDx = Math.abs(sense.dx);
+      if (absDx <= 116 && Math.abs(sense.dy) <= 52) {
+        this.strikeHit = false; this.phaseMs = 0;
+        // 距离感知择招（远距倾向红震波逼跳，近距倾向黄横扫对拼，且交替防单调复读）
+        const chooseSlam = absDx > 78 ? !this.lastWasSlam || absDx > 96 : !this.lastWasSlam;
+        this.lastWasSlam = chooseSlam;
+        this.phase = chooseSlam ? 'SLAM_WINDUP' : 'SWEEP_WINDUP';
+        this.telegraph = chooseSlam ? 'RED_UNPARRIABLE' : 'YELLOW_PARRIABLE';
       } else {
         this.stepGroundMove(ctx, this.facing * this.spec.chaseSpeedPxS, dtSec, false);
       }

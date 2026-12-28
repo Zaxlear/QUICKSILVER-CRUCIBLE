@@ -55,7 +55,8 @@ export class BiomeEconomyCoordinator {
     private readonly particles: ParticleDirector,
     private readonly cameraRig: CameraRig,
     private readonly postFx: ActiveCameraPostFXBundle,
-    modals: CombatModalController
+    modals: CombatModalController,
+    onResolveFoodHealMult?: (wasFullHp: boolean) => number
   ) {
     this.biomeDepth = BIOME_DEPTH_BY_ID[dag.biomeId];
     this.goldRng = rootRng.fork(RNG_CHANNEL_HASH.GOLD_AND_BLUEPRINT);
@@ -73,7 +74,8 @@ export class BiomeEconomyCoordinator {
       this.biomeDepth,
       (wpn, wx, wy) => modals.openWeaponCompare({ id: `shop_wpn_${++this.trialDropSeq}`, weapon: wpn, dropX: wx, dropY: wy, isShopBought: true }),
       (skl, wx, wy) => modals.openSkillCompare({ id: `shop_skl_${++this.trialDropSeq}`, skill: skl, dropX: wx, dropY: wy, isShopBought: true }),
-      (label, wx, wy) => particles.damageNumbers.spawnLabel(wx, wy, label, 'RALLY_HEAL')
+      (label, wx, wy) => particles.damageNumbers.spawnLabel(wx, wy, label, 'RALLY_HEAL'),
+      onResolveFoodHealMult
     );
 
     this.curse = new CurseStateController(player.stats, {
@@ -118,7 +120,7 @@ export class BiomeEconomyCoordinator {
         const out = this.skillLoot.recycleFloorLootById(lootId);
         if (out) {
           this.player.stats.gold += out.goldEarned;
-          this.particles.damageNumbers.spawnLabel(out.x, out.y - 28, `+${out.goldEarned}G ♻`, 'PARRY');
+          this.particles.damageNumbers.spawnLabel(out.x, out.y - 28, `+${out.goldEarned}金 ♻`, 'PARRY');
         }
       },
       onAcceptCursedChest: (chestId) => {
@@ -128,7 +130,7 @@ export class BiomeEconomyCoordinator {
         this.curse.inflictCurse(ECONOMY_CONSTANTS.CURSE_KILL_PENALTY);
         this.cameraRig.addTrauma(0.45);
         this.postFx.chromaticImpact.triggerPulse(0.68, res.x, res.y - 18, this.cameraRig.worldMainCam);
-        this.particles.damageNumbers.spawnLabel(res.x, res.y - 44, `☠ 10 杀血咒 · +${ECONOMY_CONSTANTS.CURSE_CHEST_BONUS_GOLD}G`, 'REACTION');
+        this.particles.damageNumbers.spawnLabel(res.x, res.y - 44, `☠ 10 杀血咒 · +${ECONOMY_CONSTANTS.CURSE_CHEST_BONUS_GOLD}金`, 'REACTION');
       },
       onBlueprintNewlyUnlocked: (blueprintId) => this.spawnFreeTrialItemAtFeet(blueprintId),
     };
@@ -160,7 +162,7 @@ export class BiomeEconomyCoordinator {
   ): void {
     this.goldPool.stepFixed(dtSec, px, py, baked.solidRects, baked.oneWayPlatforms, (amt, wx, wy) => {
       this.player.stats.gold += amt;
-      this.particles.damageNumbers.spawnLabel(wx, wy - 18, `+${amt}G`, 'PARRY');
+      this.particles.damageNumbers.spawnLabel(wx, wy - 18, `+${amt}金`, 'PARRY');
     });
     this.blueprintPool.stepFixed(dtSec, px, py, (spec, wx, wy) => {
       this.particles.damageNumbers.spawnLabel(wx, wy - 24, `✦ 拾获图纸【${spec.nameZh}】`, 'PARRY');
@@ -170,7 +172,7 @@ export class BiomeEconomyCoordinator {
       (sklDrop) => modals.openSkillCompare(sklDrop),
       (gold, wx, wy) => {
         this.player.stats.gold += gold;
-        this.particles.damageNumbers.spawnLabel(wx, wy - 28, `+${gold}G ♻`, 'PARRY');
+        this.particles.damageNumbers.spawnLabel(wx, wy - 28, `+${gold}金 ♻`, 'PARRY');
       }
     );
     this.shop.stepFixed(px, py, interactReady, () => modals.notifyShopModalOpened());

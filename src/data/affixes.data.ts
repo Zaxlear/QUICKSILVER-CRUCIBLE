@@ -156,11 +156,11 @@ export const CHEMICAL_REACTION_CONSTANTS = {
   VIOLET_NAPALM_DURATION_SEC: 6.0,
   // 油 + 冰 -> 冰冻延长 +1.5s
   OIL_EXTEND_FROZEN_SEC: 1.5,
-  // ② 火 + 冰 -> 热震爆裂（解除冰冻，瞬间结算剩余寒冰+火焰总值的 180%）
-  THERMAL_SHOCK_BURST_MULT: 1.8,
-  // ③ 5 层流血 -> 大动脉崩裂（清空全部层数，一次性引爆剩余总流血伤的 135%）
+  // ② 火 + 冰 -> 热震爆裂（解除冰冻，瞬间结算剩余寒冰+封顶6跳火焰总值的 115%）
+  THERMAL_SHOCK_BURST_MULT: 1.15,
+  // ③ 5 层流血 -> 大动脉崩裂（清空全部层数，一次性引爆封顶8跳剩余总流血伤的 115%）
   HEMORRHAGE_MAX_STACKS: 5,
-  HEMORRHAGE_BURST_MULT: 1.35,
+  HEMORRHAGE_BURST_MULT: 1.15,
   // ④ 重击破冰 -> 脆性碎裂（破冰一击获额外 +40% 独立碎冰乘区，残留 3.0s 寒霜减速）
   BRITTLE_SHATTER_BONUS_RATIO: 0.4,
   BRITTLE_RESIDUAL_SLOW_SEC: 3.0,
@@ -202,7 +202,7 @@ export interface AffixDefinition {
   readonly consumesTags: readonly SynergySemanticTag[];
 }
 
-/** 20 条完整武器/技能词条全量配表（严禁缩略，100% 对齐 docs/02 §3.5.2 #01 ~ #20） */
+/** 20 条完整武器/技能词条全量配表（严禁缩略，平衡化加算封顶 +150%） */
 export const AFFIX_CATALOG: readonly AffixDefinition[] = [
   {
     id: 'afx_dmg_on_bleed',
@@ -224,8 +224,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'COMMON',
     slotFilter: 'ALL_GEAR',
     mutexGroup: 'grp_cond_poison',
-    labelZh: '对【矾毒】状态的目标造成 +80% 伤害',
-    conditionalDmgBonus: 0.8,
+    labelZh: '对【矾毒】状态的目标造成 +65% 伤害',
+    conditionalDmgBonus: 0.65,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -238,8 +238,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'COMMON',
     slotFilter: 'ALL_GEAR',
     mutexGroup: 'grp_cond_burn',
-    labelZh: '对【燃烧】状态的目标造成 +40% 伤害',
-    conditionalDmgBonus: 0.4,
+    labelZh: '对【燃烧】状态的目标造成 +45% 伤害',
+    conditionalDmgBonus: 0.45,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -252,8 +252,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'RARE',
     slotFilter: 'ALL_GEAR',
     mutexGroup: 'grp_cond_burn',
-    labelZh: '★ 对处于【炼金紫火（燃烧油污）】的目标造成 +100% 伤害',
-    conditionalDmgBonus: 1.0,
+    labelZh: '★ 对处于【炼金紫火（燃烧油污）】的目标造成 +85% 伤害',
+    conditionalDmgBonus: 0.85,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -266,8 +266,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'RARE',
     slotFilter: 'HEAVY_OR_CROSSBOW',
     mutexGroup: 'grp_cond_freeze',
-    labelZh: '★ 对【冰冻】状态的目标造成 +175% 伤害',
-    conditionalDmgBonus: 1.75,
+    labelZh: '★ 对【冰冻】状态的目标造成 +90% 伤害',
+    conditionalDmgBonus: 0.9,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -280,8 +280,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'COMMON',
     slotFilter: 'ALL_GEAR',
     mutexGroup: 'grp_cond_shock',
-    labelZh: '对【感电】状态的目标造成 +50% 伤害',
-    conditionalDmgBonus: 0.5,
+    labelZh: '对【感电】状态的目标造成 +55% 伤害',
+    conditionalDmgBonus: 0.55,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -294,8 +294,8 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'COMMON',
     slotFilter: 'ALL_GEAR',
     mutexGroup: 'grp_cond_cc',
-    labelZh: '对【眩晕】或【定身】的目标造成 +70% 伤害',
-    conditionalDmgBonus: 0.7,
+    labelZh: '对【眩晕】或【定身】的目标造成 +65% 伤害',
+    conditionalDmgBonus: 0.65,
     isGlassDoubleDamage: false,
     incomingDamagePenaltyRatio: 0,
     piercesFirstTarget: false,
@@ -448,10 +448,10 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'LEGENDARY',
     slotFilter: 'MELEE_ONLY',
     mutexGroup: 'grp_risk_reward',
-    labelZh: '★★ 每次暴击恢复 1.0% 最大生命值，但自身承受伤害 +100%',
+    labelZh: '★★ 每次暴击恢复 2.5% 最大生命值（0.8s 间隔），承受伤害 +20%',
     conditionalDmgBonus: 0,
     isGlassDoubleDamage: false,
-    incomingDamagePenaltyRatio: 1.0,
+    incomingDamagePenaltyRatio: 0.2,
     piercesFirstTarget: false,
     providesTags: [],
     consumesTags: [],
@@ -462,10 +462,10 @@ export const AFFIX_CATALOG: readonly AffixDefinition[] = [
     rarity: 'LEGENDARY',
     slotFilter: 'ALL_WEAPONS',
     mutexGroup: 'grp_risk_reward',
-    labelZh: '★★ 武器最终伤害 +100%（双倍伤！），同时角色承受伤害 +100%',
+    labelZh: '★★ 武器最终伤害 +60%，同时角色承受伤害 +45%',
     conditionalDmgBonus: 0,
     isGlassDoubleDamage: true,
-    incomingDamagePenaltyRatio: 1.0,
+    incomingDamagePenaltyRatio: 0.45,
     piercesFirstTarget: false,
     providesTags: [],
     consumesTags: [],

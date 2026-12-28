@@ -102,7 +102,7 @@ export class PlayerEntity {
     this.physics.snapshotPreviousTransform();
     this.stats.stepFixed(dtSec);
     this.inventory.loadout.stepCooldowns(dtSec);
-
+    this.inventory.stepAmmoRegen(dtSec);
     if (this.ctx.dodgeCooldownTicks > 0) this.ctx.dodgeCooldownTicks -= 1;
     if (this.ctx.parryCooldownTicks > 0) this.ctx.parryCooldownTicks -= 1;
     if (this.ctx.comboChainGraceTicks > 0) this.ctx.comboChainGraceTicks -= 1;
@@ -112,12 +112,10 @@ export class PlayerEntity {
         this.ctx.isInvulnerable = false;
       }
     }
-
     if (this.state !== 'Dead' && this.state !== 'Hurt') {
       if (this.ctx.input.consumeBuffered('skill_1')) this.ctx.hooks.notifySkillActivated('skill_1');
       if (this.ctx.input.consumeBuffered('skill_2')) this.ctx.hooks.notifySkillActivated('skill_2');
     }
-
     this.fsm.step(this.ctx, dtSec);
   }
 

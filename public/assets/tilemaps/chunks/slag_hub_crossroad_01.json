@@ -1,39 +1,177 @@
 {
   "chunkId": "slag_hub_crossroad_01",
-  "biomePool": ["biome_01_slag_retort"],
+  "biomePool": [
+    "biome_01_slag_retort"
+  ],
   "role": "TELEPORTER_HUB",
   "widthTiles": 44,
   "heightTiles": 32,
   "solidRects": [
-    { "tileX": 0, "tileY": 0, "widthTiles": 44, "heightTiles": 3 },
-    { "tileX": 0, "tileY": 3, "widthTiles": 3, "heightTiles": 21 },
-    { "tileX": 0, "tileY": 28, "widthTiles": 44, "heightTiles": 4 },
-    { "tileX": 41, "tileY": 3, "widthTiles": 3, "heightTiles": 21 }
+    {
+      "tileX": 0,
+      "tileY": 0,
+      "widthTiles": 44,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 0,
+      "tileY": 28,
+      "widthTiles": 44,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 0,
+      "tileY": 3,
+      "widthTiles": 3,
+      "heightTiles": 21
+    },
+    {
+      "tileX": 41,
+      "tileY": 3,
+      "widthTiles": 3,
+      "heightTiles": 21
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 6
+    },
+    {
+      "tileX": 10,
+      "tileY": 3,
+      "widthTiles": 4,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 30,
+      "tileY": 3,
+      "widthTiles": 4,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 34,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 6
+    },
+    {
+      "tileX": 10,
+      "tileY": 26,
+      "widthTiles": 4,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 30,
+      "tileY": 26,
+      "widthTiles": 4,
+      "heightTiles": 2
+    }
   ],
   "oneWayPlatforms": [
-    { "tileX": 14, "tileY": 24, "widthTiles": 16 },
-    { "tileX": 16, "tileY": 20, "widthTiles": 12 },
-    { "tileX": 17, "tileY": 16, "widthTiles": 10 },
-    { "tileX": 18, "tileY": 12, "widthTiles": 8 },
-    { "tileX": 18, "tileY": 8, "widthTiles": 8 },
-    { "tileX": 19, "tileY": 4, "widthTiles": 6 }
+    {
+      "tileX": 6,
+      "tileY": 23,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 30,
+      "tileY": 23,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 11,
+      "tileY": 18,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 25,
+      "tileY": 18,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 16,
+      "tileY": 12,
+      "widthTiles": 12
+    },
+    {
+      "tileX": 18,
+      "tileY": 6,
+      "widthTiles": 8
+    }
   ],
   "climbableWalls": [],
   "breakableSlagFloors": [],
   "doorSockets": [
-    { "socketId": "w_main", "direction": "WEST", "tileX": 0, "tileY": 27, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "e_main", "direction": "EAST", "tileX": 43, "tileY": 27, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "n_branch", "direction": "NORTH", "tileX": 20, "tileY": 0, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "s_branch", "direction": "SOUTH", "tileX": 20, "tileY": 31, "apertureTiles": 4, "requiredRune": null }
+    {
+      "socketId": "w_main",
+      "direction": "WEST",
+      "tileX": 0,
+      "tileY": 27,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "e_main",
+      "direction": "EAST",
+      "tileX": 43,
+      "tileY": 27,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "n_branch",
+      "direction": "NORTH",
+      "tileX": 20,
+      "tileY": 0,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "s_branch",
+      "direction": "SOUTH",
+      "tileX": 20,
+      "tileY": 31,
+      "apertureTiles": 4,
+      "requiredRune": null
+    }
   ],
   "enemySpawns": [],
   "trapSlots": [],
-  "teleporterTilePos": { "tileX": 12, "tileY": 27 },
+  "teleporterTilePos": {
+    "tileX": 22,
+    "tileY": 27
+  },
   "rewardPedestalTilePos": null,
   "loreAnchor": null,
   "lightAnchors": [
-    { "tileX": 12, "tileY": 24, "preset": "VOLTAIC_CYAN", "radiusPx": 210, "flickerAmplitude": 0.06 },
-    { "tileX": 22, "tileY": 18, "preset": "MERCURY_SILVER", "radiusPx": 180, "flickerAmplitude": 0.05 },
-    { "tileX": 33, "tileY": 24, "preset": "TORCH_AMBER", "radiusPx": 170, "flickerAmplitude": 0.1 }
+    {
+      "tileX": 10,
+      "tileY": 21,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 190,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 22,
+      "tileY": 24,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 220,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 34,
+      "tileY": 21,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 190,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 22,
+      "tileY": 10,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.06
+    }
   ]
 }

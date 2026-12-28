@@ -94,11 +94,11 @@ export function computeScrollMarginalHpRatio(color: StatColor, nextLevel: number
   const exp = nextLevel - 2;
   switch (color) {
     case 'albedo':
-      return Math.max(0.08, 0.7 * Math.pow(0.88, exp));
+      return Math.max(0.08, 0.45 * Math.pow(0.88, exp));
     case 'rubedo':
-      return Math.max(0.05, 0.58 * Math.pow(0.85, exp));
+      return Math.max(0.05, 0.36 * Math.pow(0.86, exp));
     case 'citrinitas':
-      return Math.max(0.04, 0.48 * Math.pow(0.83, exp));
+      return Math.max(0.04, 0.3 * Math.pow(0.84, exp));
   }
 }
 

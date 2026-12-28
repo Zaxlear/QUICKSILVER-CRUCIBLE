@@ -210,11 +210,15 @@ export const DEFAULT_STARTER_SKILLS: readonly string[] = [
 ] as const;
 
 export const DEFAULT_STARTER_MUTATIONS: readonly string[] = [
+  'mut_barbed_tips',
   'mut_crimson_frenzy',
   'mut_emergency_carapace',
+  'mut_frostbite_shatter',
   'mut_gastronomy_distill',
   'mut_point_blank',
   'mut_predator_veil',
+  'mut_scorch_execution',
+  'mut_support_resonance',
   'mut_tactical_reload',
 ] as const;
 

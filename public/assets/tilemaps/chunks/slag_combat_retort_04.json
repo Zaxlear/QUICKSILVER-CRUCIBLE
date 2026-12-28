@@ -1,47 +1,263 @@
 {
   "chunkId": "slag_combat_retort_04",
-  "biomePool": ["biome_01_slag_retort"],
+  "biomePool": [
+    "biome_01_slag_retort"
+  ],
   "role": "COMBAT",
   "widthTiles": 44,
   "heightTiles": 32,
   "solidRects": [
-    { "tileX": 0, "tileY": 0, "widthTiles": 44, "heightTiles": 3 },
-    { "tileX": 0, "tileY": 3, "widthTiles": 3, "heightTiles": 21 },
-    { "tileX": 0, "tileY": 28, "widthTiles": 44, "heightTiles": 4 },
-    { "tileX": 41, "tileY": 3, "widthTiles": 3, "heightTiles": 21 },
-    { "tileX": 15, "tileY": 19, "widthTiles": 14, "heightTiles": 2 }
+    {
+      "tileX": 0,
+      "tileY": 0,
+      "widthTiles": 44,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 0,
+      "tileY": 28,
+      "widthTiles": 44,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 0,
+      "tileY": 3,
+      "widthTiles": 3,
+      "heightTiles": 21
+    },
+    {
+      "tileX": 41,
+      "tileY": 3,
+      "widthTiles": 3,
+      "heightTiles": 21
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 35,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 15,
+      "tileY": 21,
+      "widthTiles": 14,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 8,
+      "tileY": 25,
+      "widthTiles": 4,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 32,
+      "tileY": 25,
+      "widthTiles": 4,
+      "heightTiles": 3
+    }
   ],
   "oneWayPlatforms": [
-    { "tileX": 6, "tileY": 23, "widthTiles": 8 },
-    { "tileX": 30, "tileY": 23, "widthTiles": 8 },
-    { "tileX": 18, "tileY": 14, "widthTiles": 8 }
+    {
+      "tileX": 4,
+      "tileY": 23,
+      "widthTiles": 6
+    },
+    {
+      "tileX": 34,
+      "tileY": 23,
+      "widthTiles": 6
+    },
+    {
+      "tileX": 17,
+      "tileY": 16,
+      "widthTiles": 10
+    },
+    {
+      "tileX": 18,
+      "tileY": 11,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 18,
+      "tileY": 6,
+      "widthTiles": 8
+    }
   ],
   "climbableWalls": [
-    { "tileX": 3, "topTileY": 7, "heightTiles": 16, "normalSide": "RIGHT" },
-    { "tileX": 41, "topTileY": 7, "heightTiles": 16, "normalSide": "LEFT" }
+    {
+      "tileX": 3,
+      "topTileY": 8,
+      "heightTiles": 14,
+      "normalSide": "RIGHT"
+    },
+    {
+      "tileX": 41,
+      "topTileY": 8,
+      "heightTiles": 14,
+      "normalSide": "LEFT"
+    }
   ],
   "breakableSlagFloors": [],
   "doorSockets": [
-    { "socketId": "w_main", "direction": "WEST", "tileX": 0, "tileY": 27, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "e_main", "direction": "EAST", "tileX": 43, "tileY": 27, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "s_branch", "direction": "SOUTH", "tileX": 20, "tileY": 31, "apertureTiles": 4, "requiredRune": null },
-    { "socketId": "n_secret", "direction": "NORTH", "tileX": 20, "tileY": 0, "apertureTiles": 4, "requiredRune": "rune_vitriol_tendril" }
+    {
+      "socketId": "w_main",
+      "direction": "WEST",
+      "tileX": 0,
+      "tileY": 27,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "e_main",
+      "direction": "EAST",
+      "tileX": 43,
+      "tileY": 27,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "s_branch",
+      "direction": "SOUTH",
+      "tileX": 20,
+      "tileY": 31,
+      "apertureTiles": 4,
+      "requiredRune": null
+    },
+    {
+      "socketId": "n_secret",
+      "direction": "NORTH",
+      "tileX": 20,
+      "tileY": 0,
+      "apertureTiles": 4,
+      "requiredRune": "rune_vitriol_tendril"
+    }
   ],
   "enemySpawns": [
-    { "slotId": "sp_r01", "tileX": 11, "tileY": 27, "allowedArchetypes": ["MELEE_FODDER", "FLANKER"], "minCrucibleHeat": 0, "patrolSpanTiles": [5, 17] },
-    { "slotId": "sp_r02", "tileX": 33, "tileY": 27, "allowedArchetypes": ["SHIELD_TANK"], "minCrucibleHeat": 0, "patrolSpanTiles": [27, 39] },
-    { "slotId": "sp_r03", "tileX": 22, "tileY": 18, "allowedArchetypes": ["RANGED_HARASS"], "minCrucibleHeat": 0, "patrolSpanTiles": [16, 28] }
+    {
+      "slotId": "sp_r01",
+      "tileX": 14,
+      "tileY": 27,
+      "allowedArchetypes": [
+        "MELEE_FODDER",
+        "FLANKER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        12,
+        20
+      ]
+    },
+    {
+      "slotId": "sp_r02",
+      "tileX": 28,
+      "tileY": 27,
+      "allowedArchetypes": [
+        "SHIELD_TANK"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        23,
+        31
+      ]
+    },
+    {
+      "slotId": "sp_r03",
+      "tileX": 22,
+      "tileY": 20,
+      "allowedArchetypes": [
+        "RANGED_HARASS"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        16,
+        28
+      ]
+    },
+    {
+      "slotId": "sp_r04",
+      "tileX": 22,
+      "tileY": 15,
+      "allowedArchetypes": [
+        "FLANKER",
+        "MELEE_FODDER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        17,
+        26
+      ]
+    }
   ],
   "trapSlots": [
-    { "slotId": "tr_pendulum", "trapType": "PENDULUM_BLADE", "tileX": 21, "tileY": 20, "widthTiles": 2, "phaseOffsetMs": 0, "cyclePeriodMs": 2800 },
-    { "slotId": "tr_flame_side", "trapType": "FLAME_NOZZLE", "tileX": 35, "tileY": 27, "widthTiles": 2, "phaseOffsetMs": 600, "cyclePeriodMs": 3000 }
+    {
+      "slotId": "tr_pendulum",
+      "trapType": "PENDULUM_BLADE",
+      "tileX": 21,
+      "tileY": 18,
+      "widthTiles": 2,
+      "phaseOffsetMs": 0,
+      "cyclePeriodMs": 2800
+    },
+    {
+      "slotId": "tr_flame_side",
+      "trapType": "FLAME_NOZZLE",
+      "tileX": 37,
+      "tileY": 27,
+      "widthTiles": 2,
+      "phaseOffsetMs": 600,
+      "cyclePeriodMs": 3000
+    }
   ],
-  "teleporterTilePos": { "tileX": 8, "tileY": 27 },
-  "rewardPedestalTilePos": null,
+  "teleporterTilePos": {
+    "tileX": 6,
+    "tileY": 27
+  },
+  "rewardPedestalTilePos": {
+    "tileX": 22,
+    "tileY": 10
+  },
   "loreAnchor": null,
   "lightAnchors": [
-    { "tileX": 9, "tileY": 25, "preset": "VOLTAIC_CYAN", "radiusPx": 175, "flickerAmplitude": 0.08 },
-    { "tileX": 22, "tileY": 23, "preset": "TORCH_AMBER", "radiusPx": 185, "flickerAmplitude": 0.12 },
-    { "tileX": 35, "tileY": 25, "preset": "FURNACE_CRIMSON", "radiusPx": 175, "flickerAmplitude": 0.13 }
+    {
+      "tileX": 7,
+      "tileY": 24,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 190,
+      "flickerAmplitude": 0.08
+    },
+    {
+      "tileX": 15,
+      "tileY": 19,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 22,
+      "tileY": 25,
+      "preset": "FURNACE_CRIMSON",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.13
+    },
+    {
+      "tileX": 29,
+      "tileY": 19,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 37,
+      "tileY": 24,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 190,
+      "flickerAmplitude": 0.1
+    }
   ]
 }

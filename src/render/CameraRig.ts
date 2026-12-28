@@ -21,16 +21,20 @@ function smoothContinuousNoise1D(x: number): number {
   return Math.max(-1, Math.min(1, (g0 + u * (g1 - g0)) * 1.85));
 }
 
-export interface WorldCameraBounds {
-  readonly minX: number;
-  readonly minY: number;
-  readonly maxX: number;
-  readonly maxY: number;
-}
+import {
+  clampCameraScrollWithCentering,
+  createActionCameraState,
+  snapActionCameraState,
+  stepActionCameraFollow,
+  type ActionCameraInput,
+  type WorldCameraBounds,
+} from './CameraDirectorMath';
+
+export type { ActionCameraInput, WorldCameraBounds } from './CameraDirectorMath';
 
 /**
  * 双摄像机零污染同步控制器：
- * - WorldMainCam: 承载 Light2D 光照世界、前瞻偏移、非线性创伤震动与全屏 PostFX
+ * - WorldMainCam: 承载 Light2D 光照世界、Dead Cells 式死区前瞻、动态景别缩放、创伤震动与全屏 PostFX
  * - TelegraphOverlayCam: 透明背景叠加，仅同步基准 scrollX/Y 与 zoom，彻底免疫震动旋转与模糊
  */
 export class CameraRig {
@@ -40,6 +44,7 @@ export class CameraRig {
   private readonly scene: Phaser.Scene;
   private readonly worldLitObjects = new Set<Phaser.GameObjects.GameObject>();
   private readonly crispOverlayObjects = new Set<Phaser.GameObjects.GameObject>();
+  private readonly actionState = createActionCameraState();
 
   private focusX = 0;
   private focusY = 0;
@@ -50,6 +55,9 @@ export class CameraRig {
   private bounds: { minX: number; minY: number; maxX: number; maxY: number } | null = null;
   private targetBounds: WorldCameraBounds | null = null;
 
+  private baseZoom = 1.0;
+  private targetZoom = 1.0;
+  private zoomPunch = 0;
   private trauma = 0;
   private noiseClockSec = 0;
 
@@ -74,6 +82,10 @@ export class CameraRig {
     return this.trauma;
   }
 
+  public get currentZoom(): number {
+    return this.baseZoom + this.zoomPunch;
+  }
+
   public registerWorldLit<T extends Phaser.GameObjects.GameObject>(obj: T): T {
     this.worldLitObjects.add(obj);
     this.telegraphOverlayCam.ignore(obj);
@@ -91,14 +103,34 @@ export class CameraRig {
     this.crispOverlayObjects.delete(obj);
   }
 
-  public setFocus(worldX: number, worldY: number): void {
+  public setFocus(worldX: number, worldY: number, snap = false): void {
     this.focusX = worldX;
     this.focusY = worldY;
+    if (snap) snapActionCameraState(this.actionState, worldX, worldY);
+  }
+
+  public followActionTarget(input: ActionCameraInput, dtSec: number): void {
+    const out = stepActionCameraFollow(this.actionState, input, dtSec);
+    this.focusX = out.focusX;
+    this.focusY = out.focusY;
+    this.targetLookaheadX = out.lookaheadX;
+    this.targetLookaheadY = out.lookaheadY;
+    this.currentLookaheadX = out.lookaheadX;
+    this.currentLookaheadY = out.lookaheadY;
   }
 
   public setLookahead(offsetX: number, offsetY = 0): void {
     this.targetLookaheadX = offsetX;
     this.targetLookaheadY = offsetY;
+  }
+
+  public setTargetZoom(zoom: number, immediate = false): void {
+    this.targetZoom = Math.max(0.82, Math.min(1.28, zoom));
+    if (immediate) this.baseZoom = this.targetZoom;
+  }
+
+  public triggerZoomPunch(deltaZoom: number): void {
+    this.zoomPunch = Math.max(-0.08, Math.min(0.12, this.zoomPunch + deltaZoom));
   }
 
   public setWorldBounds(bounds: WorldCameraBounds | null): void {
@@ -120,7 +152,7 @@ export class CameraRig {
     this.trauma = Math.min(1.0, Math.max(0, this.trauma + amount));
   }
 
-  /** 在 120Hz 固定步长或帧步进中衰减创伤度与前瞻阻尼 */
+  /** 在 120Hz 固定步长或帧步进中衰减创伤度、缩放冲击与边界阻尼 */
   public stepSimulation(dtSec: number): void {
     this.noiseClockSec += dtSec;
 
@@ -129,12 +161,20 @@ export class CameraRig {
       this.trauma = Math.max(0, this.trauma - decay);
     }
 
-    const blend = 1 - Math.exp(-10.0 * dtSec);
+    const blend = 1 - Math.exp(-8.5 * dtSec);
     this.currentLookaheadX += (this.targetLookaheadX - this.currentLookaheadX) * blend;
     this.currentLookaheadY += (this.targetLookaheadY - this.currentLookaheadY) * blend;
 
+    const zoomBlend = 1 - Math.exp(-5.0 * dtSec);
+    this.baseZoom += (this.targetZoom - this.baseZoom) * zoomBlend;
+    if (Math.abs(this.zoomPunch) > 0.0005) {
+      this.zoomPunch *= Math.exp(-9.5 * dtSec);
+    } else {
+      this.zoomPunch = 0;
+    }
+
     if (this.bounds && this.targetBounds) {
-      const bBlend = 1 - Math.exp(-11.5 * dtSec);
+      const bBlend = 1 - Math.exp(-7.5 * dtSec);
       this.bounds.minX += (this.targetBounds.minX - this.bounds.minX) * bBlend;
       this.bounds.minY += (this.targetBounds.minY - this.bounds.minY) * bBlend;
       this.bounds.maxX += (this.targetBounds.maxX - this.bounds.maxX) * bBlend;
@@ -151,32 +191,33 @@ export class CameraRig {
   public syncCameras(): void {
     const viewW = this.worldMainCam.width;
     const viewH = this.worldMainCam.height;
+    const effectiveZoom = Math.max(0.8, Math.min(1.35, this.baseZoom + this.zoomPunch));
 
-    let baseScrollX = this.focusX + this.currentLookaheadX - viewW * 0.5;
-    let baseScrollY = this.focusY + this.currentLookaheadY - viewH * 0.5;
-
-    if (this.bounds) {
-      const maxScrollX = Math.max(this.bounds.minX, this.bounds.maxX - viewW);
-      const maxScrollY = Math.max(this.bounds.minY, this.bounds.maxY - viewH);
-      baseScrollX = Math.min(Math.max(baseScrollX, this.bounds.minX), maxScrollX);
-      baseScrollY = Math.min(Math.max(baseScrollY, this.bounds.minY), maxScrollY);
-    }
+    const { scrollX: baseScrollX, scrollY: baseScrollY } = clampCameraScrollWithCentering(
+      this.focusX + this.currentLookaheadX,
+      this.focusY + this.currentLookaheadY,
+      viewW,
+      viewH,
+      effectiveZoom,
+      this.bounds
+    );
 
     const t2 = this.trauma * this.trauma;
     const t3 = t2 * this.trauma;
     const tSec = this.noiseClockSec;
 
     const shakeMult = PlayerProfile.shakeMultiplier;
-    const shakeX = t2 > 0 && shakeMult > 0 ? 14.0 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec) : 0;
-    const shakeY = t2 > 0 && shakeMult > 0 ? 10.0 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec + 100.0) : 0;
-    const shakeDeg = t3 > 0 && shakeMult > 0 ? 1.6 * t3 * shakeMult * smoothContinuousNoise1D(22.0 * tSec + 200.0) : 0;
+    const shakeX = t2 > 0 && shakeMult > 0 ? 12.0 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec) : 0;
+    const shakeY = t2 > 0 && shakeMult > 0 ? 8.5 * t2 * shakeMult * smoothContinuousNoise1D(28.0 * tSec + 100.0) : 0;
+    const shakeDeg = t3 > 0 && shakeMult > 0 ? 1.3 * t3 * shakeMult * smoothContinuousNoise1D(22.0 * tSec + 200.0) : 0;
 
+    this.worldMainCam.setZoom(effectiveZoom);
     this.worldMainCam.setScroll(baseScrollX + shakeX, baseScrollY + shakeY);
     this.worldMainCam.setRotation((shakeDeg * Math.PI) / 180.0);
 
     // TelegraphOverlayCam 严格同步无震动基准坐标与缩放，杜绝旋转与后处理重影
+    this.telegraphOverlayCam.setZoom(effectiveZoom);
     this.telegraphOverlayCam.setScroll(baseScrollX, baseScrollY);
-    this.telegraphOverlayCam.setZoom(this.worldMainCam.zoom);
     this.telegraphOverlayCam.setRotation(0);
   }
 

@@ -58,8 +58,14 @@ export class VoltaicWeaverEnemy extends BaseEnemy {
       this.phaseMs += dtMs;
       if (this.phaseMs >= this.spec.primaryWindupMs) {
         this.telegraph = 'NONE';
-        ctx.onDrawBeam?.('WEAVER_RAY', this.x, this.y - 20, this.lockX, this.lockY, true);
-        if (Math.hypot(ctx.playerX - this.lockX, ctx.playerY - 16 - this.lockY) <= 28) {
+        const ox = this.x; const oy = this.y - 20;
+        ctx.onDrawBeam?.('WEAVER_RAY', ox, oy, this.lockX, this.lockY, true);
+        const rx = this.lockX - ox; const ry = this.lockY - oy;
+        const len = Math.max(1, Math.hypot(rx, ry));
+        const px = ctx.playerX - ox; const py = ctx.playerY - 16 - oy;
+        const proj = (px * rx + py * ry) / len;
+        const perp = Math.abs(px * ry - py * rx) / len;
+        if (proj >= -8 && proj <= len + 22 && perp <= 18) {
           const dirX: -1 | 1 = ctx.playerX >= this.x ? 1 : -1;
           ctx.onStrikePlayer(Math.round(this.spec.primaryDamage * this.damageScale), dirX, false, this);
         }

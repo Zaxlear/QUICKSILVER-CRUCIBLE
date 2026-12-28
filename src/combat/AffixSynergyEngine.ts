@@ -43,12 +43,17 @@ export interface AffixRuntimeCallbacks {
 
 export class AffixSynergyEngine {
   private readonly unsubscribers: Array<() => void> = [];
+  private leechIcdSec = 0;
 
   public constructor(
     private readonly statusMachine: StatusEffectMachine,
     private readonly callbacks: AffixRuntimeCallbacks,
     private readonly bus: TypedEventBus = EventBus
   ) {}
+
+  public stepFixed(dtSec: number): void {
+    if (this.leechIcdSec > 0) this.leechIcdSec = Math.max(0, this.leechIcdSec - dtSec);
+  }
 
   /** 查询目标实时元素状态并汇总全部条件词条与双倍伤乘区 */
   public computeHitAffixMultiplier(
@@ -110,8 +115,9 @@ export class AffixSynergyEngine {
         if (ev.isCrit && affixes.includes('afx_ignite_on_crit')) {
           this.statusMachine.apply(ev.targetId, 'ignited', 2, scale, { worldX: ev.worldX, worldY: ev.worldY });
         }
-        if (ev.isCrit && affixes.includes('afx_leech_elite_hit')) {
-          this.callbacks.onHealPlayerRatio?.(0.01);
+        if (ev.isCrit && affixes.includes('afx_leech_elite_hit') && this.leechIcdSec <= 0) {
+          this.leechIcdSec = 0.8;
+          this.callbacks.onHealPlayerRatio?.(0.025);
         }
         if (ev.triggeredBreachStun && affixes.includes('afx_breach_shockwave')) {
           const base = ev.baseWeaponDamage ?? ev.damage;

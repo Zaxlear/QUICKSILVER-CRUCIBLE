@@ -255,14 +255,14 @@ export interface TouchArcButtonSpec {
   readonly accentRole: TouchButtonHudItem['accentRole'];
 }
 
-/** 右侧人体工学扇形弧键静态布局配表（相对右下安全区内缩锚点偏移） */
+/** 右侧人体工学扇形弧键静态布局配表（相对右下安全区内缩锚点偏移，全键 >= 44px 触控热区） */
 export const ERGONOMIC_TOUCH_ARC_SPECS: readonly TouchArcButtonSpec[] = [
-  { action: 'attack_primary', label: 'ATK', offsetRightPx: 56, offsetBottomPx: 64, radiusPx: 30, spriteSlot: 0, accentRole: 'primary' },
-  { action: 'jump', label: 'JMP', offsetRightPx: 126, offsetBottomPx: 32, radiusPx: 24, spriteSlot: 3, accentRole: 'mobility' },
-  { action: 'dodge', label: 'ROLL', offsetRightPx: 118, offsetBottomPx: 96, radiusPx: 24, spriteSlot: 2, accentRole: 'mobility' },
-  { action: 'attack_secondary', label: 'PRY', offsetRightPx: 46, offsetBottomPx: 132, radiusPx: 23, spriteSlot: 1, accentRole: 'secondary' },
-  { action: 'skill_1', label: 'S1', offsetRightPx: 168, offsetBottomPx: 136, radiusPx: 19, spriteSlot: 4, accentRole: 'utility' },
-  { action: 'skill_2', label: 'S2', offsetRightPx: 108, offsetBottomPx: 162, radiusPx: 19, spriteSlot: 5, accentRole: 'utility' },
-  { action: 'heal_flask', label: 'HEAL', offsetRightPx: 44, offsetBottomPx: 194, radiusPx: 18, spriteSlot: 6, accentRole: 'utility' },
-  { action: 'interact', label: 'ACT', offsetRightPx: 176, offsetBottomPx: 78, radiusPx: 18, spriteSlot: 7, accentRole: 'utility' },
+  { action: 'attack_primary', label: '主武器攻击', offsetRightPx: 52, offsetBottomPx: 54, radiusPx: 32, spriteSlot: 0, accentRole: 'primary' },
+  { action: 'jump', label: '跳跃', offsetRightPx: 124, offsetBottomPx: 30, radiusPx: 25, spriteSlot: 3, accentRole: 'mobility' },
+  { action: 'dodge', label: '翻滚闪避', offsetRightPx: 122, offsetBottomPx: 92, radiusPx: 25, spriteSlot: 2, accentRole: 'mobility' },
+  { action: 'attack_secondary', label: '副手与盾反', offsetRightPx: 44, offsetBottomPx: 124, radiusPx: 25, spriteSlot: 1, accentRole: 'secondary' },
+  { action: 'skill_1', label: '主动技能一', offsetRightPx: 174, offsetBottomPx: 138, radiusPx: 22, spriteSlot: 4, accentRole: 'utility' },
+  { action: 'skill_2', label: '主动技能二', offsetRightPx: 112, offsetBottomPx: 158, radiusPx: 22, spriteSlot: 5, accentRole: 'utility' },
+  { action: 'heal_flask', label: '生命药瓶', offsetRightPx: 44, offsetBottomPx: 186, radiusPx: 22, spriteSlot: 6, accentRole: 'utility' },
+  { action: 'interact', label: '交互', offsetRightPx: 184, offsetBottomPx: 74, radiusPx: 22, spriteSlot: 7, accentRole: 'utility' },
 ] as const;

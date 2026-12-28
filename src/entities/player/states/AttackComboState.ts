@@ -124,7 +124,7 @@ export class AttackComboState implements IPlayerState {
       this.stageTick >= COMBAT_CONSTANTS.ARC_STAFF_REPEAT_TICKS &&
       ctx.input.isHeld(slotActionFor(ctx.activeWeaponSlot))
     ) {
-      this.stageTick = curStart - 1;
+      this.stageTick = 0;
       return null;
     }
 

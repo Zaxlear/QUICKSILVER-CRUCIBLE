@@ -66,7 +66,7 @@ export const SKILL_CONSTANTS = {
   SAW_TRAP_LIFETIME_SEC: 20.0,
 
   TESLA_TURRET_MAX_HP: 320,
-  TESLA_TURRET_DURATION_SEC: 18.0,
+  TESLA_TURRET_DURATION_SEC: 12.0,
   TESLA_TURRET_RANGE_PX: 200,
   TESLA_TURRET_BASE_INTERVAL_SEC: 0.45,
   TESLA_TURRET_TETHER_MAX_DIST_PX: 140,
@@ -87,6 +87,7 @@ export const SKILL_CONSTANTS = {
 
   AEGIS_TONICS_FALLBACK_HEAL_RATIO: 0.08,
   AEGIS_TONICS_SHIELD_MAX_HP_RATIO: 0.35,
+  AEGIS_TONICS_SHIELD_CAP_RATIO: 0.55,
   AEGIS_TONICS_DURATION_SEC: 5.0,
   AEGIS_TONICS_BURST_RADIUS_PX: 110,
   AEGIS_TONICS_BURST_BASE_DMG: 90,
@@ -108,7 +109,7 @@ export const SKILL_CATALOG: Readonly<Record<SkillId, SkillDefinition>> = {
     radiusPx: SKILL_CONSTANTS.VITRIOL_FLASK_RADIUS_PX,
     durationSec: SKILL_CONSTANTS.VITRIOL_FLASK_POOL_DURATION_SEC,
     mechanicSummaryZh:
-      '向前抛掷高压炼金罐，爆开 112px 黑油雾造成 42 基础伤，施加 Oiled (8s) 并中心引燃 2 层燃烧，瞬间化为双倍伤炼金紫火！',
+      '向前抛掷高压炼金罐，爆开 112px 黑油雾造成 42 基础伤，施加黑油 (8s) 并中心引燃 2 层燃烧，瞬间化为双倍伤炼金紫火！',
     synergySummaryZh: '引爆携带 ≥3 层矾毒的目标额外触发 104px「矾毒爆燃」二次爆炸。',
     providesTags: ['oil', 'fire', 'violet_napalm'],
   },
@@ -127,7 +128,7 @@ export const SKILL_CATALOG: Readonly<Record<SkillId, SkillDefinition>> = {
     durationSec: SKILL_CONSTANTS.SAW_TRAP_LIFETIME_SEC,
     mechanicSummaryZh:
       '抛设齿轮捕兽夹（最多存续 2 枚），踩中夹合造成 35 伤并强制【定身 3.2s】（Boss 1.6s），每 0.5s 叠 1 层流血。',
-    synergySummaryZh: '完美激活坩埚重锤、发条连发重弩定身必暴及 +70% 定身增伤词条。',
+    synergySummaryZh: '完美激活坩埚重锤、发条连发重弩定身必暴及 +65% 定身增伤词条。',
     providesTags: ['stun_root', 'bleed'],
   },
   skl_tesla_coil_turret: {
@@ -144,7 +145,7 @@ export const SKILL_CATALOG: Readonly<Record<SkillId, SkillDefinition>> = {
     radiusPx: SKILL_CONSTANTS.TESLA_TURRET_RANGE_PX,
     durationSec: SKILL_CONSTANTS.TESLA_TURRET_DURATION_SEC,
     mechanicSummaryZh:
-      '部署 320 HP 发条电塔（持续 18s），每 0.45s 电击 200px 敌人；玩家距塔 ≤140px 时拉出高压蓝色电弧绊线（65 电伤/s）且射速 +60%！',
+      '部署 320 HP 发条电塔（持续 12s，受近身敌人攻击会损毁），每 0.45s 电击 200px 敌人；玩家距塔 ≤140px 时拉出高压电弧绊线且射速 +60%！',
     synergySummaryZh: '激活「哨塔以太共鸣」变异与全部感电暴击/超导词条。',
     providesTags: ['shock'],
   },
@@ -157,7 +158,7 @@ export const SKILL_CATALOG: Readonly<Record<SkillId, SkillDefinition>> = {
     iconSlot: 19,
     worldFrame: 'cryo_nova_ring_0',
     baseCooldownSec: 16.0,
-    startupTicks: 8, // 66.7ms 极速瞬发
+    startupTicks: 8,
     baseDamage: 45,
     radiusPx: SKILL_CONSTANTS.CRYO_NOVA_RADIUS_PX,
     durationSec: SKILL_CONSTANTS.CRYO_NOVA_FREEZE_SEC,
@@ -198,8 +199,8 @@ export const SKILL_CATALOG: Readonly<Record<SkillId, SkillDefinition>> = {
     radiusPx: SKILL_CONSTANTS.AEGIS_TONICS_BURST_RADIUS_PX,
     durationSec: SKILL_CONSTANTS.AEGIS_TONICS_DURATION_SEC,
     mechanicSummaryZh:
-      '立即吸回 100% 橙血（无橙血则治疗 8% MaxHP），展开 5.0s 厚度 35% MaxHP 折射力场免硬直；碎盾或二段引爆震飞 110px 造成 90 白化伤。',
-    synergySummaryZh: '护盾厚度随白化等级额外成长，激活 ShieldRefract 波纹力场。',
+      '立即吸回 100% 橙血（无橙血则治疗 8% MaxHP），展开 5.0s 折射力场（基础 35%、封顶 55% MaxHP）；碎盾或二段引爆震飞 110px 造成 90 白化伤。',
+    synergySummaryZh: '护盾厚度随白化等级额外成长（封顶 55% MaxHP），激活水银折射力场。',
     providesTags: ['stun_root'],
   },
 } as const;

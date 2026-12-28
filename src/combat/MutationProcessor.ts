@@ -87,12 +87,12 @@ export class MutationProcessor {
       healAmount += Math.max(1, Math.round(maxHp * MUTATION_MATH.frenzyHealRatio(stats.rubedo)));
     }
     if (isMelee && this.has(activeIds, 'mut_open_wounds')) {
-      const bleedPerTick = Math.max(1, Math.round(MUTATION_MATH.openWoundsBleedDps(stats.rubedo) * 0.4));
-      this.statusMachine.apply(targetId, 'bleeding', 1, 1.0, { worldX, worldY, customBaseTickDmg: bleedPerTick });
+      const rubedoScale = Math.pow(1.15, Math.max(0, stats.rubedo - 1));
+      this.statusMachine.apply(targetId, 'bleeding', 1, rubedoScale, { worldX, worldY, customBaseTickDmg: 6 });
     }
     if (isCrit && this.tacticalReloadIcdSec <= 0 && this.has(activeIds, 'mut_tactical_reload')) {
       skillCooldownReducedSec = MUTATION_MATH.tacticalReloadCdSec(stats.citrinitas);
-      this.tacticalReloadIcdSec = 0.2;
+      this.tacticalReloadIcdSec = 0.45;
     }
     return { healAmount, skillCooldownReducedSec };
   }

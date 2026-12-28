@@ -115,7 +115,6 @@ export function bakeStitchedWorldGeometry(
     for (const sr of chunk.solidRects) {
       stampBox(solidTiles, rx + sr.tileX, ry + sr.tileY, sr.widthTiles, sr.heightTiles, true);
     }
-    stampBox(backWallTiles, rx + Math.floor(rw * 0.5) - 4, ry + rh - 9, 8, 5, true);
 
     for (const sock of chunk.doorSockets) {
       const isConn = connSet.has(`${node.nodeId}::${sock.socketId}`);
@@ -179,8 +178,8 @@ export function bakeStitchedWorldGeometry(
   for (const b of bridges) {
     if (b.direction === 'EAST' || b.direction === 'WEST') {
       const fy = Math.round(b.bridgeFloorY / TILE_SIZE_PX);
-      stampBox(solidTiles, b.worldTileX, fy - 7, b.lengthTiles, 3, true);
-      stampBox(solidTiles, b.worldTileX, fy, b.lengthTiles, 3, true);
+      stampBox(solidTiles, b.worldTileX, fy - 9, b.lengthTiles, 5, true);
+      stampBox(solidTiles, b.worldTileX, fy, b.lengthTiles, 5, true);
       stampBox(backWallTiles, b.worldTileX, fy - 4, b.lengthTiles, 4, true);
     } else {
       const sx = Math.round(b.shaftLeftWorldX / TILE_SIZE_PX);

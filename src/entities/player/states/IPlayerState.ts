@@ -40,7 +40,7 @@ export interface PlayerPresentationHooks {
   ): void;
   notifyParrySucceeded(): void;
   notifySlamLanded(worldX: number, worldY: number, hasCalcinedRam: boolean): void;
-  notifyFlaskDrunk(healedAmount: number): void;
+  notifyFlaskDrunk(healedAmount: number, wasFullHp?: boolean): void;
   notifySkillActivated(slot: SkillSlotId): void;
   absorbIncomingWithSkillShield(rawDamage: number): number;
   tryEmergencyCarapaceSave(hpBeforeHit: number, hpAfterHit: number): boolean;

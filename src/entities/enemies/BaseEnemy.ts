@@ -91,20 +91,10 @@ export abstract class BaseEnemy {
   public get isUnpushable(): boolean { return false; }
   protected get poiseArmorFloor(): number { return 0; }
   protected get activeColliderSize() { return { w: this.spec.colliderWidthPx, h: this.spec.colliderHeightPx, offY: this.spec.overheadOffsetY }; }
-
-  public setDormantHidden(): void {
-    if (this.sprite?.visible) this.sprite.setVisible(false);
-    this.hud?.sync(this.x, this.y, 0, 'NONE', false, '', false, false, false);
-  }
-
+  public setDormantHidden(): void { if (this.sprite?.visible) this.sprite.setVisible(false); this.hud?.sync(this.x, this.y, 0, 'NONE', false, '', false, false, false); }
   public toTargetView(inConductiveHazard: boolean): CombatTargetView {
-    const sc = this.isElite ? ELITE_SCALING.SCALE_MULTIPLIER : 1.0;
-    const dim = this.activeColliderSize;
-    return {
-      id: this.id, x: this.x, y: this.y, width: Math.round(dim.w * sc), height: Math.round(dim.h * sc),
-      facing: this.facing, isAlive: this.isAlive, hasFrontShield: this.hasFrontShield && !this.isStunned,
-      isStunned: this.isStunned, inConductiveHazard, isUntargetableByRanged: this.isUntargetableByRanged, isBoss: this.isBoss,
-    };
+    const sc = this.isElite ? ELITE_SCALING.SCALE_MULTIPLIER : 1.0; const dim = this.activeColliderSize;
+    return { id: this.id, x: this.x, y: this.y, width: Math.round(dim.w * sc), height: Math.round(dim.h * sc), facing: this.facing, isAlive: this.isAlive, hasFrontShield: this.hasFrontShield && !this.isStunned, isStunned: this.isStunned, inConductiveHazard, isUntargetableByRanged: this.isUntargetableByRanged, isBoss: this.isBoss };
   }
 
   public applyHit(damage: number, breach: number, knockDirX: -1 | 1, attackerX?: number): EnemyHitOutcome {
@@ -117,7 +107,8 @@ export abstract class BaseEnemy {
     const thornsReflectedDamage = this.eliteAffixes.includes('elite_thorns_shell') && !this.isStunned && isRearHit
       ? Math.max(1, Math.round(damage * ELITE_SCALING.THORNS_REAR_REFLECT_RATIO)) : 0;
 
-    this.aggroed = true; this.hp = Math.max(0, this.hp - damage);
+    const appliedDmg = this.isBoss && this.isStunned ? Math.round(damage * 1.25) : damage;
+    this.aggroed = true; this.hp = Math.max(0, this.hp - appliedDmg);
     this.hitFlashMs = 0; this.applyFlashUniform(0);
     if (this.hp <= 0) {
       if (this.interceptLethalForDeathrattle()) return { killed: false, triggeredBreachStun: false, blockedByWard: false, thornsReflectedDamage };
@@ -149,6 +140,12 @@ export abstract class BaseEnemy {
       const dim = this.activeColliderSize;
       this.x = moveEnemyHorizontalWithWalls(this.x, this.y, dxPx, dim.w, dim.h, walls);
     } else this.x = clampGroundX(this.x + dxPx, this.patrolMinX, this.patrolMaxX);
+  }
+  protected stepHorizontalLunge(ctx: EnemyStepContext, dxPx: number, minX = this.patrolMinX, maxX = this.patrolMaxX): void {
+    if (ctx.solidRects.length > 0) {
+      const dim = this.activeColliderSize;
+      this.x = moveEnemyHorizontalWithWalls(this.x, this.y, dxPx, dim.w, dim.h, ctx.solidRects);
+    } else this.x = clampGroundX(this.x + dxPx, minX, maxX);
   }
   protected stepGroundMove(ctx: EnemyStepContext, signedSpeedPxS: number, dtSec: number, isPatrol: boolean): void {
     const dim = this.activeColliderSize;

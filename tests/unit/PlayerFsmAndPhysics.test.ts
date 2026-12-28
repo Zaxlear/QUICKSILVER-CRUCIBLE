@@ -196,7 +196,7 @@ describe('Milestone 3 — PlayerPhysics & 10-State Node FSM Deterministic Gates'
       expect(player.state).toBe('DodgeRoll');
       expect(player.isInvulnerable).toBe(true);
       expect(player.receiveIncomingHit(40, 1, false)).toBe('evaded');
-      expect(player.ctx.hp).toBe(120);
+      expect(player.ctx.hp).toBe(160);
 
       for (let tick = 2; tick <= 32; tick++) {
         stepTicks(1);

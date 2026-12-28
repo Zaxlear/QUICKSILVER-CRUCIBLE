@@ -57,7 +57,8 @@ export class ShopMerchantController {
     private readonly biomeDepth: 1 | 2 | 3 | 4,
     private readonly onEquipBoughtWeapon: (wpn: RolledWeaponInstance, wx: number, wy: number) => void,
     private readonly onEquipBoughtSkill: (skl: RolledSkillInstance, wx: number, wy: number) => void,
-    private readonly onSupplyConsumedFeedback: (label: string, wx: number, wy: number) => void
+    private readonly onSupplyConsumedFeedback: (label: string, wx: number, wy: number) => void,
+    private readonly onResolveFoodHealMult?: (wasFullHp: boolean) => number
   ) {
     this.promptLabel = scene && registrar
       ? registrar.registerCrispOverlay(
@@ -101,7 +102,7 @@ export class ShopMerchantController {
     const slot = shop?.slots.find((sl) => sl.slotId === slotId);
     if (!shop || !slot || slot.purchased) return false;
     if (this.player.stats.gold < slot.priceGold) {
-      this.rejectNoticeZh = `[金币不足：需 ${slot.priceGold}G]`;
+      this.rejectNoticeZh = `[金币不足：需 ${slot.priceGold}金]`;
       this.publishModal();
       return false;
     }
@@ -114,13 +115,20 @@ export class ShopMerchantController {
 
     if (slot.kind === 'WEAPON' && slot.weapon) { this.closeShopModal(); this.onEquipBoughtWeapon(slot.weapon, shop.x - 18, shop.y); return true; }
     if (slot.kind === 'SKILL' && slot.skill) { this.closeShopModal(); this.onEquipBoughtSkill(slot.skill, shop.x + 18, shop.y); return true; }
+    const wasFullHp = this.player.stats.hp >= this.player.stats.maxHp;
     if (slot.kind === 'TONIC_FLASK') {
       if (this.player.stats.flaskCharges < this.player.stats.maxFlaskCharges) {
         this.player.stats.flaskCharges += 1;
         this.onSupplyConsumedFeedback('✦灵液药瓶 +1 充能!', shop.x, shop.y - 36);
-      } else this.onSupplyConsumedFeedback(`✦过量蒸馏 +${this.player.stats.healDirect(this.player.stats.maxHp * 0.6)} HP`, shop.x, shop.y - 36);
+      } else {
+        const mult = this.onResolveFoodHealMult?.(wasFullHp) ?? 1.0;
+        const h = this.player.stats.healDirect(this.player.stats.maxHp * 0.6 * mult);
+        this.onSupplyConsumedFeedback(wasFullHp && mult > 1 ? '✦满血二次蒸馏 +8%武器伤!' : `✦过量蒸馏 +${h} HP`, shop.x, shop.y - 36);
+      }
     } else {
-      this.onSupplyConsumedFeedback(`✦钙化髓膏 +${this.player.stats.healDirect(this.player.stats.maxHp * ECONOMY_CONSTANTS.SHOP_MARROW_HEAL_RATIO)} HP`, shop.x, shop.y - 36);
+      const mult = this.onResolveFoodHealMult?.(wasFullHp) ?? 1.0;
+      const h = this.player.stats.healDirect(this.player.stats.maxHp * ECONOMY_CONSTANTS.SHOP_MARROW_HEAL_RATIO * mult);
+      this.onSupplyConsumedFeedback(wasFullHp && mult > 1 ? '✦髓膏二次蒸馏 +8%武器伤!' : `✦钙化髓膏 +${h} HP`, shop.x, shop.y - 36);
     }
     this.publishModal();
     return true;
@@ -130,7 +138,7 @@ export class ShopMerchantController {
     const shop = this.shops.find((s) => s.shopNodeId === shopNodeId);
     if (!shop || (NarrativeStore.forgeTiers.shop_restock_lvl ?? 0) <= 0 || shop.restocksUsed >= ECONOMY_CONSTANTS.SHOP_MAX_RESTOCKS) return false;
     const cost = SHOP_RESTOCK_COSTS[shop.restocksUsed] ?? 420;
-    if (this.player.stats.gold < cost) { this.rejectNoticeZh = `[金币不足：需 ${cost}G]`; this.publishModal(); return false; }
+    if (this.player.stats.gold < cost) { this.rejectNoticeZh = `[金币不足：需 ${cost}金]`; this.publishModal(); return false; }
     this.player.stats.gold -= cost;
     shop.restocksUsed += 1;
     this.clearShopDisplaySprites(shop);
@@ -144,7 +152,7 @@ export class ShopMerchantController {
     const near = this.shops.find((s) => Math.hypot(px - s.x, py - s.y) <= 44) ?? null;
     if (!near) { if (this.promptLabel?.visible) this.promptLabel.setVisible(false); return; }
     const leftCount = near.slots.filter((s) => !s.purchased).length;
-    this.promptLabel?.setText(`[E/ACT] 炼金军械商（在售 ${leftCount}/3）`).setPosition(near.x, near.y - 48).setVisible(true);
+    this.promptLabel?.setText(`交互 · 炼金军械商（在售 ${leftCount}/3）`).setPosition(near.x, near.y - 48).setVisible(true);
     if (interactJustPressed) { this.openShopModal(near.shopNodeId); onOpenRequested(); }
   }
 

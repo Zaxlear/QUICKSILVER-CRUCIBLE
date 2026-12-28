@@ -799,4 +799,6 @@ export interface BossHudSnapshot {
   readonly collectedSeals: readonly TrueEndingSealFlag[];
   readonly gratePhase?: string;
   readonly quicksilverSeaActive?: boolean;
+  readonly poise?: number;
+  readonly maxPoise?: number;
 }

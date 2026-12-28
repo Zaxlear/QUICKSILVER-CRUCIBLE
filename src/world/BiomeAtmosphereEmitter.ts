@@ -42,7 +42,7 @@ export class BiomeAtmosphereEmitter {
       const sprite = registrar.registerWorldLit(
         scene.add
           .sprite(0, 0, 'enemy_fx_atlas', 'atmo_ember_0')
-          .setDepth(DepthLayer.VFX_PARTICLES - 4)
+          .setDepth(DepthLayer.PROPS_BACK + 4)
           .setVisible(false)
       );
       arr.push({
@@ -62,7 +62,7 @@ export class BiomeAtmosphereEmitter {
   public stepFixed(dtSec: number, camLeft: number, camTop: number, camWidth: number, camHeight: number): void {
     const w = Math.max(320, camWidth || LOGICAL_MAX_WIDTH);
     const h = Math.max(240, camHeight || LOGICAL_MAX_HEIGHT);
-    const rate = this.profile === 'VITRIOL_ACID_RAIN' ? 22 : 16;
+    const rate = this.profile === 'VITRIOL_ACID_RAIN' ? 14 : 10;
     this.spawnAccumSec += dtSec * rate;
 
     while (this.spawnAccumSec >= 1.0) {
@@ -83,7 +83,7 @@ export class BiomeAtmosphereEmitter {
       s.y += s.vy * dtSec;
       const ratio = s.lifeSec / s.maxLifeSec;
       const fade = ratio < 0.2 ? ratio * 5 : 1 - (ratio - 0.2) / 0.8;
-      s.sprite.setPosition(s.x, s.y).setAlpha(Math.max(0.08, fade * 0.85));
+      s.sprite.setPosition(s.x, s.y).setAlpha(Math.max(0.05, fade * 0.46));
     }
   }
 
@@ -130,10 +130,10 @@ export class BiomeAtmosphereEmitter {
       slot.vy = alt ? this.fxRng.range(-40, 40) : this.fxRng.range(14, 34);
       slot.maxLifeSec = alt ? 0.55 : 2.1;
       slot.sprite
-        .setTexture('enemy_fx_atlas', alt ? 'proj_acid_glob' : 'atmo_gold_ash_0')
+        .setTexture('enemy_fx_atlas', alt ? 'atmo_ember_0' : 'atmo_gold_ash_0')
         .setTint(alt ? 0x38bdf8 : 0xffffff)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setScale(alt ? 0.55 : 0.9);
+        .setScale(alt ? 0.65 : 0.85);
     } else {
       slot.x = rx;
       slot.y = camTop + h - 6 - this.fxRng.nextFloat() * 64;

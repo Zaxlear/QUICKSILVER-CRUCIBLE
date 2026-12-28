@@ -95,7 +95,7 @@ export function applyResolvedWeaponHits(ctx: CombatResolverContext, hits: readon
         rapierCritWindowMs: ctx.player.stats.rapierCritWindowMs, comboIndex: h.stageIndex,
         cleaverRhythmPrimed: ctx.player.stats.cleaverRhythmPrimed, distancePx: distPx,
         targetStuckArrows: ctx.projectilePool.getEmbeddedArrowCount(agent.id),
-        inConductiveHazard: ctx.isPlayerInConductiveHazard() || agent.toTargetView(false).inConductiveHazard,
+        inConductiveHazard: ctx.isPlayerInConductiveHazard() || ctx.synergy.skillRuntime.isPointInConductiveZone(agent.x, agent.y),
         chainBounceIndex: h.chainBounceIndex, forceParryCrit: Boolean(h.forceParryCrit || usedEcho),
       },
     });
@@ -198,8 +198,9 @@ function commitDamageAndSynergyFeedback(
   const controlledBefore = ctx.synergy.statusMachine.isSlowedOrFrozen(agent.id) || agent.isStunned;
   let res = agent.applyHit(damage, breach, slashDir, ctx.player.physics.x);
   if (res.thornsReflectedDamage > 0) {
-    ctx.particles.damageNumbers.spawnLabel(ctx.player.physics.x, ctx.player.physics.y - 36, `✦棘壳-${res.thornsReflectedDamage}`, 'REACTION');
-    if (ctx.player.receiveIncomingHit(res.thornsReflectedDamage, -slashDir as -1 | 1, false) === 'dead') ctx.onPlayerKilled();
+    const cappedThorns = Math.min(res.thornsReflectedDamage, Math.max(8, Math.round(ctx.player.stats.maxHp * 0.08)));
+    ctx.particles.damageNumbers.spawnLabel(ctx.player.physics.x, ctx.player.physics.y - 36, `✦棘壳-${cappedThorns}`, 'REACTION');
+    if (ctx.player.receiveIncomingHit(cappedThorns, -slashDir as -1 | 1, false) === 'dead') ctx.onPlayerKilled();
   }
   if (!res.killed && ctx.synergy.mutations.checkScorchExecution(mutIds, agent.id, agent.hp, agent.maxHp, agent.isBoss, agent.x, agent.y - 18, ctx.getTargets())) {
     res = agent.applyHit(agent.hp + 999, 99, slashDir);

@@ -144,7 +144,7 @@ export const HudBar = memo(function HudBar({
             <span class="text-[#FB7185] font-bold ml-0.5">
               {compactMobileMode ? `🧪${combat.flaskCharges}` : `[${flaskKey}] ${combat.flaskCharges}/${combat.maxFlaskCharges}`}
             </span>
-            <span class="text-[#FBBF24] font-bold">{combat.gold}G</span>
+            <span class="text-[#FBBF24] font-bold">{combat.gold}金</span>
             <span class="text-[#38BDF8] font-bold">✦{combat.ichor}</span>
             {carriedBps > 0 && <span data-testid="hud-blueprint-badge" class="text-[#3CE682]">📜{carriedBps}</span>}
           </div>
@@ -207,16 +207,6 @@ export const HudBar = memo(function HudBar({
           </div>
         )}
       </div>
-
-      {/* 移动端仅用紧凑一行图标徽章展示双武器与双技能，严控顶部总高度 */}
-      {compactMobileMode && (
-        <div class="flex items-center gap-1">
-          <WeaponSlotCard slotInfo={combat.primarySlot} keyLabel="主" compact={true} />
-          <WeaponSlotCard slotInfo={combat.secondarySlot} keyLabel="副" compact={true} />
-          {combat.skillOneSlot && <SkillSlotCard skillInfo={combat.skillOneSlot} keyLabel="技1" compact={true} />}
-          {combat.skillTwoSlot && <SkillSlotCard skillInfo={combat.skillTwoSlot} keyLabel="技2" compact={true} />}
-        </div>
-      )}
     </div>
   );
 });

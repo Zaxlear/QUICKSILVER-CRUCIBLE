@@ -71,15 +71,15 @@ export function reduceForgeTierSpend(
     case 'upg_legendary_forge_s':
       return { ...cur, s_tier_ichor: Math.min(3600, cur.s_tier_ichor + spentIchor) };
     case 'upg_flask_tier':
-      return { ...cur, flask_charges: Math.min(4, cur.flask_charges + 1) };
+      return spentIchor >= 35 ? { ...cur, flask_charges: Math.min(4, cur.flask_charges + 1) } : cur;
     case 'upg_gold_reserve':
-      return { ...cur, gold_reserve_lvl: Math.min(4, cur.gold_reserve_lvl + 1) };
+      return spentIchor >= 50 ? { ...cur, gold_reserve_lvl: Math.min(4, cur.gold_reserve_lvl + 1) } : cur;
     case 'upg_starting_recycle':
-      return { ...cur, recycle_lvl: Math.min(2, (cur.recycle_lvl ?? 0) + 1) };
+      return spentIchor >= 50 ? { ...cur, recycle_lvl: Math.min(2, (cur.recycle_lvl ?? 0) + 1) } : cur;
     case 'upg_starter_tubes':
-      return { ...cur, starter_tubes_lvl: 1 };
+      return spentIchor >= 60 ? { ...cur, starter_tubes_lvl: 1 } : cur;
     case 'upg_shop_restock':
-      return { ...cur, shop_restock_lvl: Math.min(2, (cur.shop_restock_lvl ?? 0) + 1) };
+      return spentIchor >= 60 ? { ...cur, shop_restock_lvl: Math.min(2, (cur.shop_restock_lvl ?? 0) + 1) } : cur;
   }
 }
 

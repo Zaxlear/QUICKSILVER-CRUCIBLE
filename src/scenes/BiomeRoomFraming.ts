@@ -5,10 +5,11 @@
 import Phaser from 'phaser';
 import { TILE_SIZE_PX } from '../core/Constants';
 import { EventBus } from '../core/EventBus';
+import { unionCameraBounds } from '../render/CameraDirectorMath';
 import type { CameraRig, WorldCameraBounds } from '../render/CameraRig';
 import type { ActiveCameraPostFXBundle } from '../render/pipelines/PipelineRegistry';
 import type { GeneratedBiomeDag } from '../world/DagBiomeGenerator';
-import type { PlacedRoomNode } from '../world/DoorSocketStitcher';
+import type { PlacedRoomNode, StitchedCorridorBridge } from '../world/DoorSocketStitcher';
 import type { TeleporterNetwork } from '../world/TeleporterNetwork';
 import type { ShowcaseShaderController } from './ShowcaseShaderController';
 
@@ -36,6 +37,22 @@ export function computeRoomBoundsPx(node: PlacedRoomNode): WorldCameraBounds {
   };
 }
 
+function computeBridgeUnionBounds(
+  br: StitchedCorridorBridge,
+  dag: GeneratedBiomeDag
+): WorldCameraBounds {
+  const bx0 = br.worldTileX * TILE_SIZE_PX;
+  const by0 = br.worldTileY * TILE_SIZE_PX;
+  const bx1 = (br.worldTileX + br.widthTiles) * TILE_SIZE_PX;
+  const by1 = (br.worldTileY + br.heightTiles) * TILE_SIZE_PX;
+  let merged: WorldCameraBounds = { minX: bx0, minY: by0, maxX: bx1, maxY: by1 };
+  const fromNode = dag.nodes.find((n) => n.nodeId === br.fromNodeId);
+  const toNode = dag.nodes.find((n) => n.nodeId === br.toNodeId);
+  if (fromNode) merged = unionCameraBounds(merged, computeRoomBoundsPx(fromNode));
+  if (toNode) merged = unionCameraBounds(merged, computeRoomBoundsPx(toNode));
+  return merged;
+}
+
 export function stepRoomAndCorridorFraming(
   px: number,
   py: number,
@@ -46,6 +63,41 @@ export function stepRoomAndCorridorFraming(
   onSafeCheckpoint: (x: number, y: number) => void
 ): boolean {
   const checkY = py - 8;
+
+  // 先检测走廊与门廊 56px 过渡缓冲区：进入任意已连接桥段或门洞时，无缝使用 A ∪ Bridge ∪ B 联合边界，彻底根治过门镜头鞭打！
+  for (const br of dag.bridges) {
+    const bx0 = br.worldTileX * TILE_SIZE_PX;
+    const by0 = br.worldTileY * TILE_SIZE_PX;
+    const bx1 = (br.worldTileX + br.widthTiles) * TILE_SIZE_PX;
+    const by1 = (br.worldTileY + br.heightTiles) * TILE_SIZE_PX;
+    const padX = br.direction === 'EAST' || br.direction === 'WEST' ? 56 : 16;
+    const padY = br.direction === 'NORTH' || br.direction === 'SOUTH' ? 56 : 16;
+    if (px >= bx0 - padX && px <= bx1 + padX && checkY >= by0 - padY && checkY <= by1 + padY) {
+      cameraRig.transitionWorldBounds(computeBridgeUnionBounds(br, dag), false);
+      if (px >= bx0 - 8 && px <= bx1 + 8 && checkY >= by0 - 8 && checkY <= by1 + 8 && !crossedBridges.has(br.bridgeId)) {
+        crossedBridges.add(br.bridgeId);
+        onSafeCheckpoint(br.checkpointWorldX, br.checkpointWorldY);
+        EventBus.emit('world:checkpoint_reached', {
+          roomId: br.toNodeId,
+          checkpointId: br.bridgeId,
+        });
+      }
+      // 依然触发房间进入事件（用于小地图与存档点更新）
+      for (const node of dag.nodes) {
+        const b = computeRoomBoundsPx(node);
+        if (px >= b.minX && px <= b.maxX && checkY >= b.minY && checkY <= b.maxY) {
+          if (teleporters.markRoomEntered(node)) {
+            onSafeCheckpoint(px, py);
+            EventBus.emit('world:room_entered', { biomeId: dag.biomeId, roomId: node.nodeId, role: node.chunk.role });
+            return true;
+          }
+          break;
+        }
+      }
+      return false;
+    }
+  }
+
   for (const node of dag.nodes) {
     const b = computeRoomBoundsPx(node);
     if (px >= b.minX && px <= b.maxX && checkY >= b.minY && checkY <= b.maxY) {
@@ -60,32 +112,6 @@ export function stepRoomAndCorridorFraming(
         return true;
       }
       return false;
-    }
-  }
-
-  for (const br of dag.bridges) {
-    const bx0 = br.worldTileX * TILE_SIZE_PX;
-    const by0 = br.worldTileY * TILE_SIZE_PX;
-    const bx1 = (br.worldTileX + br.widthTiles) * TILE_SIZE_PX;
-    const by1 = (br.worldTileY + br.heightTiles) * TILE_SIZE_PX;
-    if (px >= bx0 - 8 && px <= bx1 + 8 && checkY >= by0 - 8 && checkY <= by1 + 8) {
-      const midY = (by0 + by1) * 0.5;
-      const midX = (bx0 + bx1) * 0.5;
-      cameraRig.transitionWorldBounds(
-        br.direction === 'EAST' || br.direction === 'WEST'
-          ? { minX: bx0 - 340, minY: midY - 240, maxX: bx1 + 340, maxY: midY + 240 }
-          : { minX: midX - 360, minY: by0 - 240, maxX: midX + 360, maxY: by1 + 240 },
-        false
-      );
-      if (!crossedBridges.has(br.bridgeId)) {
-        crossedBridges.add(br.bridgeId);
-        onSafeCheckpoint(br.checkpointWorldX, br.checkpointWorldY);
-        EventBus.emit('world:checkpoint_reached', {
-          roomId: br.toNodeId,
-          checkpointId: br.bridgeId,
-        });
-      }
-      break;
     }
   }
   return false;
@@ -107,17 +133,18 @@ export function stepTeleporterWarpFraming(
   return teleporters.stepFixed(dtSec, px, py, (nodeId, wx, wy, t) => {
     heroSprite.setAlpha(t < 0.52 ? 0.2 : 1.0);
     shaderCtrl.setPlayerParryShield(t < 0.85);
-    cameraRig.setFocus(wx, wy - 26);
+    cameraRig.setFocus(wx, wy - 30, t >= 0.52 && t < 0.58);
     if (t >= 0.52) {
       snapPlayerTo(wx, wy);
       const node = dag.nodes.find((n) => n.nodeId === nodeId);
       if (node) {
-        cameraRig.transitionWorldBounds(computeRoomBoundsPx(node), false);
+        cameraRig.transitionWorldBounds(computeRoomBoundsPx(node), true);
         onCheckpoint(wx, wy);
       }
       if (t >= 0.96) {
         shaderCtrl.setPlayerParryShield(false);
         heroSprite.setAlpha(1.0);
+        cameraRig.triggerZoomPunch(0.05);
         postFx.chromaticImpact.triggerPulse(0.32, wx, wy - 18, cameraRig.worldMainCam);
       }
     }

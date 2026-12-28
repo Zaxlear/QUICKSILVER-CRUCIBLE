@@ -144,10 +144,12 @@ export class ActiveSkillRuntime {
     }
   }
 
-  /** #06 哲学家水银护瓮：展开 5s 35% MaxHP 折射力场，破盾或重按震飞 110px 造成 90 白化伤 */
+  /** #06 哲学家水银护瓮：展开 5s 折射力场（基础 35%、封顶 55% MaxHP），破盾或重按震飞 110px 造成 90 白化伤 */
   public activateAegisTonics(x: number, y: number, maxHp: number, statScale: number, affixIds: readonly string[]): void {
     this.aegisUrnSec = SKILL_CONSTANTS.AEGIS_TONICS_DURATION_SEC;
-    this.aegisShieldHp = Math.max(15, Math.round(maxHp * SKILL_CONSTANTS.AEGIS_TONICS_SHIELD_MAX_HP_RATIO * (1 + (statScale - 1) * 0.25)));
+    const rawShield = Math.round(maxHp * SKILL_CONSTANTS.AEGIS_TONICS_SHIELD_MAX_HP_RATIO * (1 + (statScale - 1) * 0.25));
+    const maxCap = Math.round(maxHp * SKILL_CONSTANTS.AEGIS_TONICS_SHIELD_CAP_RATIO);
+    this.aegisShieldHp = Math.max(15, Math.min(maxCap, rawShield));
     this.aegisStatScale = statScale;
     this.aegisAffixIds = affixIds;
     this.bus.emit('combat:skill_deployed', { skillId: 'skl_aegis_tonics', worldX: x, worldY: y, affixIds, statScale });

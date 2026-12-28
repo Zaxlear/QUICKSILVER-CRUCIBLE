@@ -196,12 +196,14 @@ export class EnemyDirector {
         const speciesId = candidates[this.spawnRng.nextInt(0, candidates.length - 1)]!;
         const isElite = tag === 'ELITE_GUARD' || node.chunk.role === 'ELITE';
 
+        const heatHpMult = 1 + Math.max(0, crucibleHeat) * 0.16;
+        const heatDmgMult = 1 + Math.max(0, crucibleHeat) * 0.14;
         this.spawnEnemy({
           id: `mob_${node.nodeId}_${idx}`, speciesId, roomId: node.nodeId,
           x: (node.worldTileX + sp.tileX) * TILE_SIZE_PX, y: (node.worldTileY + sp.tileY + 1) * TILE_SIZE_PX,
           patrolMinX: (node.worldTileX + sp.patrolSpanTiles[0]) * TILE_SIZE_PX,
           patrolMaxX: (node.worldTileX + sp.patrolSpanTiles[1]) * TILE_SIZE_PX,
-          hpScale: bSpec.hpScale, damageScale: bSpec.damageScale,
+          hpScale: bSpec.hpScale * heatHpMult, damageScale: bSpec.damageScale * heatDmgMult,
           isElite, eliteAffixes: isElite ? this.rollEliteAffixes() : [],
         });
       });

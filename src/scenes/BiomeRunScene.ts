@@ -13,7 +13,7 @@ import {
 } from '../core/EventBus';
 import { NarrativeStore } from '../core/NarrativeSessionStore';
 import { BIOME_CATALOG } from '../data/biomes.data';
-import { PLAYER_KINEMATICS, type PlayerTelemetrySnapshot } from '../data/playerKinematics.data';
+import { type PlayerTelemetrySnapshot } from '../data/playerKinematics.data';
 import type { ActionMap } from '../input/ActionMap';
 import { CameraRig } from '../render/CameraRig';
 import { LightingDirector } from '../render/LightingDirector';
@@ -142,11 +142,14 @@ export class BiomeRunScene extends Phaser.Scene {
       this.rig.player.inventory.equipToSlot('primary', this.rig.player.inventory.rollWeaponInstance(this.rng, data.starterOverride.primaryWeaponId, 'I'));
       this.rig.player.inventory.equipToSlot('secondary', this.rig.player.inventory.rollWeaponInstance(this.rng, data.starterOverride.secondaryWeaponId, 'I'));
     }
+    this.cameraRig.setTargetZoom(1.1, true);
     if (resume) {
       applyResumeSnapshotToBiomeRig(this.dag, this.rig, resume, (node, x, y) => {
         this.cameraRig.setWorldBounds(computeRoomBoundsPx(node));
-        this.cameraRig.setFocus(x, y - 26);
+        this.cameraRig.setFocus(x, y - 30, true);
       });
+    } else {
+      this.cameraRig.setFocus(startX, startFloorY - 30, true);
     }
     const unbindSave = attachSceneSaveHotReload(this, { dag: this.dag, rng: this.rng, rig: this.rig });
     const unbindExp = attachSceneExperienceBridge({ scene: this, heroSprite: this.heroSprite, biomeId });
@@ -167,8 +170,11 @@ export class BiomeRunScene extends Phaser.Scene {
         this.rig.stepFixed(dtSec);
         this.shaderCtrl.step(dtSec);
         if (!this.rig.teleporters.isWarping) {
-          this.cameraRig.setFocus(player.physics.x, player.physics.y - 26);
-          this.cameraRig.setLookahead(player.physics.facing * PLAYER_KINEMATICS.CAMERA_LOOKAHEAD_X_PX, -6);
+          this.cameraRig.followActionTarget({
+            x: player.physics.x, y: player.physics.y, vx: player.physics.vx, vy: player.physics.vy,
+            facing: player.physics.facing, isGrounded: player.physics.isGrounded,
+            lookDownHeld: this.rig.actionMap.moveY > 0.65, verticalBiasPx: -30,
+          }, dtSec);
         }
         this.cameraRig.stepSimulation(dtSec);
         this.postFx.shieldRefract.stepTime(dtSec);
@@ -188,8 +194,8 @@ export class BiomeRunScene extends Phaser.Scene {
           this.lighting.setHeroCorePosition(lx, ly);
           this.lighting.step(renderDtSec, lx, ly - 8);
         }
-        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY);
-        this.tileRenderer.cullToViewport(cam.scrollX, cam.scrollY, cam.scrollX + cam.width, cam.scrollY + cam.height);
+        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY, cam.zoom);
+        this.tileRenderer.cullToViewport(cam.worldView.x, cam.worldView.y, cam.worldView.right, cam.worldView.bottom);
       }
     );
     if ((this.telemetryTimerMs += deltaMs) >= 120) { this.telemetryTimerMs = 0; this.publishTelemetry(); }
@@ -202,13 +208,9 @@ export class BiomeRunScene extends Phaser.Scene {
       totalFixedTicks: this.clock.totalFixedTicks, isPaused: this.clock.isPaused,
       trauma: Number(this.cameraRig.currentTrauma.toFixed(3)), rngSeed: this.dag.seed,
     };
-    window.__QC_BOOT_STATE__ = telemetry;
-    EventBus.emit('system:telemetry_updated', telemetry);
-
+    window.__QC_BOOT_STATE__ = telemetry; EventBus.emit('system:telemetry_updated', telemetry);
     const playerSnap = this.rig.player.snapshotTelemetry();
-    window.__QC_PLAYER_STATE__ = playerSnap;
-    EventBus.emit('player:telemetry_updated', playerSnap);
-
+    window.__QC_PLAYER_STATE__ = playerSnap; EventBus.emit('player:telemetry_updated', playerSnap);
     const combatSnap = this.rig.combat.emitHudSnapshot();
     const aliveList = this.rig.combat.agents.filter((e) => e.isAlive);
     window.__QC_COMBAT_STATE__ = {
@@ -218,11 +220,9 @@ export class BiomeRunScene extends Phaser.Scene {
       aliveEnemies: aliveList.length, aggroEnemies: this.rig.combat.director.aggroCount,
       activeSpecies: Array.from(new Set(aliveList.map((e) => e.speciesId))),
     };
-
     const activeAnim = this.heroSprite.anims.currentAnim?.key ?? `hero_${this.rig.player.state.toLowerCase()}`;
     const showcase = { ...this.shaderCtrl.snapshot(this.lighting.activeHardwareLightCount, activeAnim), activeSceneKey: 'BiomeRunScene' };
-    window.__QC_SHOWCASE_STATE__ = showcase;
-    EventBus.emit('system:showcase_state_changed', showcase);
+    window.__QC_SHOWCASE_STATE__ = showcase; EventBus.emit('system:showcase_state_changed', showcase);
     const diagKey = `${this.rig.teleporters.activeRoomId}:${this.rig.teleporters.activatedSteleIds.length}:${this.rig.runes.unlockedRunes.length}`;
     if (diagKey !== this.lastDagDiagKey) {
       this.lastDagDiagKey = diagKey;
@@ -232,17 +232,10 @@ export class BiomeRunScene extends Phaser.Scene {
     }
   }
 
-  private handleScaleResize(gameSize: Phaser.Structs.Size): void {
-    this.cameraRig.resize(gameSize.width, gameSize.height);
-    this.parallax.resize(gameSize.width, gameSize.height);
-  }
+  private handleScaleResize(gs: Phaser.Structs.Size): void { this.cameraRig.resize(gs.width, gs.height); this.parallax.resize(gs.width, gs.height); }
 
   private cleanupScene(): void {
     this.scale.off(Phaser.Scale.Events.RESIZE, this.handleScaleResize, this);
-    this.unbindSave();
-    this.rig.destroy();
-    this.atmosphere.destroy();
-    this.tileRenderer.destroy();
-    this.parallax.destroy();
+    this.unbindSave(); this.rig.destroy(); this.atmosphere.destroy(); this.tileRenderer.destroy(); this.parallax.destroy();
   }
 }

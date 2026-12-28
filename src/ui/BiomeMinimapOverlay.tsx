@@ -13,11 +13,13 @@ import { MINIMAP_ICON_SHEET_URL as MAP_ICON_SHEET } from './UiAssetUrls';
 export interface BiomeMinimapWidgetProps {
   readonly minimap: MinimapSnapshotPayload | null;
   readonly compactMobileMode: boolean;
+  readonly devModeEnabled?: boolean;
 }
 
 export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
   minimap,
   compactMobileMode,
+  devModeEnabled = false,
 }: BiomeMinimapWidgetProps) {
   if (!minimap) return null;
 
@@ -50,10 +52,10 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
         type="button"
         data-ui-interactive="true"
         data-testid="minimap-preview-canvas"
-        aria-label="Open Tactical Teleporter Map"
+        aria-label="打开全图传送星盘"
         onClick={() => EventBus.emit('ui:command:toggle_minimap', { expanded: true })}
         class={`cursor-pointer relative bg-[#0B0C10] border border-[#323954] overflow-hidden ${
-          compactMobileMode ? 'w-28 h-8' : 'w-44 h-14'
+          compactMobileMode ? 'w-28 h-7' : 'w-44 h-14'
         }`}
       >
         {minimap.bridges.map((br) => {
@@ -93,25 +95,18 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
         })}
       </button>
 
-      {/* 四大探索符文徽章状态栏（支持点击切换巡检） */}
-      <div class="flex items-center justify-between gap-1">
-        {ALL_RUNE_IDS.map((rid) => {
-          const spec = EXPLORATION_RUNES[rid];
-          const active = unlockedSet.has(rid);
-          return (
-            <button
-              key={rid}
-              type="button"
-              data-ui-interactive="true"
-              data-testid={`btn-rune-${rid}`}
-              title={`${spec.nameZh} (${active ? '已激活' : '未解锁'})`}
-              onClick={() => EventBus.emit('ui:command:toggle_rune', { runeId: rid })}
-              class={`cursor-pointer flex items-center gap-0.5 px-1 py-0.5 border text-[8px] ${
-                active
-                  ? 'bg-[#1E2233] border-[#C28B42] text-[#F8FAFC]'
-                  : 'bg-[#0B0C10] border-[#272C42] text-[#556085] opacity-60'
-              }`}
-            >
+      {/* 桌面端显示四大探索符文只读状态条（移动端收进星盘弹窗，仅 QA 调试态允许点击切换） */}
+      {!compactMobileMode && (
+        <div class="flex items-center justify-between gap-1">
+          {ALL_RUNE_IDS.map((rid) => {
+            const spec = EXPLORATION_RUNES[rid];
+            const active = unlockedSet.has(rid);
+            const cls = `flex items-center gap-0.5 px-1 py-0.5 border text-[8px] ${
+              active
+                ? 'bg-[#1E2233] border-[#C28B42] text-[#F8FAFC]'
+                : 'bg-[#0B0C10] border-[#272C42] text-[#556085] opacity-60'
+            }`;
+            const iconEl = (
               <span
                 class="w-3.5 h-3.5 pixel-crisp inline-block shrink-0"
                 style={{
@@ -120,11 +115,32 @@ export const BiomeMinimapWidget = memo(function BiomeMinimapWidget({
                   backgroundPosition: `-${spec.minimapIconSlot * 16}px 0px`,
                 }}
               />
-              {!compactMobileMode && <span>{spec.shortBadge}</span>}
-            </button>
-          );
-        })}
-      </div>
+            );
+            if (!devModeEnabled) {
+              return (
+                <span key={rid} title={`${spec.nameZh} (${active ? '已激活' : '未解锁'})`} class={cls}>
+                  {iconEl}
+                  <span>{spec.shortBadge}</span>
+                </span>
+              );
+            }
+            return (
+              <button
+                key={rid}
+                type="button"
+                data-ui-interactive="true"
+                data-testid={`btn-rune-${rid}`}
+                title={`${spec.nameZh} (${active ? '已激活' : '未解锁'})`}
+                onClick={() => EventBus.emit('ui:command:toggle_rune', { runeId: rid })}
+                class={`cursor-pointer ${cls}`}
+              >
+                {iconEl}
+                <span>{spec.shortBadge}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 });

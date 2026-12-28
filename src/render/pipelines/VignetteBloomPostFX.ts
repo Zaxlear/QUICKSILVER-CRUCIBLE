@@ -9,9 +9,9 @@ export const VIGNETTE_BLOOM_PIPELINE_KEY = 'VignetteBloomPostFX';
  */
 export class VignetteBloomPostFX extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
   private bloomEnabled = true;
-  private bloomStrength = 0.42;
+  private bloomStrength = 0.36;
   private bloomThreshold = 0.72;
-  private vignetteDarkness = 0.38;
+  private vignetteDarkness = 0.18;
 
   public constructor(game: Phaser.Game) {
     super({

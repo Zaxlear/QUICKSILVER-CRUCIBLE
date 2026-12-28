@@ -47,34 +47,35 @@ export function evaluateAffixDamageMultiplier(
         if (target.isBleeding) additiveBonus += 0.6;
         break;
       case 'afx_dmg_on_poison':
-        if (target.isPoisoned) additiveBonus += 0.8;
+        if (target.isPoisoned) additiveBonus += 0.65;
         break;
       case 'afx_dmg_on_oil_burn':
-        if (target.isVioletNapalm) additiveBonus += 1.0;
+        if (target.isVioletNapalm) additiveBonus += 0.85;
         break;
       case 'afx_dmg_on_burn':
         if (!(hasOilBurnAfx && target.isVioletNapalm) && (target.isIgnited || target.isVioletNapalm)) {
-          additiveBonus += 0.4;
+          additiveBonus += 0.45;
         }
         break;
       case 'afx_dmg_on_frozen':
-        if (target.isFrozen) additiveBonus += 1.75;
+        if (target.isFrozen) additiveBonus += 0.9;
         break;
       case 'afx_dmg_on_shock':
-        if (target.isElectrified) additiveBonus += 0.5;
+        if (target.isElectrified) additiveBonus += 0.55;
         break;
       case 'afx_dmg_on_stun_root':
-        if (target.isStunnedOrRooted) additiveBonus += 0.7;
+        if (target.isStunnedOrRooted) additiveBonus += 0.65;
         break;
       case 'afx_glass_crucible':
-        finalProduct *= 2.0;
+        finalProduct *= 1.6;
         break;
       default:
         break;
     }
   }
 
-  return Number(((1.0 + additiveBonus) * finalProduct).toFixed(4));
+  const cappedAdditive = Math.min(1.5, additiveBonus);
+  return Number(((1.0 + cappedAdditive) * finalProduct).toFixed(4));
 }
 
 /** 计算角色装备传奇词条（#18 嗜血暴击回血 / #19 玻璃坩埚）带来的承受伤害惩罚倍率 */

@@ -33,6 +33,21 @@ export function buildEnclosedHallDag(
   heightTiles: number,
   extraOneWay: readonly { readonly tileX: number; readonly tileY: number; readonly widthTiles: number }[] = []
 ): { readonly dag: GeneratedBiomeDag; readonly baked: BakedStitchedWorld } {
+  const isSanctum = chunkId === 'sanctum_athanor_01';
+  const vaultRibs = isSanctum
+    ? [
+        // 圣所拱顶连廊横梁（y=3..7 底部 128px）：直接承接 12 支悬吊武器瓶，彻底告别半空悬浮
+        { tileX: 3, tileY: 3, widthTiles: widthTiles - 6, heightTiles: 5 },
+        { tileX: 3, tileY: 8, widthTiles: 4, heightTiles: 3 },
+        { tileX: widthTiles - 7, tileY: 8, widthTiles: 4, heightTiles: 3 },
+      ]
+    : [
+        // Boss 殿堂哥特穹顶侧肋（留出充裕中央挑高供大跳与升空技能）
+        { tileX: 3, tileY: 3, widthTiles: 6, heightTiles: 5 },
+        { tileX: 9, tileY: 3, widthTiles: 4, heightTiles: 2 },
+        { tileX: widthTiles - 13, tileY: 3, widthTiles: 4, heightTiles: 2 },
+        { tileX: widthTiles - 9, tileY: 3, widthTiles: 6, heightTiles: 5 },
+      ];
   const chunk: RoomChunkTemplate = {
     chunkId,
     biomePool: [biomeId],
@@ -44,11 +59,12 @@ export function buildEnclosedHallDag(
       { tileX: 0, tileY: 3, widthTiles: 3, heightTiles: heightTiles - 7 },
       { tileX: widthTiles - 3, tileY: 3, widthTiles: 3, heightTiles: heightTiles - 7 },
       { tileX: 0, tileY: 26, widthTiles, heightTiles: 4 },
+      ...vaultRibs,
     ],
     oneWayPlatforms: extraOneWay,
     climbableWalls: [
-      { tileX: 3, topTileY: 6, heightTiles: 18, normalSide: 'RIGHT' },
-      { tileX: widthTiles - 4, topTileY: 6, heightTiles: 18, normalSide: 'LEFT' },
+      { tileX: 3, topTileY: 11, heightTiles: 13, normalSide: 'RIGHT' },
+      { tileX: widthTiles - 3, topTileY: 11, heightTiles: 13, normalSide: 'LEFT' },
     ],
     breakableSlagFloors: [], doorSockets: [], enemySpawns: [], trapSlots: [],
     teleporterTilePos: null, rewardPedestalTilePos: null, loreAnchor: null, lightAnchors: [],
@@ -92,12 +108,12 @@ export function buildSanctumPropsAndNpcs(
 
   const unlockedSet = new Set(NarrativeStore.unlockedWeapons);
   const flaskSprites = ALL_WEAPON_IDS.map((wid, idx) => {
-    const fx = 116 + idx * 44;
-    const fy = 212 + (idx % 2) * 14;
+    const fx = 128 + idx * 42;
+    const fy = 180 + (idx % 2) * 8;
     const isLit = unlockedSet.has(wid);
     const sprite = mk(fx, fy, isLit ? 'sanctum_hanging_flask_lit' : 'sanctum_hanging_flask_empty', DepthLayer.PROPS_BACK);
     if (isLit && idx % 3 === 0) {
-      registrar.registerAmbientLight({ id: `flask_light_${idx}`, x: fx, y: fy - 20, preset: 'VOLTAIC_CYAN', radiusPx: 120, flickerAmplitude: 0.05 });
+      registrar.registerAmbientLight({ id: `flask_light_${idx}`, x: fx, y: fy - 18, preset: 'VOLTAIC_CYAN', radiusPx: 140, flickerAmplitude: 0.05 });
     }
     return { weaponId: wid, sprite };
   });
@@ -109,10 +125,10 @@ export function buildSanctumPropsAndNpcs(
   const corvusSprite = mk(164, floorY, 'npc_corvus_idle_0', DepthLayer.ENEMIES);
   const isoldeSprite = mk(446, floorY, 'npc_isolde_idle_0', DepthLayer.ENEMIES);
 
-  registrar.registerAmbientLight({ id: 's_corvus', x: 164, y: floorY - 28, preset: 'VITRIOL_VAT_GREEN', radiusPx: 175, flickerAmplitude: 0.07 });
-  registrar.registerAmbientLight({ id: 's_seals', x: 344, y: floorY - 36, preset: 'MERCURY_SILVER', radiusPx: 165, flickerAmplitude: 0.05 });
-  registrar.registerAmbientLight({ id: 's_hearth', x: 502, y: floorY - 38, preset: 'FURNACE_CRIMSON', radiusPx: 230, flickerAmplitude: 0.14 });
-  registrar.registerAmbientLight({ id: 's_depart', x: 648, y: floorY - 36, preset: 'VOLTAIC_CYAN', radiusPx: 185, flickerAmplitude: 0.08 });
+  registrar.registerAmbientLight({ id: 's_corvus', x: 164, y: floorY - 34, preset: 'VITRIOL_VAT_GREEN', radiusPx: 195, flickerAmplitude: 0.07 });
+  registrar.registerAmbientLight({ id: 's_seals', x: 344, y: floorY - 40, preset: 'MERCURY_SILVER', radiusPx: 195, flickerAmplitude: 0.05 });
+  registrar.registerAmbientLight({ id: 's_hearth', x: 502, y: floorY - 42, preset: 'FURNACE_CRIMSON', radiusPx: 245, flickerAmplitude: 0.14 });
+  registrar.registerAmbientLight({ id: 's_depart', x: 648, y: floorY - 40, preset: 'VOLTAIC_CYAN', radiusPx: 205, flickerAmplitude: 0.08 });
 
   const fontStack = "'FusionPixel12', ui-monospace, SFMono-Regular, Menlo, monospace";
   const promptLabel = registrar.registerCrispOverlay(
@@ -133,10 +149,10 @@ export function buildSanctumPropsAndNpcs(
   );
 
   const stations: readonly SanctumInteractiveProp[] = [
-    { id: 'corvus', x: 164, y: floorY, promptZh: '[E] 交谈 · [V] 锻炉与蓝图' },
-    { id: 'seals', x: 344, y: floorY, promptZh: '[E] 检视三真名星盘碑' },
-    { id: 'isolde', x: 446, y: floorY, promptZh: '[E] 与伊索尔德交谈并淬火' },
-    { id: 'depart', x: 648, y: floorY, promptZh: '[E] 踏入出发管 -> I. 矿渣蒸馏厂' },
+    { id: 'corvus', x: 164, y: floorY, promptZh: '交谈 · 锻炉与蓝图' },
+    { id: 'seals', x: 344, y: floorY, promptZh: '检视三真名星盘碑' },
+    { id: 'isolde', x: 446, y: floorY, promptZh: '与伊索尔德交谈并淬火' },
+    { id: 'depart', x: 648, y: floorY, promptZh: '踏入出发管 · 前往矿渣蒸馏厂' },
   ];
 
   return {
@@ -207,16 +223,13 @@ export function stepSanctumInteractionTick(params: {
   params.props.corvusSprite.setFrame(`npc_corvus_idle_${bit}`);
   params.props.isoldeSprite.setFrame(`npc_isolde_idle_${bit}`);
   params.props.hearthSprite.setFrame(`sanctum_athanor_hearth_${bit}`);
-
   const { x: px, y: py, vx } = params.player.physics;
   params.bannerCtrl.stepFixed(params.dtMs, px, params.player.state === 'DodgeRoll', Math.abs(vx) > 25);
-
   const near = params.props.stations.find((s) => Math.hypot(px - s.x, py - s.y) <= 48) ?? null;
   params.props.promptLabel.setVisible(Boolean(near));
   if (near) params.props.promptLabel.setText(near.promptZh).setPosition(near.x, near.y - 74);
   if ((near?.promptZh ?? null) !== params.prevPrompt) params.onPromptChanged(near?.promptZh ?? null);
   if (!near || !params.interactPressed) return;
-
   const guard = buildPlayerNpcGuardContext(params.player, 'sanctum', NarrativeStore.unlockedRunes);
   if (near.id === 'corvus') {
     const newlyArchived = NarrativeStore.archiveCarriedBlueprints();

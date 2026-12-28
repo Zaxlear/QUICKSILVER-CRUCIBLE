@@ -38,6 +38,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
 
   if (!payload?.open) return null;
   const equippedSet = new Set<MutationId>(payload.equippedMutationIds);
+  const unlockedSet = payload.unlockedMutationIds ? new Set<MutationId>(payload.unlockedMutationIds) : null;
   const slotsFull = equippedSet.size >= MAX_EQUIPPED_MUTATIONS;
 
   return (
@@ -51,12 +52,12 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#323954] pb-2">
           <div>
             <div class="text-[10px] tracking-[0.18em] text-[#A855F7] uppercase font-bold">
-              ATHANOR MUTATION & ETERNAL FORGE · 炼金变异与永恒大熔炉
+              炼金变异与永恒大熔炉
             </div>
             <h2 class="text-sm font-bold text-[#F8FAFC]">
               已激活变异槽：{equippedSet.size} / {MAX_EQUIPPED_MUTATIONS} · 携带灵液：
               <span class="text-[#38BDF8]"> ✦{payload.carriedIchor}</span> · 金币：
-              <span class="text-[#FBBF24]"> {payload.gold}G</span>
+              <span class="text-[#FBBF24]"> {payload.gold}金</span>
             </h2>
           </div>
 
@@ -81,7 +82,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
               onClick={() => EventBus.emit('ui:command:respec_mutations', {})}
               class="cursor-pointer disabled:opacity-45 px-2.5 py-1 bg-[#291A0E] hover:bg-[#3D2817] border border-[#FBBF24] text-[10px] font-bold text-[#FBBF24]"
             >
-              洗点重铸 -{payload.respecCostGold}G
+              洗点重铸 -{payload.respecCostGold}金
             </button>
             <button
               type="button"
@@ -90,7 +91,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
               onClick={() => EventBus.emit('ui:command:toggle_mutation_forge', { open: false })}
               class="cursor-pointer px-2.5 py-1 bg-[#240B12] hover:bg-[#3B121E] border border-[#E11D48] text-[10px] font-bold text-[#FB7185]"
             >
-              返回战斗 <span class="qc-kbd ml-1">ESC</span>
+              返回战斗
             </button>
           </div>
         </div>
@@ -100,6 +101,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
           {ALL_MUTATION_IDS.map((mid) => {
             const spec = MUTATION_CATALOG[mid];
             const isSelected = equippedSet.has(mid);
+            const isLocked = Boolean(unlockedSet && !unlockedSet.has(mid) && !isSelected);
             const colMeta = STAT_COLOR_META[spec.faction];
             const liveDesc = formatMutationLiveEffectZh(mid, payload.stats);
 
@@ -109,7 +111,7 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
                 type="button"
                 data-ui-interactive="true"
                 data-testid={`mutation-card-${mid}`}
-                disabled={!isSelected && slotsFull}
+                disabled={isLocked || (!isSelected && slotsFull)}
                 onClick={() => EventBus.emit('ui:command:toggle_mutation_choice', { mutationId: mid })}
                 class={`text-left cursor-pointer disabled:opacity-45 p-2 border transition-colors flex flex-col justify-between gap-1.5 ${
                   isSelected
@@ -128,6 +130,11 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
                             已装备
                           </span>
                         )}
+                        {isLocked && (
+                          <span class="px-1 bg-[#240B12] border border-[#E11D48] text-[8px] text-[#FB7185]">
+                            🔒 需蓝图
+                          </span>
+                        )}
                       </div>
                       <div class="text-[9px] font-semibold" style={{ color: colMeta.accentHex }}>
                         {colMeta.shortZh}系 · {spec.roleTagZh}
@@ -144,13 +151,16 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
         {/* 下半区：永恒锻炉灵液结晶（Ichor）品质池永久升级 */}
         <div class="border-t border-[#323954] pt-2.5">
           <div class="text-[10px] font-bold tracking-wider text-[#E0AE53] uppercase mb-1.5">
-            ETERNAL FORGE ICHOR INFUSION · 永恒大熔炉灵液灌注（跨轮回永久留存）
+            永恒大熔炉灵液灌注（跨轮回永久留存）
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             {ETERNAL_FORGE_UPGRADES.map((upg) => {
               const cur = payload.forgeProgress[upg.id] ?? 0;
               const pct = Math.min(100, Math.round((cur / upg.maxIchor) * 100));
               const maxed = cur >= upg.maxIchor;
+              const isDiscrete = !upg.id.startsWith('upg_legendary_forge_');
+              const needStep = Math.min(upg.maxIchor - cur, upg.stepIchor);
+              const cantAfford = isDiscrete ? payload.carriedIchor < needStep : payload.carriedIchor <= 0;
               return (
                 <div key={upg.id} class="bg-[#161824] border border-[#414A6B] p-2 flex flex-col gap-1">
                   <div class="flex items-center justify-between gap-2">
@@ -168,11 +178,11 @@ export function MutationForgeModal({ payload }: MutationForgeModalProps) {
                       type="button"
                       data-ui-interactive="true"
                       data-testid={`btn-invest-${upg.id}`}
-                      disabled={maxed || payload.carriedIchor <= 0}
+                      disabled={maxed || cantAfford}
                       onClick={() => EventBus.emit('ui:command:invest_forge_ichor', { upgradeId: upg.id })}
                       class="cursor-pointer disabled:opacity-40 shrink-0 px-2 py-0.5 bg-[#0B1F1D] hover:bg-[#12332F] border border-[#3CE682] text-[9px] font-bold text-[#3CE682]"
                     >
-                      {maxed ? '已满阶' : `[注入 ✦${Math.min(payload.carriedIchor || upg.stepIchor, upg.stepIchor)}]`}
+                      {maxed ? '已满阶' : `[注入 ✦${isDiscrete ? needStep : Math.min(payload.carriedIchor || upg.stepIchor, upg.stepIchor)}]`}
                     </button>
                   </div>
                 </div>

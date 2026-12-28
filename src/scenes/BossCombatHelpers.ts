@@ -9,7 +9,7 @@ import type { HitStopController } from '../combat/HitStopController';
 import type { ProjectilePool } from '../combat/ProjectilePool';
 import type { ClockController } from '../core/ClockController';
 import { EventBus, type BossId } from '../core/EventBus';
-import { WEAPON_CATALOG, type WeaponId, type WeaponSlotId } from '../data/weapons.data';
+import { COMBAT_CONSTANTS, WEAPON_CATALOG, type WeaponId, type WeaponSlotId } from '../data/weapons.data';
 import type { BaseEnemy } from '../entities/enemies/BaseEnemy';
 import type { BossArenaCallbacks } from '../entities/enemies/bosses/BossTypes';
 import { FurnaceWardenBoss } from '../entities/enemies/bosses/FurnaceWardenBoss';
@@ -21,6 +21,7 @@ import type { ActiveCameraPostFXBundle } from '../render/pipelines/PipelineRegis
 import type { ParticleDirector } from '../render/vfx/ParticleDirector';
 import type { BossArenaVisuals } from './BossArenaVisuals';
 import { applyResolvedWeaponHits, type CombatResolverContext } from './CombatHitResolver';
+import type { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
 
 export function buildArenaHookBundle(deps: {
   readonly visuals: BossArenaVisuals;
@@ -36,6 +37,7 @@ export function buildArenaHookBundle(deps: {
     onPhaseTransition: (bid: BossId, nextPhase: 1 | 2 | 3, trauma: number) => {
       const pos = getBossPos();
       cameraRig.addTrauma(trauma);
+      cameraRig.triggerZoomPunch(0.06);
       postFx.chromaticImpact.triggerPulse(0.85, pos.x, pos.y - 40, cameraRig.worldMainCam);
       lighting.spawnTransientFlash(pos.x, pos.y - 40, nextPhase === 3 ? 0x38bdf8 : 0xff5e2b, 280, 2.9, 360);
       EventBus.emit('boss:phase_changed', { bossId: bid, phase: nextPhase });
@@ -46,18 +48,19 @@ export function buildArenaHookBundle(deps: {
     onSyncAstrolabeLaser: (l) => visuals.syncAstrolabeLaser(l),
     onApplyBlackholePull: (cx, _cy, spd, act) => {
       onSetBlackhole(cx, act ? spd : 0);
-      visuals.setBlackholeVisible(act);
+      visuals.setBlackholeVisible(act, cx);
     },
     onSyncMatrixFloor: (st) => visuals.syncMatrixFloor(st),
     onActivateQuicksilverSea: () => {
       visuals.activateQuicksilverSea();
-      lighting.setAmbientColor(0x3a4364);
+      lighting.setAmbientColor(0x465074);
     },
     onSyncQuicksilverBlades: (w) => visuals.syncQuicksilverBlades(w),
     onSyncCalcinationSun: (a, x, y, r) => visuals.syncCalcinationSun(a, x, y, r),
     onTriggerChromaticClash: (wx, wy, ms) => {
       clock.triggerHitStop(ms);
       cameraRig.addTrauma(0.5);
+      cameraRig.triggerZoomPunch(0.07);
       postFx.chromaticImpact.triggerPulse(0.9, wx, wy, cameraRig.worldMainCam);
     },
   };
@@ -111,7 +114,33 @@ export function triggerArenaParryShockwave(
   particles.emitParrySunburst(px, py - 18, facing);
   const cue = hitStop.registerImpact('PARRY', true, true, bossAgents[0]?.id ?? null, 0);
   cameraRig.addTrauma(cue.traumaDelta);
+  cameraRig.triggerZoomPunch(0.05);
   postFx.chromaticImpact.triggerPulse(cue.chromaticIntensity, px, py - 18, cameraRig.worldMainCam);
+}
+
+export function handleBossMeleeParried(
+  player: PlayerEntity,
+  source: BaseEnemy,
+  synergy: SkillAndSynergyCoordinator,
+  particles: ParticleDirector
+): void {
+  source.forceStun(source.onParriedByPlayer());
+  const wardHeal = synergy.mutations.onGoldenParry(
+    player.inventory.loadout.activeMutationIds,
+    player.stats.snapshotLevels,
+    player.stats.maxHp,
+    source.id
+  );
+  if (wardHeal > 0) {
+    const h = player.stats.healDirect(wardHeal);
+    if (h > 0) particles.damageNumbers.spawnLabel(player.physics.x, player.physics.y - 34, `+${h}`, 'RALLY_HEAL');
+  }
+  if (player.inventory.getEquippedShieldId() === 'wpn_mirror_aegis') {
+    synergy.statusMachine.apply(source.id, 'electrified', 3, 1.0, { worldX: source.x, worldY: source.y - 24 });
+    synergy.statusMachine.apply(source.id, 'frozen', 1, 1.0, {
+      worldX: source.x, worldY: source.y - 24, durationOverrideSec: COMBAT_CONSTANTS.AEGIS_MELEE_PARRY_FREEZE_SEC,
+    });
+  }
 }
 
 declare global {

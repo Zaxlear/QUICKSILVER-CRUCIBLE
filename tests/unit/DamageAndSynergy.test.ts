@@ -156,37 +156,44 @@ describe('Milestone 6 — 6 Elemental Reactions, 20 Affixes, 12/12 Weapons, 6 Sk
     );
     engine.mount();
 
-    // 验证 #01~#07 条件增伤与 #19 双倍伤乘区：
+    // 验证 #01~#07 条件增伤与 #19 玻璃坩埚 1.6× 独立乘区（Step 6 全局平衡后）：
     sm.apply('t_main', 'bleeding', 1);
     expect(engine.computeHitAffixMultiplier(['afx_dmg_on_bleed'], 't_main')).toBeCloseTo(1.6, 4);
     sm.apply('t_main', 'poisoned', 1);
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_poison'], 't_main')).toBeCloseTo(1.8, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_poison'], 't_main')).toBeCloseTo(1.65, 4);
     sm.apply('t_main', 'ignited', 1);
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_burn'], 't_main')).toBeCloseTo(1.4, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_burn'], 't_main')).toBeCloseTo(1.45, 4);
     sm.apply('t_main', 'oiled', 1); // -> Violet Napalm
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_oil_burn'], 't_main')).toBeCloseTo(2.0, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_oil_burn'], 't_main')).toBeCloseTo(1.85, 4);
 
     sm.clearTarget('t_main');
     sm.apply('t_main', 'frozen', 1);
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_frozen'], 't_main')).toBeCloseTo(2.75, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_frozen'], 't_main')).toBeCloseTo(1.9, 4);
     sm.apply('t_main', 'electrified', 1);
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_shock'], 't_main')).toBeCloseTo(1.5, 4);
-    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_stun_root'], 't_main', true)).toBeCloseTo(1.7, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_shock'], 't_main')).toBeCloseTo(1.55, 4);
+    expect(engine.computeHitAffixMultiplier(['afx_dmg_on_stun_root'], 't_main', true)).toBeCloseTo(1.65, 4);
 
-    // 复合加算池 + #19 afx_glass_crucible 独立 2.0× 乘区：(1 + 0.50 + 0.70) * 2.0 = 4.40×
+    // 复合加算池 + #19 afx_glass_crucible 独立 1.6× 乘区：(1 + 0.55 + 0.65) * 1.6 = 3.52×；且条件加算池封顶 +150%
     expect(
       engine.computeHitAffixMultiplier(
         ['afx_dmg_on_shock', 'afx_dmg_on_stun_root', 'afx_glass_crucible'],
         't_main',
         true
       )
-    ).toBeCloseTo(4.4, 4);
+    ).toBeCloseTo(3.52, 4);
+    expect(
+      engine.computeHitAffixMultiplier(
+        ['afx_dmg_on_frozen', 'afx_dmg_on_shock', 'afx_dmg_on_stun_root'],
+        't_main',
+        true
+      )
+    ).toBeCloseTo(2.5, 4);
 
-    // 验证 #18 + #19 承受伤害惩罚：1 + 1.0 + 1.0 = 3.0×（单件为 2.0×）
-    expect(AffixSynergyEngine.computeIncomingDamagePenaltyMultiplier(['afx_glass_crucible'])).toBe(2.0);
-    expect(AffixSynergyEngine.computeIncomingDamagePenaltyMultiplier(['afx_leech_elite_hit'])).toBe(2.0);
+    // 验证 #18 + #19 承受伤害惩罚（Step 6 平衡：玻璃坩埚 1.45×，嗜血 1.20×）
+    expect(AffixSynergyEngine.computeIncomingDamagePenaltyMultiplier(['afx_glass_crucible'])).toBeCloseTo(1.45, 4);
+    expect(AffixSynergyEngine.computeIncomingDamagePenaltyMultiplier(['afx_leech_elite_hit'])).toBeCloseTo(1.2, 4);
 
-    // 验证 #08 涂油 + #09 暴击点火 + #18 暴击吸血 + #20 破盾星界落雷
+    // 验证 #08 涂油 + #09 暴击点火 + #18 暴击吸血（2.5% + 0.8s ICD）+ #20 破盾星界落雷
     sm.clearTarget('t_main');
     bus.emit('combat:hit_landed', {
       attackerId: 'player_vessel_09',
@@ -201,7 +208,7 @@ describe('Milestone 6 — 6 Elemental Reactions, 20 Affixes, 12/12 Weapons, 6 Sk
       triggeredBreachStun: true,
     });
     expect(sm.isVioletNapalm('t_main')).toBe(true); // #08 + #09 自动完成挂油点火合成紫火！
-    expect(healedRatio).toBeCloseTo(0.01, 5); // #18 暴击回血 1%
+    expect(healedRatio).toBeCloseTo(0.025, 5); // #18 暴击回血 2.5%
     expect(breachBoltDmg).toBe(85); // #20 破盾降下 85% 基础伤落雷
     expect(sm.has('t_main', 'electrified')).toBe(true);
 

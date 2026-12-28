@@ -99,7 +99,7 @@ export function computeRemainingBurnPool(rec: EntityStatusRecord, incomingStacks
   const effStacks = Math.min(ELEMENT_STATUS_SPECS.ignited.maxStacks, Math.max(1, slot.stacks + incomingStacks));
   const effScale = Math.max(slot.statScale, incomingScale);
   const effRemSec = slot.remainingSec > 0 ? slot.remainingSec : ELEMENT_STATUS_SPECS.ignited.durationSec;
-  const ticksLeft = Math.max(1, Math.ceil(effRemSec / (ELEMENT_STATUS_SPECS.ignited.tickIntervalSec ?? 0.33)));
+  const ticksLeft = Math.max(1, Math.min(6, Math.ceil(effRemSec / (ELEMENT_STATUS_SPECS.ignited.tickIntervalSec ?? 0.33))));
   const napalmMult = rec.isVioletNapalm ? CHEMICAL_REACTION_CONSTANTS.VIOLET_NAPALM_BURN_MULT : 1.0;
   return ELEMENT_STATUS_SPECS.ignited.baseTickDamage * effStacks * effScale * napalmMult * ticksLeft;
 }
@@ -112,7 +112,7 @@ export function computeRemainingFrostPool(rec: EntityStatusRecord, incomingScale
   return Math.max(18, ELEMENT_STATUS_SPECS.frozen.baseTickDamage * 2.2 * ratio * effScale);
 }
 
-/** ② 火 + 冰 -> Thermal Shock（热震爆裂）：结算剩余寒冰与火焰总值的 180% 蒸汽震波伤害 */
+/** ② 火 + 冰 -> Thermal Shock（热震爆裂）：结算剩余寒冰与封顶火焰池的 115% 蒸汽震波伤害 */
 export function computeThermalShockBurstDamage(
   rec: EntityStatusRecord,
   incomingFireStacks: number,
@@ -124,11 +124,11 @@ export function computeThermalShockBurstDamage(
   return Math.max(1, Math.round(totalPool * CHEMICAL_REACTION_CONSTANTS.THERMAL_SHOCK_BURST_MULT));
 }
 
-/** ③ 5 层流血 -> Hemorrhage Burst（大动脉崩裂）：一次性引爆剩余总流血伤的 135% */
+/** ③ 5 层流血 -> Hemorrhage Burst（大动脉崩裂）：一次性引爆封顶 8 跳剩余总流血伤的 115% */
 export function computeHemorrhageBurstDamage(rec: EntityStatusRecord): number {
   const slot = rec.slots.bleeding;
   const tickInt = ELEMENT_STATUS_SPECS.bleeding.tickIntervalSec ?? 0.4;
-  const ticksLeft = Math.max(1, Math.ceil(slot.remainingSec / tickInt));
+  const ticksLeft = Math.max(1, Math.min(8, Math.ceil(slot.remainingSec / tickInt)));
   const perTick =
     (slot.customBaseTickDmg > 0 ? slot.customBaseTickDmg : ELEMENT_STATUS_SPECS.bleeding.baseTickDamage) *
     slot.stacks *

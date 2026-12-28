@@ -185,7 +185,7 @@ export function UiOverlayRoot({ initialViewport }: UiOverlayInitialState) {
           <div class="flex items-start justify-between gap-2">
             <HudBar combat={combatHud} compactMobileMode={isTouchModeVisible} syncStatus={syncStatus} profileVersion={profileVer} />
             {showDevQaTools && isTouchModeVisible && <ShaderQaDock showcase={showcase} compactMobileMode={true} />}
-            <BiomeMinimapWidget minimap={minimap} compactMobileMode={isTouchModeVisible} />
+            <BiomeMinimapWidget minimap={minimap} compactMobileMode={isTouchModeVisible} devModeEnabled={showDevQaTools} />
           </div>
 
           {!isTouchModeVisible && (
@@ -208,7 +208,7 @@ export function UiOverlayRoot({ initialViewport }: UiOverlayInitialState) {
 
       <TitleOverlay visible={titleState.active} hasActiveRun={titleState.hasActiveRun} anyModalOpen={anyModalBlocking} syncStatus={syncStatus} profileVersion={profileVer} compactMobileMode={isTouchModeVisible} />
       <CombatHudOverlays activeSceneKey={titleState.active ? 'TitleScene' : showcase.activeSceneKey} compactMobileMode={isTouchModeVisible} dialogueVisible={Boolean(dialogueBanner)} anyModalOpen={anyModalBlocking} />
-      <BossHealthBar payload={bossHud} compactMobileMode={isTouchModeVisible} />
+      <BossHealthBar payload={bossHud} compactMobileMode={isTouchModeVisible} devModeEnabled={showDevQaTools} />
       <DialogueBanner payload={dialogueBanner} compactMobileMode={isTouchModeVisible} />
       <WorldLoreBannerToast minimap={minimap} />
       {minimap && <MinimapTacticalModal minimap={minimap} devModeEnabled={showDevQaTools} />}
@@ -228,7 +228,7 @@ export function UiOverlayRoot({ initialViewport }: UiOverlayInitialState) {
       <AuthSyncDrawer syncStatus={syncStatus} compactMobileMode={isTouchModeVisible} />
       <SaveConflictModal payload={conflictModal} />
       <RunSettlementModal record={settlement} />
-      {showGameplayHud && !anyModalBlocking && <TouchControlsOverlay />}
+      {showGameplayHud && !anyModalBlocking && <TouchControlsOverlay combatHud={combatHud} minimap={minimap} />}
     </>
   );
 }

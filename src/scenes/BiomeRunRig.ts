@@ -120,7 +120,7 @@ export class BiomeRunRig {
         triggerHitFlash: (ms) => { shaderCtrl.triggerHeroHitFlash(ms); cameraRig.addTrauma(0.38); },
         notifyWeaponStageActive: (wid, idx, slot) => this.combat.handlePlayerWeaponStageActive(wid, idx, slot),
         notifyParrySucceeded: () => this.combat.handlePlayerParrySucceeded(),
-        notifyFlaskDrunk: (amt) => this.combat.defenseHooks.handleFlaskDrunk(amt),
+        notifyFlaskDrunk: (amt, wasFull) => this.combat.defenseHooks.handleFlaskDrunk(amt, wasFull),
         notifySkillActivated: (slot) => this.combat.handleSkillActivated(slot),
         absorbIncomingWithSkillShield: (raw) => this.combat.defenseHooks.absorbIncomingWithSkillShield(raw),
         tryEmergencyCarapaceSave: (before, after) => this.combat.defenseHooks.tryEmergencyCarapaceSave(before, after),

@@ -57,10 +57,10 @@ describe('Milestone 5 — Core Combat, Hit-Stop, Rally Mechanic & First 6 Iconic
       5
     );
 
-    // Lv.2 单系生命增幅核验：赤化 +58%、黄化 +48%、白化 +70%
-    expect(computeMaxHpFromStats({ rubedo: 2, citrinitas: 1, albedo: 1 })).toBe(Math.round(120 * 1.58));
-    expect(computeMaxHpFromStats({ rubedo: 1, citrinitas: 2, albedo: 1 })).toBe(Math.round(120 * 1.48));
-    expect(computeMaxHpFromStats({ rubedo: 1, citrinitas: 1, albedo: 2 })).toBe(Math.round(120 * 1.7));
+    // Lv.2 单系生命增幅核验（Step 6 平衡后：基础 160，赤化 +36%、黄化 +30%、白化 +45%）
+    expect(computeMaxHpFromStats({ rubedo: 2, citrinitas: 1, albedo: 1 })).toBe(Math.round(160 * 1.36));
+    expect(computeMaxHpFromStats({ rubedo: 1, citrinitas: 2, albedo: 1 })).toBe(Math.round(160 * 1.3));
+    expect(computeMaxHpFromStats({ rubedo: 1, citrinitas: 1, albedo: 2 })).toBe(Math.round(160 * 1.45));
   });
 
   it('verifies Rusted Scalpel backstab 180-deg half-plane crit (1.95x) and front tower-shield block vs Heavy Cleaver breach', () => {
@@ -191,18 +191,26 @@ describe('Milestone 5 — Core Combat, Hit-Stop, Rally Mechanic & First 6 Iconic
     expect(stats.rapierCritWindowMs).toBe(0);
   });
 
-  it('verifies Athanor Cleaver 220~380ms rhythm combo crit (anti-mash), 40% startup DR, and exact 111ms heavy crit hit-stop', () => {
+  it('verifies Athanor Cleaver 180~420ms rhythm combo crit, 40% startup DR, and exact 111ms heavy crit hit-stop', () => {
     const { stats } = createPlayerCombatRig();
 
-    // Case 1: 第 1 段命中后 120ms (< 220ms) 无脑狂按 -> 丧失律动暴击资格
+    // Case 1: 第 1 段命中后 116.7ms (< 180ms) 过早抢按 -> 本次不触发暴击，且不再永久锁死窗口；耐心等到黄金窗再按可命中
     stats.notifyCleaverStageOneHit();
     for (let i = 0; i < 14; i++) stats.stepFixed(FIXED_STEP_SEC); // ~116.7ms
     expect(stats.evaluateCleaverSecondInput()).toBe(false);
-    for (let i = 0; i < 20; i++) stats.stepFixed(FIXED_STEP_SEC); // ~283ms
-    expect(stats.evaluateCleaverSecondInput()).toBe(false);
     expect(stats.cleaverRhythmPrimed).toBe(false);
+    for (let i = 0; i < 20; i++) stats.stepFixed(FIXED_STEP_SEC); // ~283.3ms (in 180~420ms)
+    expect(stats.isCleaverRhythmWindowOpen).toBe(true);
+    expect(stats.evaluateCleaverSecondInput()).toBe(true);
+    expect(stats.cleaverRhythmPrimed).toBe(true);
 
-    // Case 2: 第 1 段命中后等待至 300ms (处于 [220ms, 380ms] 黄金节拍窗内) 按下第 2 段 -> 必暴激活！
+    // Case 2: 超过 420ms 后窗口关闭 -> 无法触发必暴
+    stats.notifyCleaverStageOneHit();
+    for (let i = 0; i < 55; i++) stats.stepFixed(FIXED_STEP_SEC); // ~458ms > 420ms
+    expect(stats.isCleaverRhythmWindowOpen).toBe(false);
+    expect(stats.evaluateCleaverSecondInput()).toBe(false);
+
+    // Case 3: 第 1 段命中后等待至 300ms (处于 [180ms, 420ms] 黄金节拍窗内) 按下第 2 段 -> 必暴激活！
     stats.notifyCleaverStageOneHit();
     for (let i = 0; i < 36; i++) stats.stepFixed(FIXED_STEP_SEC); // 300.0ms
     expect(stats.isCleaverRhythmWindowOpen).toBe(true);

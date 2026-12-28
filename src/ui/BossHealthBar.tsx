@@ -11,9 +11,14 @@ import { ALL_TRUE_ENDING_SEALS, TRUE_ENDING_SEAL_META } from '../data/dialogue.d
 export interface BossHealthBarProps {
   readonly payload: BossHudSnapshot | null;
   readonly compactMobileMode?: boolean;
+  readonly devModeEnabled?: boolean;
 }
 
-export function BossHealthBar({ payload, compactMobileMode = false }: BossHealthBarProps) {
+export function BossHealthBar({
+  payload,
+  compactMobileMode = false,
+  devModeEnabled = false,
+}: BossHealthBarProps) {
   if (!payload) return null;
 
   const hpPct = Math.max(0, Math.min(100, (payload.hp / Math.max(1, payload.maxHp)) * 100));
@@ -21,7 +26,12 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
     payload.maxPrismShieldHp > 0
       ? Math.max(0, Math.min(100, (payload.prismShieldHp / payload.maxPrismShieldHp) * 100))
       : 0;
+  const poisePct =
+    payload.maxPoise && payload.maxPoise > 0
+      ? Math.max(0, Math.min(100, ((payload.poise ?? 0) / payload.maxPoise) * 100))
+      : null;
   const isPhase3 = payload.phase === 3;
+  const phaseLabelZh = isPhase3 ? '终焉 · 星界大溶解' : payload.phase === 2 ? '第二阶段 · 狂暴' : '第一阶段';
   const barGradient = isPhase3
     ? 'bg-gradient-to-r from-[#38BDF8] via-[#E8EFF5] to-[#FB7185]'
     : payload.phase === 2
@@ -38,39 +48,36 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
         data-quicksilver-sea={String(Boolean(payload.quicksilverSeaActive))}
         class={`pointer-events-none fixed z-30 ${
           compactMobileMode
-            ? 'left-[44%] -translate-x-1/2 w-[352px] max-w-[46%] px-2.5 py-1'
+            ? 'left-[38%] -translate-x-1/2 w-[280px] max-w-[39%] px-2 py-1'
             : 'top-3.5 left-1/2 -translate-x-1/2 w-[48%] max-w-xl px-3 py-1.5'
         } bg-[#0B0C10]/92 border-2 ${
           isPhase3 ? 'border-[#38BDF8]' : 'border-[#C28B42]'
         } shadow-2xl`}
-        style={compactMobileMode ? { bottom: 'max(8px, var(--qc-safe-bottom, 8px))' } : undefined}
+        style={compactMobileMode ? { bottom: 'max(6px, var(--qc-safe-bottom, 6px))' } : undefined}
       >
         <div class="flex items-center justify-between gap-2 mb-1">
           <div class="truncate">
-            {!compactMobileMode && (
-              <span class="text-[9px] tracking-[0.18em] text-[#E0AE53] uppercase mr-2">
-                {payload.nameEn}
-              </span>
-            )}
             <span class={`${compactMobileMode ? 'text-[10px]' : 'text-xs'} font-bold text-[#F8FAFC]`}>
               {payload.nameZh}
             </span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              data-ui-interactive="true"
-              data-testid="btn-qa-boss-smite"
-              disabled={payload.isTransitioning}
-              onClick={() => EventBus.emit('ui:command:debug_boss_smite', {})}
-              class={`pointer-events-auto cursor-pointer px-1.5 py-0.2 text-[8px] font-bold border ${
-                payload.isTransitioning
-                  ? 'bg-[#161824] border-[#414A6B] text-[#7C8599] opacity-70 cursor-not-allowed'
-                  : 'bg-[#1E2233] hover:bg-[#2B314A] border-[#FBBF24] text-[#FBBF24]'
-              }`}
-            >
-              {payload.isTransitioning ? '转阶段中' : 'QA削血'}
-            </button>
+            {devModeEnabled && (
+              <button
+                type="button"
+                data-ui-interactive="true"
+                data-testid="btn-qa-boss-smite"
+                disabled={payload.isTransitioning}
+                onClick={() => EventBus.emit('ui:command:debug_boss_smite', {})}
+                class={`pointer-events-auto cursor-pointer px-1.5 py-0.2 text-[8px] font-bold border ${
+                  payload.isTransitioning
+                    ? 'bg-[#161824] border-[#414A6B] text-[#7C8599] opacity-70 cursor-not-allowed'
+                    : 'bg-[#1E2233] hover:bg-[#2B314A] border-[#FBBF24] text-[#FBBF24]'
+                }`}
+              >
+                {payload.isTransitioning ? '转阶段中' : 'QA削血'}
+              </button>
+            )}
             <span
               class={`px-1.5 py-0.2 text-[9px] font-bold border ${
                 isPhase3
@@ -80,15 +87,15 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
                     : 'bg-[#240B12] border-[#E11D48] text-[#FB7185]'
               }`}
             >
-              PHASE {payload.phase === 3 ? 'III · ALKAHEST' : payload.phase === 2 ? 'II' : 'I'}
+              {phaseLabelZh}
             </span>
             <span class="text-[10px] font-mono text-[#D4DEE8]">
-              {payload.hp} / {payload.maxHp}
+              {payload.hp}/{payload.maxHp}
             </span>
           </div>
         </div>
 
-        {/* P1 帕拉塞尔苏斯 600 HP 棱镜护盾独立槽 */}
+        {/* P1 帕拉塞尔苏斯棱镜护盾独立槽 */}
         {payload.prismShieldHp > 0 && (
           <div class="w-full h-1.5 bg-[#161824] border border-[#323954] mb-1 overflow-hidden">
             <div
@@ -100,7 +107,7 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
         )}
 
         {/* 主血条与阶段分割刻度线 */}
-        <div class="relative w-full h-3 bg-[#161824] border border-[#414A6B] overflow-hidden">
+        <div class="relative w-full h-2.5 bg-[#161824] border border-[#414A6B] overflow-hidden">
           <div
             data-testid="boss-hp-fill"
             class={`h-full transition-all duration-75 ${barGradient}`}
@@ -115,12 +122,25 @@ export function BossHealthBar({ payload, compactMobileMode = false }: BossHealth
           )}
         </div>
 
+        {/* Boss 韧性/失衡槽（蓄满触发跪地硬直易伤窗口） */}
+        {poisePct !== null && (
+          <div class="w-full h-1 bg-[#11131C] border-x border-b border-[#3D2817] overflow-hidden">
+            <div
+              data-testid="boss-poise-fill"
+              class="h-full bg-[#FBBF24] transition-all duration-75"
+              style={{ width: `${poisePct}%` }}
+            />
+          </div>
+        )}
+
         <div class="flex items-center justify-between text-[9px] text-[#9AA5B8] mt-1">
           <span class="text-[#FBBF24] truncate">✦ {payload.activeMoveLabelZh}</span>
-          <span>
-            {payload.statusBadge ? `[${payload.statusBadge}] · ` : ''}
-            {payload.arenaTitleZh}
-          </span>
+          {!compactMobileMode && (
+            <span>
+              {payload.statusBadge ? `[${payload.statusBadge}] · ` : ''}
+              {payload.arenaTitleZh}
+            </span>
+          )}
         </div>
       </div>
 

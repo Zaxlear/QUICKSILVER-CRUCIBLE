@@ -87,19 +87,19 @@ export function RunSettlementModal({ record }: RunSettlementModalProps) {
       class="pointer-events-auto fixed inset-0 z-50 bg-[#0B0C10]/92 flex items-center justify-center qc-modal-backdrop"
     >
       <div
-        class="qc-panel qc-anim-fade max-w-2xl w-full max-h-full overflow-y-auto qc-scroll-region p-5 flex flex-col gap-3.5"
+        class="qc-panel qc-anim-fade max-w-2xl w-full max-h-[94dvh] overflow-y-auto qc-scroll-region p-2.5 [@media(min-height:540px)]:p-5 flex flex-col gap-1.5 [@media(min-height:540px)]:gap-3.5"
         style={{ borderColor: accentHex }}
       >
-        <div class="text-center border-b border-[#323954] pb-3">
-          <div class="text-[10px] tracking-[0.28em] uppercase mb-1" style={{ color: accentHex }}>
-            {isVictory ? 'GREAT WORK COMPLETED' : 'VESSEL SHATTERED · REFLUX TO SANCTUM'}
+        <div class="text-center border-b border-[#323954] pb-1.5 [@media(min-height:540px)]:pb-3">
+          <div class="text-[9px] tracking-[0.22em] mb-0.5" style={{ color: accentHex }}>
+            {isVictory ? '大作终成 · 黄金纪元' : '白瓷躯壳崩解 · 水银回流圣所'}
           </div>
-          <h2 class="text-2xl font-bold text-[#F8FAFC] qc-title-shadow">{titleZh}</h2>
-          <p class="text-[11px] text-[#B8C4D4] mt-1.5 italic">{epitaphZh}</p>
-          <div class="mt-2 flex items-center justify-center gap-3 text-[10px] text-[#9AA5B8] flex-wrap">
+          <h2 class="text-base [@media(min-height:540px)]:text-2xl font-bold text-[#F8FAFC] qc-title-shadow">{titleZh}</h2>
+          <p class="hidden [@media(min-height:540px)]:block text-[11px] text-[#B8C4D4] mt-1.5 italic">{epitaphZh}</p>
+          <div class="mt-0.5 [@media(min-height:540px)]:mt-2 flex items-center justify-center gap-2 text-[10px] text-[#9AA5B8] flex-wrap">
             <span>抵达：{record.biomeNameZh}</span>
             <span>·</span>
-            <span>热阶：Heat {record.crucibleHeat}</span>
+            <span>坩埚热阶 {record.crucibleHeat}</span>
             {!isVictory && (
               <>
                 <span>·</span>
@@ -110,24 +110,24 @@ export function RunSettlementModal({ record }: RunSettlementModalProps) {
         </div>
 
         {/* 6 项核心战绩 */}
-        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center">
+        <div class="grid grid-cols-6 gap-1 [@media(min-height:540px)]:gap-1.5 text-center">
           {[
             { k: '历时', v: formatDurationClock(record.durationMs), c: '#F8FAFC' },
             { k: '斩敌', v: String(record.kills), c: '#FB7185' },
             { k: '暴击', v: String(record.crits), c: '#FBBF24' },
             { k: '弹反', v: String(record.parries), c: '#E0AE53' },
-            { k: '水银残影', v: String(record.echoes), c: '#38BDF8' },
-            { k: '最高连击', v: `${record.maxCombo}x`, c: '#3CE682' },
+            { k: '残影', v: String(record.echoes), c: '#38BDF8' },
+            { k: '连击', v: `${record.maxCombo}连`, c: '#3CE682' },
           ].map((item) => (
-            <div key={item.k} class="bg-[#0B0C10] border border-[#272C42] py-1.5 px-1">
-              <div class="text-[9px] text-[#9AA5B8]">{item.k}</div>
-              <div class="text-sm font-bold mt-0.5" style={{ color: item.c }}>{item.v}</div>
+            <div key={item.k} class="bg-[#0B0C10] border border-[#272C42] py-1 [@media(min-height:540px)]:py-1.5 px-1">
+              <div class="text-[8px] [@media(min-height:540px)]:text-[9px] text-[#9AA5B8]">{item.k}</div>
+              <div class="text-xs [@media(min-height:540px)]:text-sm font-bold mt-0.5" style={{ color: item.c }}>{item.v}</div>
             </div>
           ))}
         </div>
 
         {/* 灵液与遗产继承 */}
-        <div class="grid grid-cols-3 gap-2 bg-[#161824] border border-[#3D2817] p-2.5 text-center text-[10px]">
+        <div class="grid grid-cols-3 gap-1.5 [@media(min-height:540px)]:gap-2 bg-[#161824] border border-[#3D2817] p-1.5 [@media(min-height:540px)]:p-2.5 text-center text-[10px]">
           <div>
             <div class="text-[#9AA5B8]">安全入库灵液</div>
             <div class="text-xs font-bold text-[#38BDF8] mt-0.5">✦ {record.bankedIchor}</div>
@@ -140,13 +140,13 @@ export function RunSettlementModal({ record }: RunSettlementModalProps) {
           </div>
           <div>
             <div class="text-[#9AA5B8]">下局继承遗产</div>
-            <div class="text-xs font-bold text-[#FBBF24] mt-0.5">+{record.inheritedGold} G</div>
+            <div class="text-xs font-bold text-[#FBBF24] mt-0.5">+{record.inheritedGold} 金</div>
           </div>
         </div>
 
         {/* 本局构筑总览 */}
-        <div class="bg-[#11131C] border border-[#323954] p-2.5 flex flex-wrap items-center gap-2">
-          <span class="text-[9px] text-[#9AA5B8] uppercase">本局构筑：</span>
+        <div class="bg-[#11131C] border border-[#323954] p-1.5 [@media(min-height:540px)]:p-2.5 flex flex-wrap items-center gap-1 [@media(min-height:540px)]:gap-2">
+          <span class="text-[9px] text-[#9AA5B8]">本局构筑：</span>
           {[primSpec, secSpec].map((w) => (
             <span key={w.id} class="inline-flex items-center gap-1 bg-[#161824] border border-[#7A5128] px-1.5 py-0.5 text-[10px] text-[#F8FAFC]">
               <WeaponPixelIcon iconSlot={w.iconSlot} scale={0.75} />
@@ -169,9 +169,9 @@ export function RunSettlementModal({ record }: RunSettlementModalProps) {
           ))}
         </div>
 
-        {/* 下一步三阶指南针 */}
-        <div class="bg-[#0B0C10] border border-[#272C42] p-2.5 space-y-1">
-          <div class="text-[9px] text-[#E0AE53] tracking-wider uppercase font-bold">下一炉的指引</div>
+        {/* 下一步三阶指南针（矮屏移动端折叠节省高度，确保操作按钮完整可见） */}
+        <div class="hidden [@media(min-height:540px)]:block bg-[#0B0C10] border border-[#272C42] p-2.5 space-y-1">
+          <div class="text-[9px] text-[#E0AE53] tracking-wider font-bold">下一炉的指引</div>
           {goals.map((g) => (
             <div key={g.tier} class="flex items-center gap-2 text-[10px]">
               <span class="px-1 border border-[#414A6B] text-[9px] text-[#FBBF24]">{g.tier}</span>

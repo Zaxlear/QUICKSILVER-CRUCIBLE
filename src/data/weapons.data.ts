@@ -104,7 +104,7 @@ export const STAT_COLOR_META: Readonly<
 
 /** 核心战斗、橙血挽回与 12 武器专属精确常量（docs/02 §1.2 ~ §3.2） */
 export const COMBAT_CONSTANTS = {
-  BASE_PLAYER_HP: 120,
+  BASE_PLAYER_HP: 160,
   STAT_DMG_BASE: 1.15,
   GEAR_TIER_DMG_STEP: 0.15,
 
@@ -132,8 +132,8 @@ export const COMBAT_CONSTANTS = {
   TWINBLADES_STAGE5_CRIT_MULT: 2.4,
   TWINBLADES_BLEED_ATK_SPEED_BONUS: 0.15,
   TWINBLADES_BLEED_HASTE_MS: 2500,
-  CLEAVER_RHYTHM_MIN_MS: 220,
-  CLEAVER_RHYTHM_MAX_MS: 380,
+  CLEAVER_RHYTHM_MIN_MS: 180,
+  CLEAVER_RHYTHM_MAX_MS: 420,
   MAUL_SHOCKWAVE_REACH_PX: 96,
   HALBERD_SWEETSPOT_MIN_PX: 64,
   HALBERD_SWEETSPOT_MAX_PX: 112,
@@ -326,7 +326,7 @@ export const WEAPON_CATALOG: Readonly<Record<WeaponId, WeaponDefinition>> = {
     worldFrame: 'wpn_athanor_cleaver',
     critMultiplier: 2.6,
     critRule: 'RHYTHM_WINDOW_220_380MS',
-    critSummaryZh: '2.60× 律动暴击：第 1 段命中后 220~380ms 肩部火星亮起时精准按下第 2 段必暴（禁狂按）。',
+    critSummaryZh: '2.60× 律动暴击：第 1 段命中后 180~420ms 肩部火星亮起时精准按下第 2 段必暴。',
     mechanicSummaryZh: '超高破盾重兵，前摇期间享 40% 伤害减免与浅霸体，正面硬劈直接轰开卫兵塔盾。',
     flavorInscriptionZh: '“它原本是用来斩断冷却失控的黄铜蒸汽管的，后来发现斩断叛乱者同样顺手。”',
     rallyCoeff: 0.18,
@@ -398,7 +398,7 @@ export const WEAPON_CATALOG: Readonly<Record<WeaponId, WeaponDefinition>> = {
     critMultiplier: 2.05,
     critRule: 'SNIPER_160PX_OR_3_STUCK_ARROWS',
     critSummaryZh: '2.05× 狙杀/满矢暴击：距离目标 ≥ 160px 命中，或目标身插 ≥ 3 支未拔出箭矢时必暴。',
-    mechanicSummaryZh: '箭速 860 px/s（备弹 6），空中拉弓滞空缓降 180ms；副手近战或盾反命中瞬间拔回全部插矢。',
+    mechanicSummaryZh: '箭速 860 px/s（备弹 6，脱战/耗尽自动缓慢回收），空中拉弓滞空缓降；近战或盾反瞬间拔回全部插矢。',
     flavorInscriptionZh: '“弓弦由硬化羊肠与钨丝绞合，离目标越远，玻璃箭簇旋转积蓄的离心力越致命。”',
     rallyCoeff: 0.09,
     maxAmmo: 6,
@@ -420,14 +420,14 @@ export const WEAPON_CATALOG: Readonly<Record<WeaponId, WeaponDefinition>> = {
     critMultiplier: 1.85,
     critRule: 'ELECTRIFIED_OR_ROOTED',
     critSummaryZh: '1.85× 每矢暴击：攻击处于【感电】或【定身】状态的敌人时，三发钢钉全部暴击！',
-    mechanicSummaryZh: '单次按键高速三连点射（3×58ms，备弹 18 枚钢钉），贴合捕兽夹定身或哨塔感电倾泻火力。',
+    mechanicSummaryZh: '单次按键高速三连点射（3×58ms，备弹 18 枚钢钉且每 0.9s 自动装填 1 枚），贴合捕兽夹与哨塔倾泻火力。',
     flavorInscriptionZh: '“扣动一次扳机，发条盒便替你省去三次忏悔的工夫。”',
     rallyCoeff: 0.07,
     maxAmmo: 18,
     startupDamageReduction: 0,
     startupHyperArmor: false,
     stages: [
-      { startupTicks: 18, activeTicks: 16, recoveryTicks: 26, cancelStartTick: 41, lungePx: 0, animStartFrame: 4, animEndFrame: 7, baseDamage: 22, breach: 0.35, hitWeight: 'LIGHT', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 18, hitboxOffsetY: -17, smearFrame: 'proj_repeater_bolt', smearAtlas: 'synergy_fx_atlas' },
+      { startupTicks: 18, activeTicks: 16, recoveryTicks: 26, cancelStartTick: 41, lungePx: 0, animStartFrame: 4, animEndFrame: 7, baseDamage: 30, breach: 0.35, hitWeight: 'LIGHT', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 18, hitboxOffsetY: -17, smearFrame: 'proj_repeater_bolt', smearAtlas: 'synergy_fx_atlas' },
     ],
   },
   wpn_vitriol_thrower: {
@@ -449,8 +449,8 @@ export const WEAPON_CATALOG: Readonly<Record<WeaponId, WeaponDefinition>> = {
     startupDamageReduction: 0,
     startupHyperArmor: false,
     stages: [
-      { startupTicks: 15, activeTicks: 2, recoveryTicks: 19, cancelStartTick: 19, lungePx: 0, animStartFrame: 0, animEndFrame: 3, baseDamage: 38, breach: 0.4, hitWeight: 'MEDIUM', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 14, hitboxOffsetY: -20, smearFrame: 'proj_vitriol_flask', smearAtlas: 'synergy_fx_atlas' },
-      { startupTicks: 13, activeTicks: 2, recoveryTicks: 19, cancelStartTick: 17, lungePx: 0, animStartFrame: 4, animEndFrame: 7, baseDamage: 38, breach: 0.4, hitWeight: 'MEDIUM', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 14, hitboxOffsetY: -20, smearFrame: 'proj_vitriol_flask', smearAtlas: 'synergy_fx_atlas' },
+      { startupTicks: 15, activeTicks: 2, recoveryTicks: 19, cancelStartTick: 19, lungePx: 0, animStartFrame: 0, animEndFrame: 3, baseDamage: 46, breach: 0.4, hitWeight: 'MEDIUM', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 14, hitboxOffsetY: -20, smearFrame: 'proj_vitriol_flask', smearAtlas: 'synergy_fx_atlas' },
+      { startupTicks: 13, activeTicks: 2, recoveryTicks: 19, cancelStartTick: 17, lungePx: 0, animStartFrame: 4, animEndFrame: 7, baseDamage: 46, breach: 0.4, hitWeight: 'MEDIUM', hitboxWidthPx: 0, hitboxHeightPx: 0, hitboxOffsetX: 14, hitboxOffsetY: -20, smearFrame: 'proj_vitriol_flask', smearAtlas: 'synergy_fx_atlas' },
     ],
   },
   wpn_voltaic_arc_staff: {

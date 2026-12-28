@@ -72,7 +72,7 @@ export function WeaponSlotCard({
           </span>
         </div>
         <div class="text-[8px] text-[#9AA5B8] flex items-center gap-1">
-          <span>{slotInfo.scaledDps} DPS</span>
+          <span>{slotInfo.scaledDps} 秒伤</span>
           {slotInfo.maxAmmo !== null && (
             <span class="text-[#FBBF24] font-semibold">
               ➴{slotInfo.ammoLeft}/{slotInfo.maxAmmo}

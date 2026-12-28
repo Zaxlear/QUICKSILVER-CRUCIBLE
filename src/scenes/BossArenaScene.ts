@@ -11,6 +11,7 @@ import { NarrativeStore } from '../core/NarrativeSessionStore';
 import { BIOME_CATALOG } from '../data/biomes.data';
 import { BOSS_COMBAT_SPECS } from '../data/dialogue.data';
 import { ActionMap } from '../input/ActionMap';
+import { computeBossTheatricalFrame } from '../render/CameraDirectorMath';
 import { CameraRig } from '../render/CameraRig';
 import { GhostTrailRenderer } from '../render/GhostTrailRenderer';
 import { LightingDirector } from '../render/LightingDirector';
@@ -112,7 +113,8 @@ export class BossArenaScene extends Phaser.Scene {
     );
 
     this.cameraRig.setWorldBounds(baked.worldBoundsPx);
-    this.cameraRig.setFocus(260, SANCTUM_FLOOR_Y - 36);
+    this.cameraRig.setTargetZoom(0.98, true);
+    this.cameraRig.setFocus(this.widthTiles * TILE_SIZE_PX * 0.5, SANCTUM_FLOOR_Y - 94, true);
 
     this.mapKeyHandler = (ev: KeyboardEvent): void => {
       if (ev.repeat || (ev.target instanceof HTMLElement && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA'))) return;
@@ -157,8 +159,12 @@ export class BossArenaScene extends Phaser.Scene {
         if (!this.settlement.isDying) this.arenaRig.stepFixed(dtSec, interact);
         if (player.stats.hp <= 0 && !this.settlement.isDying) this.settlement.triggerPermadeath(this.bossId);
 
-        const midX = player.physics.x * 0.65 + this.arenaRig.boss.x * 0.35;
-        this.cameraRig.setFocus(midX, player.physics.y - 34);
+        const frame = computeBossTheatricalFrame({
+          playerX: player.physics.x, playerY: player.physics.y, bossX: this.arenaRig.boss.x,
+          bossY: this.arenaRig.boss.y, arenaFloorY: SANCTUM_FLOOR_Y, viewWidth: this.cameraRig.worldMainCam.width,
+        });
+        this.cameraRig.setTargetZoom(frame.targetZoom);
+        this.cameraRig.setFocus(frame.focusX, frame.focusY);
         this.cameraRig.stepSimulation(dtSec);
         this.shaderCtrl.step(dtSec);
         this.postFx.shieldRefract.stepTime(dtSec);
@@ -177,8 +183,8 @@ export class BossArenaScene extends Phaser.Scene {
           this.lighting.setHeroCorePosition(interp.x, interp.y - 18);
           this.lighting.step(renderDtSec, interp.x, interp.y - 24);
         }
-        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY);
-        this.tileRenderer.cullToViewport(cam.scrollX, cam.scrollY, cam.scrollX + cam.width, cam.scrollY + cam.height);
+        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY, cam.zoom);
+        this.tileRenderer.cullToViewport(cam.worldView.x, cam.worldView.y, cam.worldView.right, cam.worldView.bottom);
       }
     );
     if ((this.hudSyncMs += deltaMs) >= 90) { this.hudSyncMs = 0; this.syncTelemetry(); }
@@ -189,16 +195,16 @@ export class BossArenaScene extends Phaser.Scene {
     const carry = captureRunCarryover(this.arenaRig.player, NarrativeStore.unlockedRunes);
     if (this.bossId === 'boss_01_furnace_warden') {
       this.scene.start('BiomeRunScene', { biomeId: 'biome_03_clockwork_ossuary', seed: 0x51c0ffee, carryover: carry });
-    } else {
-      finalizeBossArenaRunInVault(this.arenaRig.player, this.bossId, 'VICTORY');
-      const rec = buildRunRecordEntry({
-        outcome: NarrativeStore.trueEndingCleared ? 'VICTORY_TRUE' : 'VICTORY_FALSE',
-        player: this.arenaRig.player, biomeId: 'biome_04_crucible_apex', killedById: '', inheritedGold: this.arenaRig.player.stats.gold,
-      });
-      PlayerProfile.recordRunCompleted(rec);
-      this.clock.setPaused(true);
-      EventBus.emit('ui:settlement_opened', rec);
+      return;
     }
+    finalizeBossArenaRunInVault(this.arenaRig.player, this.bossId, 'VICTORY');
+    const rec = buildRunRecordEntry({
+      outcome: NarrativeStore.trueEndingCleared ? 'VICTORY_TRUE' : 'VICTORY_FALSE',
+      player: this.arenaRig.player, biomeId: 'biome_04_crucible_apex', killedById: '', inheritedGold: this.arenaRig.player.stats.gold,
+    });
+    PlayerProfile.recordRunCompleted(rec);
+    this.clock.setPaused(true);
+    EventBus.emit('ui:settlement_opened', rec);
   }
 
   private jumpToBiome(biomeId: BiomeId, seed: number): void {
@@ -209,14 +215,9 @@ export class BossArenaScene extends Phaser.Scene {
   private warpStage(target: CampaignStageTarget): void {
     this.mapExpanded = false;
     const carry = captureRunCarryover(this.arenaRig.player, NarrativeStore.unlockedRunes);
-    if (target === 'sanctum') {
-      if (this.bossId === 'boss_02_grand_alchemist' && !this.arenaRig.boss.isAlive) {
-        finalizeBossArenaRunInVault(this.arenaRig.player, this.bossId, 'VICTORY');
-      }
-      this.scene.start('SanctumHubScene', { carryover: carry, skipPrologue: true });
-    } else {
-      this.scene.restart({ bossId: target, carryover: carry });
-    }
+    if (target !== 'sanctum') { this.scene.restart({ bossId: target, carryover: carry }); return; }
+    if (this.bossId === 'boss_02_grand_alchemist' && !this.arenaRig.boss.isAlive) finalizeBossArenaRunInVault(this.arenaRig.player, this.bossId, 'VICTORY');
+    this.scene.start('SanctumHubScene', { carryover: carry, skipPrologue: true });
   }
 
   private emitMinimap(): void {
@@ -238,8 +239,7 @@ export class BossArenaScene extends Phaser.Scene {
 
   private handleResize(gs: Phaser.Structs.Size): void { this.cameraRig.resize(gs.width, gs.height); this.parallax.resize(gs.width, gs.height); }
   private cleanup(): void {
-    this.scale.off(Phaser.Scale.Events.RESIZE, this.handleResize, this);
-    window.removeEventListener('keydown', this.mapKeyHandler);
+    this.scale.off(Phaser.Scale.Events.RESIZE, this.handleResize, this); window.removeEventListener('keydown', this.mapKeyHandler);
     this.unbindUi(); this.arenaRig.destroy(); this.atmosphere.destroy();
     this.tileRenderer.destroy(); this.parallax.destroy(); this.actionMap.destroy(); this.ghostTrail.clearAll();
   }

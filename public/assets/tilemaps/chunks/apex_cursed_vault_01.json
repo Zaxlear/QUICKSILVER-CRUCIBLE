@@ -48,43 +48,71 @@
       "tileY": 21,
       "widthTiles": 10,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 8,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 13,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 34,
+      "tileY": 3,
+      "widthTiles": 8,
+      "heightTiles": 2
     }
   ],
   "oneWayPlatforms": [
     {
-      "tileX": 18,
-      "tileY": 30,
-      "widthTiles": 4
+      "tileX": 5,
+      "tileY": 25,
+      "widthTiles": 8
     },
     {
-      "tileX": 22,
-      "tileY": 26,
-      "widthTiles": 6
+      "tileX": 33,
+      "tileY": 25,
+      "widthTiles": 8
     },
     {
-      "tileX": 20,
-      "tileY": 22,
-      "widthTiles": 6
+      "tileX": 11,
+      "tileY": 20,
+      "widthTiles": 8
     },
     {
-      "tileX": 22,
-      "tileY": 18,
-      "widthTiles": 6
+      "tileX": 27,
+      "tileY": 20,
+      "widthTiles": 8
     },
     {
-      "tileX": 20,
-      "tileY": 14,
-      "widthTiles": 6
+      "tileX": 5,
+      "tileY": 15,
+      "widthTiles": 8
     },
     {
-      "tileX": 22,
+      "tileX": 33,
+      "tileY": 15,
+      "widthTiles": 8
+    },
+    {
+      "tileX": 11,
       "tileY": 10,
-      "widthTiles": 6
+      "widthTiles": 8
+    },
+    {
+      "tileX": 27,
+      "tileY": 10,
+      "widthTiles": 8
     },
     {
       "tileX": 20,
       "tileY": 6,
-      "widthTiles": 6
+      "widthTiles": 8
     }
   ],
   "climbableWalls": [],
@@ -136,18 +164,46 @@
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 31,
-      "tileY": 18,
-      "preset": "FURNACE_CRIMSON",
-      "radiusPx": 225,
-      "flickerAmplitude": 0.14
-    },
-    {
-      "tileX": 10,
+      "tileX": 8,
       "tileY": 27,
       "preset": "MERCURY_SILVER",
-      "radiusPx": 180,
-      "flickerAmplitude": 0.06
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 23,
+      "tileY": 26,
+      "preset": "FURNACE_CRIMSON",
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 37,
+      "tileY": 27,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 15,
+      "tileY": 15,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 30,
+      "tileY": 15,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.08
+    },
+    {
+      "tileX": 23,
+      "tileY": 10,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.07
     }
   ]
 }

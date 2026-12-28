@@ -97,7 +97,14 @@ export class AlembicThrowerEnemy extends BaseEnemy {
       this.phase = 'BACKFLIP';
       this.phaseMs = 0;
     } else if (absDx < 140) {
-      this.x = clampGroundX(this.x - this.facing * this.spec.chaseSpeedPxS * dtSec, this.patrolMinX, this.patrolMaxX);
+      const prevX = this.x;
+      this.stepHorizontalLunge(ctx, -this.facing * this.spec.chaseSpeedPxS * dtSec);
+      // 逼近墙角/平台尽头退无可退时立刻原地起手投掷酸瓶，杜绝站桩卡死！
+      if (Math.abs(this.x - prevX) < 0.35) {
+        this.phase = 'WINDUP';
+        this.phaseMs = 0;
+        this.telegraph = 'YELLOW_PARRIABLE';
+      }
     } else if (absDx > 220) {
       this.stepGroundMove(ctx, this.facing * this.spec.chaseSpeedPxS, dtSec, false);
     } else {
@@ -121,6 +128,10 @@ export class AcidSpitterEnemy extends BaseEnemy {
 
   public override get isAlive(): boolean {
     return !this.dissolving && !this.dead && (this.hp > 0 || this.phase === 'DEATHRATTLE_SWELL');
+  }
+
+  protected override interceptIncomingDamage(): boolean {
+    return this.phase === 'DEATHRATTLE_SWELL';
   }
 
   protected override interceptLethalForDeathrattle(): boolean {

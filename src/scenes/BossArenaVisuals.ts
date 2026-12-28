@@ -80,7 +80,7 @@ export class BossArenaVisuals {
         this.platformSprites.push(mk(px, this.platformCurrentY, 'boss_fx_atlas', 'porcelain_float_platform', DepthLayer.TILE_MAIN).setOrigin(0.5, 0.0));
         baked.oneWayPlatforms.push({ x: px - 46, y: this.platformCurrentY, w: 92 });
       }
-      for (const mx of [centerX - 160, centerX - 80, centerX, centerX + 80, centerX + 160]) {
+      for (let mx = centerX - 320; mx <= centerX + 320; mx += 80) {
         this.matrixSprites.push(mk(mx, floorY, 'boss_fx_atlas', 'matrix_floor_rune_0', DepthLayer.TRAPS, true).setOrigin(0.5, 1.0).setVisible(false));
       }
       for (let sx = 48; sx < arenaWidthPx - 32; sx += 64) {
@@ -108,7 +108,10 @@ export class BossArenaVisuals {
   public syncGrates(activePair: readonly (0 | 1 | 2 | 3)[], state: GrateStateKind): void { this.activeGrates = activePair; this.grateState = state; }
   public spawnSulfurFlameWave(originX: number, dirX: -1 | 1): void { this.flameWaves.push({ x: originX + dirX * 28, y: this.floorY, vx: dirX * 210, remainingMs: 1450 }); }
   public setPlatformsElevated(elevated: boolean): void { this.platformsTargetElevated = elevated; }
-  public setBlackholeVisible(v: boolean): void { this.blackholeSprite?.setVisible(v); }
+  public setBlackholeVisible(v: boolean, worldX?: number): void {
+    if (worldX !== undefined) this.blackholeSprite?.setX(worldX);
+    this.blackholeSprite?.setVisible(v);
+  }
 
   public syncAstrolabeLaser(laser: AstrolabeLaserState): void {
     if (!this.laserBeam) return;
@@ -124,7 +127,7 @@ export class BossArenaVisuals {
   public syncMatrixFloor(state: 'OFF' | 'WARN' | 'BURN'): void {
     for (const ms of this.matrixSprites) {
       ms.setVisible(state !== 'OFF');
-      if (state !== 'OFF') ms.setFrame(state === 'WARN' ? 'matrix_floor_rune_0' : 'matrix_floor_erupt_0');
+      if (state !== 'OFF') ms.setFrame(state === 'WARN' ? 'matrix_floor_rune_0' : 'matrix_floor_erupt_0').setOrigin(0.5, 1.0);
     }
   }
 
@@ -140,8 +143,11 @@ export class BossArenaVisuals {
       this.safeRippleSprite?.setVisible(false);
       return;
     }
-    this.safeRippleSprite?.setPosition(wave.safeGapCenterX, this.floorY).setVisible(true);
-    for (const bs of this.bladeSprites) bs.setVisible(Math.abs(bs.x - wave.safeGapCenterX) > wave.safeGapHalfWidthPx + 18);
+    const isErupt = wave.state === 'BLADE_ERUPT';
+    this.safeRippleSprite?.setPosition(wave.safeGapCenterX, this.floorY).setScale(isErupt ? 1.0 : 1.18).setVisible(true);
+    for (const bs of this.bladeSprites) {
+      bs.setVisible(isErupt && Math.abs(bs.x - wave.safeGapCenterX) > wave.safeGapHalfWidthPx + 18);
+    }
   }
 
   public syncCalcinationSun(active: boolean, x: number, y: number, ratio: number): void {
@@ -165,7 +171,7 @@ export class BossArenaVisuals {
     if (this.bossId === 'boss_01_furnace_warden') {
       for (let i = 0; i < 4; i++) {
         const st = this.activeGrates.includes(i as 0 | 1 | 2 | 3) ? this.grateState : 'IDLE';
-        this.grateSprites[i]!.setFrame(st === 'IDLE' ? 'furnace_grate_idle' : st === 'WARN' ? 'furnace_grate_warn' : `furnace_grate_erupt_${bit}`);
+        this.grateSprites[i]!.setFrame(st === 'IDLE' ? 'furnace_grate_idle' : st === 'WARN' ? 'furnace_grate_warn' : `furnace_grate_erupt_${bit}`).setOrigin(0.5, 1.0);
         if (st === 'ERUPT' && this.grateDmgCooldownMs <= 0 && Math.abs(px - this.grateXs[i]!) <= 28 && py >= this.floorY - 96) {
           this.grateDmgCooldownMs = 450;
           this.lighting.spawnTransientFlash(this.grateXs[i]!, this.floorY - 36, 0xff5e2b, 175, 2.2, 120);
@@ -184,7 +190,7 @@ export class BossArenaVisuals {
       }
       if (this.quicksilverSeaActive) {
         const seaBit = (Math.floor(this.animMs / 220) & 1) as 0 | 1;
-        for (const st of this.seaTileSprites) st.setFrame(`quicksilver_sea_tile_${seaBit}`);
+        for (const st of this.seaTileSprites) st.setFrame(`quicksilver_sea_tile_${seaBit}`).setOrigin(0.0, 1.0);
       }
     }
 

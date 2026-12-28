@@ -32,8 +32,11 @@ export class RunState implements IPlayerState {
     const combatState = pollCombatSlotStateTransition(ctx);
     if (combatState) return combatState;
     if (ctx.input.consumeBuffered('heal_flask')) {
-      const healed = ctx.stats.tryDrinkElixirFlask();
-      if (healed > 0) ctx.hooks.notifyFlaskDrunk(healed);
+      const canDistill = ctx.inventory.loadout.activeMutationIds.includes('mut_gastronomy_distill');
+      const wasFullHp = ctx.stats.hp >= ctx.stats.maxHp;
+      const beforeCharges = ctx.stats.flaskCharges;
+      const healed = ctx.stats.tryDrinkElixirFlask(1.0, canDistill);
+      if (ctx.stats.flaskCharges < beforeCharges) ctx.hooks.notifyFlaskDrunk(healed, wasFullHp);
     }
     if (ctx.input.peekBuffered('jump')) {
       if (ctx.input.isCrouchHeld && ctx.physics.isOnOneWay) {

@@ -10,7 +10,6 @@ import { DeterministicRng } from '../core/DeterministicRng';
 import { EventBus, type BiomeId, type CampaignStageTarget } from '../core/EventBus';
 import { NarrativeStore } from '../core/NarrativeSessionStore';
 import { BIOME_CATALOG } from '../data/biomes.data';
-import { PLAYER_KINEMATICS } from '../data/playerKinematics.data';
 import { RNG_CHANNEL_HASH } from '../data/runes.data';
 import { PlayerEntity } from '../entities/player/PlayerEntity';
 import { PlayerInventory } from '../entities/player/PlayerInventory';
@@ -77,7 +76,7 @@ export class SanctumHubScene extends Phaser.Scene {
     this.cameraRig = new CameraRig(this);
     this.cameraRig.worldMainCam.setBackgroundColor(bSpec.backdropHex);
     this.postFx = attachWorldCameraPostFX(this.cameraRig.worldMainCam);
-    this.lighting = new LightingDirector(this, 0x2e3144);
+    this.lighting = new LightingDirector(this, 0x626a86);
 
     const registrar: IWorldDisplayRegistrar = {
       registerWorldLit: (obj) => this.cameraRig.registerWorldLit(obj),
@@ -87,9 +86,7 @@ export class SanctumHubScene extends Phaser.Scene {
       spawnLightFlash: (x, y, col, rad, peak, dur) => { this.lighting.spawnTransientFlash(x, y, col, rad, peak, dur); },
     };
 
-    const { dag, baked } = buildEnclosedHallDag('biome_01_slag_retort', 'sanctum_athanor_01', WIDTH_TILES, 30, [
-      { tileX: 8, tileY: 20, widthTiles: 10 }, { tileX: 28, tileY: 20, widthTiles: 10 },
-    ]);
+    const { dag, baked } = buildEnclosedHallDag('biome_01_slag_retort', 'sanctum_athanor_01', WIDTH_TILES, 30, []);
     this.parallax = new ParallaxComposer(this, registrar, bSpec.parallaxPrefix, bSpec.parallaxScrollFactors);
     this.atmosphere = new BiomeAtmosphereEmitter(this, registrar, 'SLAG_EMBERS');
     this.tileRenderer = new WorldTileRenderer(this, registrar, dag, baked, bSpec.tilesetKey);
@@ -141,7 +138,8 @@ export class SanctumHubScene extends Phaser.Scene {
       },
     });
     this.cameraRig.setWorldBounds(baked.worldBoundsPx);
-    this.cameraRig.setFocus(spawnX, SANCTUM_FLOOR_Y - 26);
+    this.cameraRig.setTargetZoom(1.14, true);
+    this.cameraRig.setFocus(spawnX, SANCTUM_FLOOR_Y - 34, true);
     if (!NarrativeStore.prologueCompleted && !data?.skipPrologue) { NarrativeStore.prologueCompleted = true; this.bannerCtrl.startPrologueSequence(spawnX); }
 
     this.mapKeyHandler = (ev: KeyboardEvent): void => {
@@ -188,8 +186,11 @@ export class SanctumHubScene extends Phaser.Scene {
           lighting: this.lighting, prevPrompt: this.activePrompt, onPromptChanged: (nx) => { this.activePrompt = nx; this.emitMinimap(); },
           onDepart: () => this.departToBiome('biome_01_slag_retort', this.runSeed), onOpenCorvusArchive: (newlyArchived) => this.modals.openCollectorModal(newlyArchived),
         });
-        this.cameraRig.setFocus(this.player.physics.x, this.player.physics.y - 26);
-        this.cameraRig.setLookahead(this.player.physics.facing * PLAYER_KINEMATICS.CAMERA_LOOKAHEAD_X_PX, -6);
+        this.cameraRig.followActionTarget({
+          x: this.player.physics.x, y: this.player.physics.y, vx: this.player.physics.vx, vy: this.player.physics.vy,
+          facing: this.player.physics.facing, isGrounded: this.player.physics.isGrounded,
+          lookDownHeld: this.actionMap.moveY > 0.65, verticalBiasPx: -34,
+        }, dtSec);
         this.cameraRig.stepSimulation(dtSec); this.shaderCtrl.step(dtSec);
         this.postFx.shieldRefract.stepTime(dtSec); this.postFx.chromaticImpact.stepDecay(dtSec);
         this.ghostTrail.step(dtSec); this.locomotionVfx.step(dtSec); this.particles.stepFixed(dtSec);
@@ -205,8 +206,8 @@ export class SanctumHubScene extends Phaser.Scene {
           this.lighting.setHeroCorePosition(interp.x, interp.y - 18);
           this.lighting.step(renderDtSec, interp.x, interp.y - 24);
         }
-        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY);
-        this.tileRenderer.cullToViewport(cam.scrollX, cam.scrollY, cam.scrollX + cam.width, cam.scrollY + cam.height);
+        this.parallax.syncWithCamera(cam.scrollX, cam.scrollY, cam.zoom);
+        this.tileRenderer.cullToViewport(cam.worldView.x, cam.worldView.y, cam.worldView.right, cam.worldView.bottom);
       }
     );
     if ((this.hudSyncMs += deltaMs) >= 90) { this.hudSyncMs = 0; this.syncTelemetry(); }

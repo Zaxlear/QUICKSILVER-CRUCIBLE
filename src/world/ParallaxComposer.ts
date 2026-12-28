@@ -46,6 +46,9 @@ export class ParallaxComposer {
   private readonly registrar: IWorldDisplayRegistrar;
   private lastCamScrollX = NaN;
   private lastCamScrollY = NaN;
+  private lastCamZoom = NaN;
+  private viewW = 640;
+  private viewH = 360;
 
   public constructor(
     scene: Phaser.Scene,
@@ -60,46 +63,71 @@ export class ParallaxComposer {
 
     for (let i = 0; i < 5; i++) {
       const layer = scene.add
-        .tileSprite(0, 0, initW, initH, `${texturePrefix}${i}`)
+        .tileSprite(initW * 0.5, initH * 0.5, initW, initH, `${texturePrefix}${i}`)
         .setScrollFactor(0)
-        .setOrigin(0, 0)
+        .setOrigin(0.5, 0.5)
         .setDepth(PARALLAX_DEPTHS[i]!);
 
-      // 中景与近景视差层绑定法线贴图与 Light2D，实时接收房间火把与战斗闪光受光
-      if (i === 2 || i === 3) {
-        layer.setPipeline('Light2D');
-      }
-      if (i === 4) {
-        layer.setAlpha(0.86);
+      // Dead Cells 视觉前景/背景分层：背景层保持克制暗调与透明度，让 Light2D 实心瓦片与角色轮廓一目了然
+      if (i === 0) {
+        layer.setTint(0xa0aac4);
+      } else if (i === 1) {
+        layer.setAlpha(0.72).setTint(0x8a94b0);
+      } else if (i === 2) {
+        layer.setPipeline('Light2D').setAlpha(0.58);
+      } else if (i === 3) {
+        layer.setPipeline('Light2D').setAlpha(0.5);
+      } else if (i === 4) {
+        layer.setAlpha(0.32);
       }
 
       registrar.registerWorldLit(layer);
       this.layers.push(layer);
     }
+    this.fitLayersToViewport(initW, initH, 1);
   }
 
-  public syncWithCamera(camScrollX: number, camScrollY: number): void {
+  public syncWithCamera(camScrollX: number, camScrollY: number, camZoom = 1): void {
+    const safeZoom = Math.max(0.75, camZoom || 1);
     if (
       Math.abs(camScrollX - this.lastCamScrollX) < 0.05 &&
-      Math.abs(camScrollY - this.lastCamScrollY) < 0.05
+      Math.abs(camScrollY - this.lastCamScrollY) < 0.05 &&
+      Math.abs(safeZoom - this.lastCamZoom) < 0.002
     ) {
       return;
     }
+    const zoomChanged = Math.abs(safeZoom - this.lastCamZoom) >= 0.002;
     this.lastCamScrollX = camScrollX;
     this.lastCamScrollY = camScrollY;
+    this.lastCamZoom = safeZoom;
+    const invZoom = 1 / safeZoom;
     for (let i = 0; i < this.layers.length; i++) {
       const factor = this.scrollFactors[i] ?? 0.2;
       const layer = this.layers[i]!;
       layer.tilePositionX = camScrollX * factor;
-      layer.tilePositionY = camScrollY * factor * 0.16;
+      // L0 不做纵向平铺滚动，杜绝平板/窄房出现“天空循环到地板下方”的穿帮
+      layer.tilePositionY = i === 0 ? 0 : Math.max(-28, Math.min(28, camScrollY * factor * 0.1));
+      if (zoomChanged) layer.setScale(invZoom);
     }
   }
 
   public resize(logicalWidth: number, logicalHeight: number): void {
     const w = Math.min(LOGICAL_MAX_WIDTH, Math.max(320, Math.ceil(logicalWidth)));
     const h = Math.min(LOGICAL_MAX_HEIGHT, Math.max(240, Math.ceil(logicalHeight)));
-    for (const layer of this.layers) {
+    this.fitLayersToViewport(w, h, Number.isFinite(this.lastCamZoom) ? this.lastCamZoom : 1);
+  }
+
+  private fitLayersToViewport(w: number, h: number, camZoom: number): void {
+    this.viewW = w;
+    this.viewH = h;
+    const coverScale = h > 360 ? h / 360 : 1;
+    const invZoom = 1 / Math.max(0.75, camZoom);
+    for (let i = 0; i < this.layers.length; i++) {
+      const layer = this.layers[i]!;
+      layer.setPosition(this.viewW * 0.5, this.viewH * 0.5);
       layer.setSize(w, h);
+      layer.setTileScale(coverScale, coverScale);
+      layer.setScale(invZoom);
     }
   }
 

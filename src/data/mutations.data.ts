@@ -110,7 +110,7 @@ export const MUTATION_CATALOG: Readonly<Record<MutationId, MutationDefinition>> 
     faction: 'citrinitas',
     iconSlot: 27,
     roleTagZh: '暴击极速刷技能',
-    formulaSummaryZh: '每次触发暴击立即缩减双技能剩余 CD min(1.6s, 0.45s+0.07s×C)（内置间隔 0.20s）。',
+    formulaSummaryZh: '每次触发暴击立即缩减双技能剩余 CD min(1.6s, 0.45s+0.07s×C)（内置间隔 0.45s）。',
   },
   mut_support_resonance: {
     id: 'mut_support_resonance',
@@ -211,7 +211,7 @@ export function formatMutationLiveEffectZh(
     case 'mut_point_blank':
       return `远程 ≤96px 贴脸独立增伤 ×${MUTATION_MATH.pointBlankMultiplier(C).toFixed(2)}`;
     case 'mut_tactical_reload':
-      return `暴击立即缩减双技能 CD -${MUTATION_MATH.tacticalReloadCdSec(C).toFixed(2)}s（0.2s 间隔）`;
+      return `暴击立即缩减双技能 CD -${MUTATION_MATH.tacticalReloadCdSec(C).toFixed(2)}s（0.45s 间隔）`;
     case 'mut_support_resonance':
       return `距己方哨塔/陷阱 ≤180px 时全武器增伤 +${Math.round(MUTATION_MATH.supportResonanceBonusRatio(C) * 100)}%`;
     case 'mut_barbed_tips':

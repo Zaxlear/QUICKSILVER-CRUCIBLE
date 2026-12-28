@@ -60,11 +60,11 @@ export function formatEnemyOverheadLabel(params: {
   readonly embeddedArrows: number;
   readonly statusBadge: string;
 }): string {
-  if (params.isBoss) return params.isStunned ? 'STUN!' : params.statusBadge;
+  if (params.isBoss) return params.isStunned ? '破防!' : params.statusBadge;
   const elitePrefix = params.isElite
     ? `★${params.eliteAffixes.map((a) => ELITE_AFFIX_CATALOG[a].badgeZh).join('·')} `
     : '';
-  return `${elitePrefix}${params.isShielded ? '⛨WARD ' : ''}${params.isStunned ? 'STUN! ' : ''}${params.hp}/${params.maxHp}${params.embeddedArrows > 0 ? ` ➴${params.embeddedArrows}` : ''}${params.statusBadge ? ` [${params.statusBadge}]` : ''}`;
+  return `${elitePrefix}${params.isShielded ? '⛨庇护 ' : ''}${params.isStunned ? '破防! ' : ''}${params.hp}/${params.maxHp}${params.embeddedArrows > 0 ? ` ➴${params.embeddedArrows}` : ''}${params.statusBadge ? ` [${params.statusBadge}]` : ''}`;
 }
 
 export class EnemyOverheadLabelMemo {

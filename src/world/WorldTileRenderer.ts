@@ -126,7 +126,7 @@ export class WorldTileRenderer {
       this.mainLayer = map.createBlankLayer('qc_tile_main', tileset, worldX, worldY);
 
       if (this.backLayer) {
-        this.backLayer.setDepth(DepthLayer.TILE_BACK).setPipeline('Light2D');
+        this.backLayer.setDepth(DepthLayer.TILE_BACK).setPipeline('Light2D').setAlpha(0.74);
         this.registrar.registerWorldLit(this.backLayer);
       }
       if (this.mainLayer) {
@@ -164,7 +164,7 @@ export class WorldTileRenderer {
           ty - this.originTileY,
           false
         );
-        if (tile) tile.tint = 0x9aa5b8;
+        if (tile) tile.tint = 0x454e68;
       }
     }
 
@@ -174,7 +174,7 @@ export class WorldTileRenderer {
         let f = computeGridAutotileIndex(isSolid, tx, ty);
         if (climbRight.has(key)) f = SPECIAL_TILE_INDEX.CLIMB_WALL_RIGHT;
         else if (climbLeft.has(key)) f = SPECIAL_TILE_INDEX.CLIMB_WALL_LEFT;
-        else if (!isSolid(tx, ty - 1) && ((tx * 7 + ty) & 7) === 0) f = SPECIAL_TILE_INDEX.FURNACE_MOLTEN_GRATE;
+        else if (!isSolid(tx, ty - 1) && ((tx * 7 + ty) & 15) === 0) f = SPECIAL_TILE_INDEX.FURNACE_MOLTEN_GRATE;
         else if (f === 46 && ((tx + ty) & 3) === 0) f = SPECIAL_TILE_INDEX.SOLID_ALT_MASONRY;
         this.mainLayer.putTileAt(f, tx - this.originTileX, ty - this.originTileY, false);
       }

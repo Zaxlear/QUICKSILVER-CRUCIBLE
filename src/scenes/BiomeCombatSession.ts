@@ -11,15 +11,10 @@ import { ProjectilePool } from '../combat/ProjectilePool';
 import type { ClockController } from '../core/ClockController';
 import type { DeterministicRng } from '../core/DeterministicRng';
 import { EventBus } from '../core/EventBus';
+import { NarrativeStore } from '../core/NarrativeSessionStore';
 import { RNG_CHANNEL_HASH, type TrapKind } from '../data/runes.data';
 import type { SkillSlotId } from '../data/skills.data';
-import {
-  COMBAT_CONSTANTS,
-  WEAPON_CATALOG,
-  type PlayerCombatHudSnapshot,
-  type WeaponId,
-  type WeaponSlotId,
-} from '../data/weapons.data';
+import { COMBAT_CONSTANTS, WEAPON_CATALOG, type PlayerCombatHudSnapshot, type WeaponId, type WeaponSlotId } from '../data/weapons.data';
 import type { BaseEnemy } from '../entities/enemies/BaseEnemy';
 import { EnemyDirector } from '../entities/enemies/EnemyDirector';
 import type { PlayerEntity } from '../entities/player/PlayerEntity';
@@ -31,13 +26,11 @@ import { ParticleDirector } from '../render/vfx/ParticleDirector';
 import { CombatLootSpawner } from '../world/CombatLootSpawner';
 import type { GeneratedBiomeDag } from '../world/DagBiomeGenerator';
 import type { BakedStitchedWorld } from '../world/DoorSocketStitcher';
+import { EnemyFloorHazardPool } from '../world/EnemyFloorHazardPool';
 import type { IWorldDisplayRegistrar } from '../world/ParallaxComposer';
 import { BiomeEconomyCoordinator } from './BiomeEconomyCoordinator';
 import { applyResolvedProjectileImpacts, applyResolvedWeaponHits } from './CombatHitResolver';
-import {
-  buildPlayerCombatHudSnapshot, CombatModalController, executePlayerWeaponStageSpawn,
-  resolvePlayerShieldAndCarapaceHooks, stepEnemyDirectorRoster,
-} from './CombatModalAndRosterBridge';
+import { buildPlayerCombatHudSnapshot, CombatModalController, executePlayerWeaponStageSpawn, resolvePlayerShieldAndCarapaceHooks, stepEnemyDirectorRoster } from './CombatModalAndRosterBridge';
 import { QuicksilverEchoController } from './QuicksilverEchoSystem';
 import { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
 
@@ -46,6 +39,7 @@ export class BiomeCombatSession {
   public readonly hitboxes: HitboxManager;
   public readonly projectiles: ProjectilePool;
   public readonly particles: ParticleDirector;
+  public readonly hazards: EnemyFloorHazardPool;
   public readonly loot: CombatLootSpawner;
   public readonly director: EnemyDirector;
   public readonly synergy: SkillAndSynergyCoordinator;
@@ -81,22 +75,19 @@ export class BiomeCombatSession {
     this.hitboxes = new HitboxManager();
     this.projectiles = new ProjectilePool();
     this.particles = new ParticleDirector(scene, cameraRig, baked);
+    this.hazards = new EnemyFloorHazardPool(scene, registrar, lighting);
     this.loot = new CombatLootSpawner(scene, registrar, dag, player.inventory, lootRng);
-    this.director = new EnemyDirector(scene, registrar, dag, rootRng);
+    this.director = new EnemyDirector(scene, registrar, dag, rootRng, NarrativeStore.maxCrucibleHeat);
     this.synergy = new SkillAndSynergyCoordinator(
       scene, dag.biomeId, player, this.director.enemies, this.projectiles, this.particles,
       cameraRig, lighting, postFx, () => this.targetViewsScratch,
       (victim) => this.director.notifyEnemyKilled(victim)
     );
-    this.defenseHooks = resolvePlayerShieldAndCarapaceHooks(
-      player, this.director.enemies, this.particles, lighting, this.synergy
-    );
-    this.modals = new CombatModalController(player, this.loot, lootRng, clock, cameraRig, () => {
-      this.emitHudSnapshot();
-    });
+    this.defenseHooks = resolvePlayerShieldAndCarapaceHooks(player, this.director.enemies, this.particles, lighting, this.synergy);
+    this.modals = new CombatModalController(player, this.loot, lootRng, clock, cameraRig, () => this.emitHudSnapshot());
     this.economy = new BiomeEconomyCoordinator(
-      scene, registrar, dag, rootRng, lootRng, player, this.loot,
-      this.particles, cameraRig, postFx, this.modals
+      scene, registrar, dag, rootRng, lootRng, player, this.loot, this.particles, cameraRig, postFx, this.modals,
+      (wasFullHp) => this.synergy.mutations.resolveFlaskOrFoodModifier(player.inventory.loadout.activeMutationIds, wasFullHp).healMultiplier
     );
     this.modals.attachEconomyHooks(this.economy.buildModalHooks());
     this.refreshTargetViews();
@@ -106,9 +97,7 @@ export class BiomeCombatSession {
   public get agents(): readonly BaseEnemy[] { return this.director.enemies; }
   public get targetViews(): readonly CombatTargetView[] { return this.targetViewsScratch; }
   public get lastHitStopMs(): number { return this.lastRecordedHitStopMs; }
-  public get isShieldRefractSustained(): boolean {
-    return this.shieldRefractPulseSec > 0 || this.synergy.skillRuntime.aegisUrnSec > 0;
-  }
+  public get isShieldRefractSustained(): boolean { return this.shieldRefractPulseSec > 0 || this.synergy.skillRuntime.aegisUrnSec > 0; }
 
   public applyTrapDamageToEnemy(enemyId: string, kind: TrapKind, flatDamage: number, wx: number, wy: number): void {
     this.synergy.applyAuxiliaryDamageToTarget(enemyId, flatDamage, true, wx, wy);
@@ -137,6 +126,7 @@ export class BiomeCombatSession {
     const cue = this.hitStop.registerImpact('PARRY', true, true, null, 0);
     this.lastRecordedHitStopMs = cue.hitStopMs;
     this.cameraRig.addTrauma(cue.traumaDelta);
+    this.cameraRig.triggerZoomPunch(0.05);
     this.postFx.chromaticImpact.triggerPulse(cue.chromaticIntensity, px, py - 18, this.cameraRig.worldMainCam);
     this.lighting.spawnTransientFlash(px + facing * 14, py - 18, shieldId === 'wpn_mirror_aegis' ? 0x38bdf8 : 0xfbbf24, 240, 2.7, 190);
   }
@@ -171,7 +161,10 @@ export class BiomeCombatSession {
     );
     if (projImpacts.length > 0) applyResolvedProjectileImpacts(this.resolverCtx(), projImpacts, this.onRespawnPlayer);
 
-    stepEnemyDirectorRoster(dtSec, this.director, this.baked.solidRects, this.player, this.projectiles, this.particles, this.lighting, this.synergy, this.onRespawnPlayer, this.cameraRig, activeRoomId, this.baked.oneWayPlatforms, this.dag.biomeId);
+    stepEnemyDirectorRoster(dtSec, this.director, this.baked.solidRects, this.player, this.projectiles, this.particles, this.lighting, this.synergy, this.onRespawnPlayer, this.cameraRig, activeRoomId, this.baked.oneWayPlatforms, this.dag.biomeId, this.hazards);
+    this.hazards.stepFixed(dtSec, px, py, this.player.isInvulnerable, (dmg, dirX) => {
+      if (this.player.receiveIncomingHit(dmg, dirX, false) === 'dead') this.onRespawnPlayer();
+    });
     this.echoCtrl.stepFixed({
       dtMs: dtSec * 1000, clock: this.clock, player: this.player, enemies: this.director.enemies,
       projectiles: this.projectiles, particles: this.particles, lighting: this.lighting,
@@ -179,13 +172,7 @@ export class BiomeCombatSession {
     });
     this.synergy.stepFixed(dtSec, this.heroSprite);
     const interactReady = interactPressed && !this.modals.isModalOpen;
-    this.loot.stepFixed(
-      dtSec, px, py, interactReady,
-      (drop) => this.modals.openWeaponCompare(drop),
-      (scr) => this.modals.openScrollPick(scr.id),
-      () => this.modals.setMutationForgeOpen(true),
-      (chest) => this.modals.openCursedChestModal(chest.id)
-    );
+    this.loot.stepFixed(dtSec, px, py, interactReady, (d) => this.modals.openWeaponCompare(d), (s) => this.modals.openScrollPick(s.id), () => this.modals.setMutationForgeOpen(true), (c) => this.modals.openCursedChestModal(c.id));
     this.economy.stepFixed(dtSec, px, py, interactReady, recycleHeld && !this.modals.isModalOpen, this.baked, this.modals);
     this.particles.syncProjectileSprites(this.projectiles);
     this.particles.syncPlayerWeaponCues(px, py, facing, this.player.stats.isCleaverRhythmWindowOpen, this.player.stats.rapierCritWindowMs > 0, (this.clock.totalFixedTicks >> 2) & 1 ? 1 : 0);
@@ -208,14 +195,9 @@ export class BiomeCombatSession {
   }
 
   public destroy(): void {
-    this.economy.destroy();
-    this.modals.destroy();
-    this.synergy.destroy();
-    this.director.destroy();
-    this.loot.destroy();
-    this.particles.destroy();
-    this.hitboxes.releaseAll();
-    this.projectiles.releaseAll();
+    this.economy.destroy(); this.modals.destroy(); this.synergy.destroy(); this.hazards.destroy();
+    this.director.destroy(); this.loot.destroy(); this.particles.destroy();
+    this.hitboxes.releaseAll(); this.projectiles.releaseAll();
   }
 
   private resolverCtx() {

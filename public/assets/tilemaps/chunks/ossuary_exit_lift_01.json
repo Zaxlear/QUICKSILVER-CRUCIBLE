@@ -42,6 +42,30 @@
       "tileY": 22,
       "widthTiles": 8,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 12,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 26,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 33,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 5
     }
   ],
   "oneWayPlatforms": [
@@ -76,18 +100,46 @@
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 28,
-      "tileY": 23,
+      "tileX": 8,
+      "tileY": 27,
       "preset": "VOLTAIC_CYAN",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 22,
+      "tileY": 26,
+      "preset": "TORCH_AMBER",
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 35,
+      "tileY": 27,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 14,
+      "tileY": 15,
+      "preset": "MERCURY_SILVER",
       "radiusPx": 195,
       "flickerAmplitude": 0.07
     },
     {
-      "tileX": 35,
-      "tileY": 22,
+      "tileX": 29,
+      "tileY": 15,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.08
+    },
+    {
+      "tileX": 22,
+      "tileY": 10,
       "preset": "MERCURY_SILVER",
-      "radiusPx": 225,
-      "flickerAmplitude": 0.06
+      "radiusPx": 200,
+      "flickerAmplitude": 0.07
     }
   ]
 }

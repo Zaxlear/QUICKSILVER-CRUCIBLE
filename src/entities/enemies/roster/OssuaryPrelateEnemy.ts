@@ -109,7 +109,7 @@ export class OssuaryPrelateEnemy extends BaseEnemy {
   }
 }
 
-type AssassinPhase = 'PROWL' | 'SMOKE_VANISH' | 'AMBUSH_WINDUP' | 'CROSS_SLASH_1' | 'CROSS_SLASH_2' | 'COOLDOWN';
+type AssassinPhase = 'PROWL' | 'SMOKE_VANISH' | 'AMBUSH_WINDUP' | 'CROSS_SLASH_1' | 'AMBUSH_WINDUP_2' | 'CROSS_SLASH_2' | 'COOLDOWN';
 
 export class PendulumAssassinEnemy extends BaseEnemy {
   private phase: AssassinPhase = 'PROWL';
@@ -124,7 +124,7 @@ export class PendulumAssassinEnemy extends BaseEnemy {
 
   protected override resolvePoseSuffix(): string {
     if (this.phase === 'SMOKE_VANISH') return 'smoke_0';
-    if (this.phase === 'AMBUSH_WINDUP') return 'windup_0';
+    if (this.phase === 'AMBUSH_WINDUP' || this.phase === 'AMBUSH_WINDUP_2') return 'windup_0';
     if (this.phase === 'CROSS_SLASH_1' || this.phase === 'CROSS_SLASH_2') return 'attack_0';
     const bit = (Math.floor(this.animClockMs / 150) & 1) as 0 | 1;
     return this.aggroed ? `move_${bit}` : `idle_${bit}`;
@@ -161,11 +161,13 @@ export class PendulumAssassinEnemy extends BaseEnemy {
       return;
     }
 
-    if (this.phase === 'AMBUSH_WINDUP') {
+    if (this.phase === 'AMBUSH_WINDUP' || this.phase === 'AMBUSH_WINDUP_2') {
       this.telegraph = 'YELLOW_PARRIABLE';
-      if ((this.phaseMs += dtMs) >= this.spec.primaryWindupMs) {
+      const limit = this.phase === 'AMBUSH_WINDUP' ? this.spec.primaryWindupMs : Math.max(150, this.spec.secondaryWindupMs);
+      if ((this.phaseMs += dtMs) >= limit) {
         this.telegraph = 'NONE';
-        this.phase = 'CROSS_SLASH_1';
+        this.facing = ctx.playerX >= this.x ? 1 : -1;
+        this.phase = this.phase === 'AMBUSH_WINDUP' ? 'CROSS_SLASH_1' : 'CROSS_SLASH_2';
         this.phaseMs = 0;
         this.slashHit = false;
       }
@@ -174,7 +176,7 @@ export class PendulumAssassinEnemy extends BaseEnemy {
 
     if (this.phase === 'CROSS_SLASH_1' || this.phase === 'CROSS_SLASH_2') {
       this.phaseMs += dtMs;
-      this.x = clampGroundX(this.x + this.facing * 180 * dtSec, this.patrolMinX, this.patrolMaxX);
+      this.stepHorizontalLunge(ctx, this.facing * 180 * dtSec);
       if (!this.slashHit && Math.abs(ctx.playerX - this.x) <= 42 && Math.abs(ctx.playerY - this.y) <= 38) {
         this.slashHit = true;
         const dmg = this.phase === 'CROSS_SLASH_1' ? this.spec.primaryDamage : this.spec.secondaryDamage;
@@ -182,9 +184,9 @@ export class PendulumAssassinEnemy extends BaseEnemy {
       }
       if (this.phaseMs >= 85) {
         if (this.phase === 'CROSS_SLASH_1') {
-          this.phase = 'CROSS_SLASH_2';
+          this.phase = 'AMBUSH_WINDUP_2';
           this.phaseMs = 0;
-          this.slashHit = false;
+          this.telegraph = 'YELLOW_PARRIABLE';
         } else {
           this.phase = 'COOLDOWN';
           this.phaseMs = 650;

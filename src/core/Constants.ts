@@ -18,8 +18,8 @@ export const MAX_HARDWARE_LIGHTS = 24;
 export const HERO_CORE_LIGHT_SLOTS = 1;
 export const MAX_TRANSIENT_COMBAT_LIGHTS = 9;
 export const MAX_AMBIENT_ANCHOR_LIGHTS = 14;
-export const HERO_MERCURY_LIGHT_RADIUS_PX = 135;
-export const HERO_MERCURY_LIGHT_INTENSITY = 1.35;
+export const HERO_MERCURY_LIGHT_RADIUS_PX = 205;
+export const HERO_MERCURY_LIGHT_INTENSITY = 1.48;
 
 export const MAX_DPR_CAP = 3;
 export const INTEGER_ZOOM_SNAP_TOLERANCE = 0.08;
@@ -30,7 +30,7 @@ export const MOBILE_HOME_SAFE_BOTTOM_PX = 22;
 
 export const PALETTE_VOID_HEX = '#0B0C10';
 export const PALETTE_VOID_NUM = 0x0b0c10;
-export const AMBIENT_SLATE_NUM = 0x272c42;
+export const AMBIENT_SLATE_NUM = 0x5c6482;
 export const MERCURY_CORE_LIGHT_NUM = 0xb8c4d4;
 export const TORCH_AMBER_LIGHT_NUM = 0xe0ae53;
 

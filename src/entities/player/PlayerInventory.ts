@@ -39,6 +39,7 @@ export class PlayerInventory {
   private primary: RolledWeaponInstance;
   private secondary: RolledWeaponInstance;
   private ammoRemaining = 6;
+  private ammoRegenAccumSec = 0;
   private instanceSeq = 1;
 
   public constructor(
@@ -114,7 +115,7 @@ export class PlayerInventory {
   ): RolledWeaponInstance {
     const def = WEAPON_CATALOG[weaponId];
     const eligible = AFFIX_CATALOG.filter((a) => isAffixEligibleForWeapon(a, def.category));
-    const chosenIds = rollDeterministicAffixIds(lootRng, eligible, isColorlessLegendary ? 'S' : forgeGrade);
+    const chosenIds = rollDeterministicAffixIds(lootRng, eligible, isColorlessLegendary ? 'S' : forgeGrade, level);
     const effectiveGrade: ForgeGrade = isColorlessLegendary ? 'S' : forgeGrade;
     const bonusStatColor =
       FORGE_GRADE_BONUS[effectiveGrade].bonusScrollCount > 0
@@ -140,6 +141,7 @@ export class PlayerInventory {
 
     const maxAmmo = WEAPON_CATALOG[nextWeapon.weaponId].maxAmmo;
     if (maxAmmo !== null) this.ammoRemaining = maxAmmo;
+    this.ammoRegenAccumSec = 0;
     return displaced;
   }
 
@@ -147,6 +149,22 @@ export class PlayerInventory {
     if (this.ammoRemaining <= 0) return false;
     this.ammoRemaining -= 1;
     return true;
+  }
+
+  public stepAmmoRegen(dtSec: number): void {
+    const pDef = WEAPON_CATALOG[this.primary.weaponId];
+    const sDef = WEAPON_CATALOG[this.secondary.weaponId];
+    const rangedDef = pDef.maxAmmo !== null ? pDef : sDef.maxAmmo !== null ? sDef : null;
+    if (!rangedDef || rangedDef.maxAmmo === null || this.ammoRemaining >= rangedDef.maxAmmo) {
+      this.ammoRegenAccumSec = 0;
+      return;
+    }
+    const intervalSec = rangedDef.category === 'RANGED_CROSSBOW' ? 0.9 : 1.6;
+    this.ammoRegenAccumSec += dtSec;
+    if (this.ammoRegenAccumSec >= intervalSec) {
+      this.ammoRegenAccumSec -= intervalSec;
+      this.ammoRemaining = Math.min(rangedDef.maxAmmo, this.ammoRemaining + 1);
+    }
   }
 
   public refillBowArrows(amount?: number): void {

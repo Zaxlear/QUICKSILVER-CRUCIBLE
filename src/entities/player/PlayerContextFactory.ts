@@ -74,9 +74,9 @@ export function createPlayerContext(params: {
       EventBus.emit('audio:sfx_requested', { sfxId, worldX: physics.x });
       hooks?.notifyWeaponStageActive?.(weaponId, stageIndex, slot);
     },
-    notifyFlaskDrunk: (healedAmount) => {
+    notifyFlaskDrunk: (healedAmount, wasFullHp) => {
       EventBus.emit('audio:sfx_requested', { sfxId: 'sfx_flask_drink', worldX: physics.x });
-      hooks?.notifyFlaskDrunk?.(healedAmount);
+      hooks?.notifyFlaskDrunk?.(healedAmount, wasFullHp);
     },
     notifyAttackStarted: (comboIndex) => {
       const wpnId = inventory.getSlotWeapon(ctxRef.activeWeaponSlot).weaponId;

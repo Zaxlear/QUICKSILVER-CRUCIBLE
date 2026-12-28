@@ -204,7 +204,7 @@ export class TeleporterNetwork {
       );
       const tagText = this.registrar.registerCrispOverlay(
         this.scene.add
-          .text(wx, wy - 50, 'STELE', {
+          .text(wx, wy - 50, '传送碑', {
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
             fontSize: '9px',
             color: '#7C8599',
@@ -228,7 +228,7 @@ export class TeleporterNetwork {
   private activateStele(st: TeleporterSteleNode, notify: boolean): void {
     st.activated = true;
     st.sprite.setFrame('stele_active_0');
-    st.tagText.setText('✦ WARP READY').setColor('#38BDF8');
+    st.tagText.setText('✦ 传送碑').setColor('#38BDF8');
     this.registrar.registerAmbientLight({
       id: `stele_light_${st.nodeId}`,
       x: st.worldX,

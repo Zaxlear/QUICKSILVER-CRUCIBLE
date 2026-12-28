@@ -31,13 +31,12 @@ import type { LocomotionVfxRenderer } from '../render/vfx/LocomotionVfxRenderer'
 import { ParticleDirector } from '../render/vfx/ParticleDirector';
 import { DialogueBannerController } from '../world/DialogueBannerController';
 import type { BakedStitchedWorld } from '../world/DoorSocketStitcher';
+import { EnemyFloorHazardPool } from '../world/EnemyFloorHazardPool';
 import { GoldPickupPool } from '../world/GoldPickupPool';
 import type { IWorldDisplayRegistrar } from '../world/ParallaxComposer';
 import { restorePlayerCarryover, type RunCarryoverSnapshot } from './BiomeUiCommandBridge';
 import { BossArenaVisuals } from './BossArenaVisuals';
-import {
-  bindArenaUiCommands, buildArenaHookBundle, triggerArenaParryShockwave, triggerArenaPlayerWeaponStage,
-} from './BossCombatHelpers';
+import { bindArenaUiCommands, buildArenaHookBundle, handleBossMeleeParried, triggerArenaParryShockwave, triggerArenaPlayerWeaponStage } from './BossCombatHelpers';
 import { applyResolvedProjectileImpacts, applyResolvedWeaponHits } from './CombatHitResolver';
 import { resolvePlayerShieldAndCarapaceHooks } from './CombatModalAndRosterBridge';
 import { QuicksilverEchoController } from './QuicksilverEchoSystem';
@@ -55,6 +54,7 @@ export class BossArenaRig {
   public readonly projectiles = new ProjectilePool();
   public readonly particles: ParticleDirector;
   public readonly telegraph: TelegraphRenderer;
+  public readonly hazards: EnemyFloorHazardPool;
   public readonly synergy: SkillAndSynergyCoordinator;
   public readonly goldPool: GoldPickupPool;
   public readonly curse: CurseStateController;
@@ -83,8 +83,12 @@ export class BossArenaRig {
   ) {
     NarrativeStore.resetArenaEndingFlow();
     const centerX = arenaWidthPx * 0.5;
+    const heat = NarrativeStore.maxCrucibleHeat;
+    const hpScale = 1 + heat * 0.16;
+    const damageScale = 1 + heat * 0.14;
     this.visuals = new BossArenaVisuals(scene, registrar, lighting, baked, bossId, centerX, floorY, arenaWidthPx);
     this.telegraph = new TelegraphRenderer(scene, registrar);
+    this.hazards = new EnemyFloorHazardPool(scene, registrar, lighting);
     this.hitStop = new HitStopController(clock);
     this.particles = new ParticleDirector(scene, cameraRig, baked);
     this.goldPool = new GoldPickupPool(scene, registrar, 32);
@@ -96,8 +100,8 @@ export class BossArenaRig {
     });
 
     this.boss = bossId === 'boss_01_furnace_warden'
-      ? new FurnaceWardenBoss(scene, registrar, this.telegraph, { x: arenaWidthPx - 170, y: floorY, minX: 72, maxX: arenaWidthPx - 72, arenaCallbacks: arenaHooks })
-      : new GrandAlchemistBoss(scene, registrar, this.telegraph, { x: centerX + 90, y: floorY, minX: 76, maxX: arenaWidthPx - 76, arenaCallbacks: arenaHooks });
+      ? new FurnaceWardenBoss(scene, registrar, this.telegraph, { x: arenaWidthPx - 170, y: floorY, minX: 72, maxX: arenaWidthPx - 72, hpScale, damageScale, arenaCallbacks: arenaHooks })
+      : new GrandAlchemistBoss(scene, registrar, this.telegraph, { x: centerX + 90, y: floorY, minX: 76, maxX: arenaWidthPx - 76, hpScale, damageScale, arenaCallbacks: arenaHooks });
     this.bossList = [this.boss];
 
     const initInv = carryover ? new PlayerInventory(carryover.primaryWeapon, carryover.secondaryWeapon, carryover.loadout) : undefined;
@@ -112,13 +116,9 @@ export class BossArenaRig {
         emitLocomotionVfx: (kind, dirX) => locomotionVfx.emitCue(kind, this.player.physics.x, this.player.physics.y, dirX),
         setShieldRefractActive: (a) => shaderCtrl.setPlayerParryShield(a || this.synergy?.skillRuntime.aegisUrnSec > 0),
         triggerHitFlash: (ms) => { shaderCtrl.triggerHeroHitFlash(ms); cameraRig.addTrauma(0.38); },
-        notifyWeaponStageActive: (wid, idx, slot) => triggerArenaPlayerWeaponStage({
-          weaponId: wid, stageIndex: idx, slot, player: this.player, projectiles: this.projectiles,
-          hitboxes: this.hitboxes, particles: this.particles, targets: this.targetScratch,
-          chainScratch: this.chainScratch, resolverCtx: this.resolverCtx(),
-        }),
+        notifyWeaponStageActive: (wid, idx, slot) => triggerArenaPlayerWeaponStage({ weaponId: wid, stageIndex: idx, slot, player: this.player, projectiles: this.projectiles, hitboxes: this.hitboxes, particles: this.particles, targets: this.targetScratch, chainScratch: this.chainScratch, resolverCtx: this.resolverCtx() }),
         notifyParrySucceeded: () => triggerArenaParryShockwave(this.player, this.hitboxes, this.particles, this.hitStop, cameraRig, postFx, this.bossList),
-        notifyFlaskDrunk: (amt) => defenseHooks.handleFlaskDrunk(amt),
+        notifyFlaskDrunk: (amt, wasFull) => defenseHooks.handleFlaskDrunk(amt, wasFull),
         notifySkillActivated: (slot) => this.synergy.activateSkillSlot(slot),
         absorbIncomingWithSkillShield: (raw) => defenseHooks.absorbIncomingWithSkillShield(raw),
         tryEmergencyCarapaceSave: (b, a) => defenseHooks.tryEmergencyCarapaceSave(b, a),
@@ -133,10 +133,7 @@ export class BossArenaRig {
     const biomeRef = bossId === 'boss_01_furnace_warden' ? 'biome_02_vitriol_sewers' : 'biome_04_crucible_apex';
     this.synergy = new SkillAndSynergyCoordinator(scene, biomeRef, this.player, this.bossList, this.projectiles, this.particles, cameraRig, lighting, postFx, () => this.targetScratch);
     const defenseHooks = resolvePlayerShieldAndCarapaceHooks(this.player, this.bossList, this.particles, lighting, this.synergy);
-    this.unbindChoice = bindArenaUiCommands({
-      boss: this.boss, player: this.player, onCommitVictory: () => this.commitBossVictory(),
-      onCheckVictory: () => this.checkBossVictory(), onEmitHud: () => this.emitBossHud(),
-    });
+    this.unbindChoice = bindArenaUiCommands({ boss: this.boss, player: this.player, onCommitVictory: () => this.commitBossVictory(), onCheckVictory: () => this.checkBossVictory(), onEmitHud: () => this.emitBossHud() });
     this.emitBossHud();
   }
 
@@ -170,14 +167,18 @@ export class BossArenaRig {
       dtSec, dtMs: dtSec * 1000, playerX: px, playerY: py, playerFacing: facing, playerStealthed: false, solidRects: this.baked.solidRects, roomAllies: this.bossList,
       onStrikePlayer: (dmg, dirX, parriable, src) => {
         const res = this.player.receiveIncomingHit(dmg, dirX, parriable);
-        if (res === 'parried') src.forceStun(src.onParriedByPlayer());
+        if (res === 'parried') handleBossMeleeParried(this.player, src, this.synergy, this.particles);
         else if (res === 'dead') this.onPlayerRespawnToSanctum();
       },
       onSpawnProjectile: (sid, ox, oy, vx, vy, dmg, g, kind) => this.projectiles.spawnEnemyFlaskBolt(sid, ox, oy, vx, vy, dmg, g, kind),
-      onSpawnAcidOrFireHazard: (wx, wy, rad) => this.lighting.spawnTransientFlash(wx, wy, 0x3ce682, rad * 2, 2.2, 220),
+      onSpawnAcidOrFireHazard: (wx, wy, rad, isPoison) => this.hazards.spawn(wx, wy, rad, isPoison, 3.2, Math.round(12 * this.boss.damageScale)),
+      onDrawBeam: (k, x0, y0, x1, y1, hot) => this.telegraph.drawBeam(k, x0, y0, x1, y1, hot),
       onDrawGroundEffect: (k, gx, gy) => this.telegraph.drawGroundEffect(k, gx, gy),
     }, this.projectiles.getEmbeddedArrowCount(this.boss.id));
     this.telegraph.endFrame();
+    this.hazards.stepFixed(dtSec, px, py, this.player.isInvulnerable, (dmg, dirX) => {
+      if (this.player.receiveIncomingHit(dmg, dirX, false) === 'dead') this.onPlayerRespawnToSanctum();
+    });
     this.echoCtrl.stepFixed({ dtMs: dtSec * 1000, clock: this.clock, player: this.player, enemies: this.bossList, projectiles: this.projectiles, particles: this.particles, lighting: this.lighting, cameraRig: this.cameraRig, postFx: this.postFx, ghostTrail: this.ghostTrail, heroFrameName: this.heroSprite.frame.name });
 
     const shieldHp = this.boss instanceof GrandAlchemistBoss ? this.boss.prismShieldHp : 0;
@@ -187,7 +188,7 @@ export class BossArenaRig {
     this.synergy.stepFixed(dtSec, this.heroSprite);
     this.goldPool.stepFixed(dtSec, px, py, this.baked.solidRects, this.baked.oneWayPlatforms, (amt, wx, wy) => {
       this.player.stats.gold += amt;
-      this.particles.damageNumbers.spawnLabel(wx, wy - 18, `+${amt}G`, 'PARRY');
+      this.particles.damageNumbers.spawnLabel(wx, wy - 18, `+${amt}金`, 'PARRY');
     });
     this.particles.syncProjectileSprites(this.projectiles);
     this.particles.stepFixed(dtSec);
@@ -205,7 +206,7 @@ export class BossArenaRig {
   }
 
   public destroy(): void {
-    this.unbindChoice(); this.curse.unmount(); this.goldPool.destroy();
+    this.unbindChoice(); this.curse.unmount(); this.goldPool.destroy(); this.hazards.destroy();
     EventBus.emit('boss:hud_updated', null);
     this.bannerCtrl.destroy(); this.synergy.destroy(); this.boss.destroy();
     this.visuals.destroy(); this.telegraph.destroy(); this.particles.destroy();
@@ -217,19 +218,18 @@ export class BossArenaRig {
   }
   private commitBossVictory(): void {
     if (this.victoryCommitted) return;
-    this.victoryCommitted = true;
-    this.curse.recordEnemyKilled(false, true);
-    NarrativeStore.recordBossDefeated(this.bossId);
+    this.victoryCommitted = true; this.hazards.clearAll();
+    this.curse.recordEnemyKilled(false, true); NarrativeStore.recordBossDefeated(this.bossId);
     const goldOut = rollEnemyGoldDrop(this.goldRng, { biomeDepth: this.bossId === 'boss_01_furnace_warden' ? 2 : 4, crucibleHeat: NarrativeStore.maxCrucibleHeat, isElite: true, bossId: this.bossId });
     this.goldPool.spawnBurst(goldOut.chunks, true, this.boss.x, this.boss.y);
     this.player.stats.ichor += this.bossId === 'boss_01_furnace_warden' ? 85 : 180;
     if (this.bossId === 'boss_01_furnace_warden') {
       EventBus.emit('world:rune_unlocked', { runeId: 'rune_calcined_ram', nameZh: '煅烧震地符文' });
       this.particles.damageNumbers.spawnLabel(this.boss.x, this.boss.y - 54, '✦获得【煅烧震地符文】+ 特斯拉哨塔图纸!', 'PARRY');
-      this.visuals.revealExitGate('[E/ACT] 晋升 III. 发条骸骨堂');
+      this.visuals.revealExitGate('交互 · 晋升 III. 发条骸骨堂');
     } else {
       this.bannerCtrl.showEndingEpilogue(this.boss instanceof GrandAlchemistBoss && this.boss.endingState === 'END_TRUE_RETURN_PAIN', this.player.physics.x);
-      this.visuals.revealExitGate('[E/ACT] 水银回流 -> 永恒锻炉圣所');
+      this.visuals.revealExitGate('交互 · 水银回流 -> 永恒锻炉圣所');
     }
   }
   private resolverCtx() {

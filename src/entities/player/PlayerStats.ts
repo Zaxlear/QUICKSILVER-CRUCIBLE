@@ -178,7 +178,6 @@ export class PlayerStats {
   public evaluateCleaverSecondInput(): boolean {
     if (this.cleaverS1ElapsedMs < 0) return false;
     if (this.cleaverS1ElapsedMs < COMBAT_CONSTANTS.CLEAVER_RHYTHM_MIN_MS) {
-      this.cleaverMashedEarly = true;
       this.cleaverRhythmPrimed = false;
       return false;
     }

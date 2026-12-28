@@ -114,7 +114,7 @@ export class PlayerSkillAndMutationLoadout {
   ): RolledSkillInstance {
     const def = SKILL_CATALOG[skillId];
     const pool = AFFIX_CATALOG.filter((a) => isAffixEligibleForSkill(a, def.archetype));
-    const affixIds = rollDeterministicAffixIds(lootRng, pool, forgeGrade);
+    const affixIds = rollDeterministicAffixIds(lootRng, pool, forgeGrade, level);
     this.skillSeq += 1;
     return {
       instanceId: `skl_inst_${this.skillSeq}_${skillId}`,
@@ -172,13 +172,16 @@ export class PlayerSkillAndMutationLoadout {
     if (!spec || stats.ichor <= 0) return 0;
     const cur = this.forgeProgress[upgradeId];
     const roomLeft = Math.max(0, spec.maxIchor - cur);
-    const spend = Math.min(stats.ichor, roomLeft, customAmount ?? spec.stepIchor);
+    const isDiscrete = !upgradeId.startsWith('upg_legendary_forge_');
+    const reqStep = customAmount ?? spec.stepIchor;
+    if (isDiscrete && stats.ichor < Math.min(roomLeft, spec.stepIchor)) return 0;
+    const spend = Math.min(stats.ichor, roomLeft, reqStep);
     if (spend <= 0) return 0;
 
     stats.ichor -= spend;
     this.forgeProgress[upgradeId] = cur + spend;
     NarrativeStore.applyForgeUpgradeSpend(upgradeId, spend);
-    if (upgradeId === 'upg_flask_tier' && stats.maxFlaskCharges < 4) {
+    if (upgradeId === 'upg_flask_tier' && stats.maxFlaskCharges < 4 && spend >= spec.stepIchor) {
       stats.maxFlaskCharges += 1;
       stats.flaskCharges += 1;
     }

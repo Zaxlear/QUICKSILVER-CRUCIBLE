@@ -66,6 +66,24 @@
       "tileY": 14,
       "widthTiles": 11,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 27,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 36,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
     }
   ],
   "oneWayPlatforms": [
@@ -97,7 +115,7 @@
   ],
   "climbableWalls": [
     {
-      "tileX": 42,
+      "tileX": 43,
       "topTileY": 5,
       "heightTiles": 15,
       "normalSide": "LEFT"
@@ -172,6 +190,20 @@
         30,
         41
       ]
+    },
+    {
+      "slotId": "sp_x04",
+      "tileX": 21,
+      "tileY": 26,
+      "allowedArchetypes": [
+        "SHIELD_TANK",
+        "MELEE_FODDER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        16,
+        26
+      ]
     }
   ],
   "trapSlots": [
@@ -189,29 +221,46 @@
     "tileX": 6,
     "tileY": 27
   },
-  "rewardPedestalTilePos": null,
+  "rewardPedestalTilePos": {
+    "tileX": 24,
+    "tileY": 22
+  },
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 9,
+      "tileX": 8,
       "tileY": 25,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
     },
     {
       "tileX": 23,
-      "tileY": 16,
+      "tileY": 24,
       "preset": "TORCH_AMBER",
-      "radiusPx": 175,
-      "flickerAmplitude": 0.12
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
     },
     {
       "tileX": 37,
-      "tileY": 21,
+      "tileY": 25,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 15,
+      "tileY": 14,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 30,
+      "tileY": 14,
+      "preset": "VITRIOL_VAT_GREEN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.08
     }
   ]
 }

@@ -55,7 +55,7 @@ export const EXPLORATION_RUNES: Readonly<Record<RuneId, ExplorationRuneSpec>> = 
     id: 'rune_vitriol_tendril',
     nameZh: '矾蚀藤蔓符文',
     nameEn: 'Vitriol Tendril Rune',
-    shortBadge: 'TENDRIL',
+    shortBadge: '藤蔓',
     dropSourceZh: '第一层「矿渣蒸馏厂」精英祭坛守卫',
     dropBiomeId: 'biome_01_slag_retort',
     mechanicDescZh:
@@ -71,7 +71,7 @@ export const EXPLORATION_RUNES: Readonly<Record<RuneId, ExplorationRuneSpec>> = 
     id: 'rune_mercury_conduit',
     nameZh: '水银导管符文',
     nameEn: 'Mercury Conduit Rune',
-    shortBadge: 'CONDUIT',
+    shortBadge: '导管',
     dropSourceZh: '第二层「矾酸暗渠」深处精英司铎',
     dropBiomeId: 'biome_02_vitriol_sewers',
     mechanicDescZh:
@@ -87,7 +87,7 @@ export const EXPLORATION_RUNES: Readonly<Record<RuneId, ExplorationRuneSpec>> = 
     id: 'rune_calcined_ram',
     nameZh: '煅烧震地符文',
     nameEn: 'Calcined Ram Rune',
-    shortBadge: 'RAM',
+    shortBadge: '震地',
     dropSourceZh: '首次击败 Boss 1：黄铜香炉典狱长·萨尔弗',
     dropBiomeId: 'boss_01_furnace_warden',
     mechanicDescZh:
@@ -103,7 +103,7 @@ export const EXPLORATION_RUNES: Readonly<Record<RuneId, ExplorationRuneSpec>> = 
     id: 'rune_magnetic_claws',
     nameZh: '磁铁攀爪符文',
     nameEn: 'Magnetic Claws Rune',
-    shortBadge: 'CLAWS',
+    shortBadge: '攀爪',
     dropSourceZh: '第三层「发条骸骨堂」钟楼精英处刑官',
     dropBiomeId: 'biome_03_clockwork_ossuary',
     mechanicDescZh:

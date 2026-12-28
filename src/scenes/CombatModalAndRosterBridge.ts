@@ -17,6 +17,7 @@ import type { PlayerEntity } from '../entities/player/PlayerEntity';
 import type { CameraRig } from '../render/CameraRig';
 import type { LightingDirector } from '../render/LightingDirector';
 import type { ParticleDirector } from '../render/vfx/ParticleDirector';
+import type { EnemyFloorHazardPool } from '../world/EnemyFloorHazardPool';
 import { applyResolvedWeaponHits, type CombatResolverContext } from './CombatHitResolver';
 import { CombatModalController } from './CombatModalController';
 import type { SkillAndSynergyCoordinator } from './SkillAndSynergyCoordinator';
@@ -70,17 +71,19 @@ export function stepEnemyDirectorRoster(
   dtSec: number, director: EnemyDirector, solidRects: readonly SolidWallRect[],
   player: PlayerEntity, projectiles: ProjectilePool, particles: ParticleDirector,
   lighting: LightingDirector, synergy: SkillAndSynergyCoordinator, onRespawnPlayer: () => void,
-  cameraRig?: CameraRig, activeRoomId?: string, oneWayPlatforms?: readonly EnemyOneWayRect[], biomeId?: keyof typeof BIOME_CATALOG
+  cameraRig?: CameraRig, activeRoomId?: string, oneWayPlatforms?: readonly EnemyOneWayRect[],
+  biomeId?: keyof typeof BIOME_CATALOG, hazards?: EnemyFloorHazardPool
 ): void {
   let vb: EnemyViewBounds | undefined;
   if (cameraRig) {
-    const cam = cameraRig.worldMainCam;
-    viewBoundsScratch.minX = cam.scrollX; viewBoundsScratch.minY = cam.scrollY;
-    viewBoundsScratch.maxX = cam.scrollX + cam.width; viewBoundsScratch.maxY = cam.scrollY + cam.height;
+    const wv = cameraRig.worldMainCam.worldView;
+    viewBoundsScratch.minX = wv.x; viewBoundsScratch.minY = wv.y;
+    viewBoundsScratch.maxX = wv.right; viewBoundsScratch.maxY = wv.bottom;
     vb = viewBoundsScratch;
   }
   const { x: px, y: py, facing } = player.physics;
   const stealthed = synergy.mutations.stealthRemainingSec > 0;
+  const hazardDmg = biomeId ? Math.max(8, Math.round(10 * BIOME_CATALOG[biomeId].damageScale)) : 10;
 
   director.stepFixed(
     dtSec, px, py, facing, stealthed, solidRects,
@@ -89,31 +92,16 @@ export function stepEnemyDirectorRoster(
       onStrikePlayer: (dmg, dirX, parriable, source, rootSec) => {
         const res = player.receiveIncomingHit(dmg, dirX, parriable);
         if (res === 'parried') {
-          const stunMs =
-            source.speciesId === 'mob_05_brass_sentinel' && !source.isBoss
-              ? 2500
-              : source.onParriedByPlayer();
+          const stunMs = source.speciesId === 'mob_05_brass_sentinel' && !source.isBoss ? 2500 : source.onParriedByPlayer();
           source.forceStun(stunMs);
-          const wardHeal = synergy.mutations.onGoldenParry(
-            player.inventory.loadout.activeMutationIds,
-            player.stats.snapshotLevels,
-            player.stats.maxHp,
-            source.id
-          );
+          const wardHeal = synergy.mutations.onGoldenParry(player.inventory.loadout.activeMutationIds, player.stats.snapshotLevels, player.stats.maxHp, source.id);
           if (wardHeal > 0) {
             const h = player.stats.healDirect(wardHeal);
             if (h > 0) particles.damageNumbers.spawnLabel(px, py - 34, `+${h}`, 'RALLY_HEAL');
           }
           if (player.inventory.getEquippedShieldId() === 'wpn_mirror_aegis') {
-            synergy.statusMachine.apply(source.id, 'electrified', 3, 1.0, {
-              worldX: source.x,
-              worldY: source.y - 20,
-            });
-            synergy.statusMachine.apply(source.id, 'frozen', 1, 1.0, {
-              worldX: source.x,
-              worldY: source.y - 20,
-              durationOverrideSec: COMBAT_CONSTANTS.AEGIS_MELEE_PARRY_FREEZE_SEC,
-            });
+            synergy.statusMachine.apply(source.id, 'electrified', 3, 1.0, { worldX: source.x, worldY: source.y - 20 });
+            synergy.statusMachine.apply(source.id, 'frozen', 1, 1.0, { worldX: source.x, worldY: source.y - 20, durationOverrideSec: COMBAT_CONSTANTS.AEGIS_MELEE_PARRY_FREEZE_SEC });
           }
         } else if (res === 'blocked') {
           source.pushBack(-dirX * COMBAT_CONSTANTS.BUCKLER_BLOCK_PUSHBACK_PX);
@@ -133,7 +121,8 @@ export function stepEnemyDirectorRoster(
       },
       onSpawnAcidOrFireHazard: (wx, wy, rad, isPoison) => {
         particles.emitWeaponSmear('react_burst_ring_0', wx, wy - 10, 1, 0.28, 'synergy_fx_atlas');
-        lighting.spawnTransientFlash(wx, wy - 14, isPoison ? 0x3ce682 : 0xff5e2b, rad * 2.2, 2.3, 240);
+        if (hazards) hazards.spawn(wx, wy, rad, isPoison, 3.2, hazardDmg);
+        else lighting.spawnTransientFlash(wx, wy - 14, isPoison ? 0x3ce682 : 0xff5e2b, rad * 2.2, 2.3, 240);
       },
       onFallDamageFeedback: (victim, dmg, killed) => {
         particles.damageNumbers.spawnLabel(victim.x, victim.y - 26, `✦高坠-${dmg}`, 'REACTION');
@@ -182,17 +171,19 @@ export function resolvePlayerShieldAndCarapaceHooks(
       }
       return saved;
     },
-    handleFlaskDrunk: (healedAmount: number): void => {
+    handleFlaskDrunk: (healedAmount: number, wasFullHp = false): void => {
       const { x: px, y: py } = player.physics;
-      const mod = synergy.mutations.resolveFlaskOrFoodModifier(
-        player.inventory.loadout.activeMutationIds,
-        false
-      );
+      const activeIds = player.inventory.loadout.activeMutationIds;
+      const mod = synergy.mutations.resolveFlaskOrFoodModifier(activeIds, wasFullHp);
       const bonus =
-        mod.healMultiplier > 1
+        mod.healMultiplier > 1 && healedAmount > 0
           ? player.stats.healDirect(Math.round(healedAmount * (mod.healMultiplier - 1)))
           : 0;
-      particles.damageNumbers.spawnLabel(px, py - 34, `+${healedAmount + bonus} HP`, 'RALLY_HEAL');
+      const total = healedAmount + bonus;
+      const label = wasFullHp && activeIds.includes('mut_gastronomy_distill')
+        ? `✦二次蒸馏 武器伤+${Math.min(6, synergy.mutations.gastronomyOverhealStacks) * 8}%!`
+        : `+${total} HP`;
+      particles.damageNumbers.spawnLabel(px, py - 34, label, total > 0 ? 'RALLY_HEAL' : 'PARRY');
       lighting.spawnTransientFlash(px, py - 18, 0xe11d48, 175, 2.2, 220);
     },
   };

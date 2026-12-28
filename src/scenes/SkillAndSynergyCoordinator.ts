@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { ActiveSkillRuntime } from '../combat/ActiveSkillRuntime';
 import { AffixSynergyEngine } from '../combat/AffixSynergyEngine';
 import type { CombatTargetView, VoltaicChainSegment } from '../combat/CombatTypes';
-import { computeStatDamageMultiplier } from '../combat/DamageCalculator';
+import { computeGearTierMultiplier, computeStatDamageMultiplier } from '../combat/DamageCalculator';
 import { MutationProcessor } from '../combat/MutationProcessor';
 import type { ProjectilePool } from '../combat/ProjectilePool';
 import { StatusEffectMachine } from '../combat/StatusEffectMachine';
@@ -91,8 +91,7 @@ export class SkillAndSynergyCoordinator {
     const peekInst = this.player.inventory.loadout.getSlotSkill(slot);
     if (peekInst.skillId === 'skl_aegis_tonics' && this.skillRuntime.aegisUrnSec > 0 && this.skillRuntime.aegisShieldHp > 0) {
       const burst = Math.max(1, Math.round(SKILL_CONSTANTS.AEGIS_TONICS_BURST_BASE_DMG * this.skillRuntime.aegisStatScale));
-      this.skillRuntime.aegisUrnSec = 0;
-      this.skillRuntime.aegisShieldHp = 0;
+      this.skillRuntime.aegisUrnSec = 0; this.skillRuntime.aegisShieldHp = 0;
       this.applyRadiusAuxiliaryDamage(px, py - 16, SKILL_CONSTANTS.AEGIS_TONICS_BURST_RADIUS_PX, burst, true);
       this.particles.emitWeaponSmear('react_burst_ring_0', px, py - 18, facing, 0.28, 'synergy_fx_atlas');
       return true;
@@ -100,8 +99,7 @@ export class SkillAndSynergyCoordinator {
 
     const inst = this.player.inventory.loadout.tryTriggerSkillCooldown(slot);
     if (!inst) return false;
-    const scale = computeStatDamageMultiplier(SKILL_CATALOG[inst.skillId].colors, this.player.stats.snapshotLevels);
-
+    const scale = computeStatDamageMultiplier(SKILL_CATALOG[inst.skillId].colors, this.player.stats.snapshotLevels) * computeGearTierMultiplier(inst.level, inst.forgeGrade);
     if (inst.skillId === 'skl_vitriol_flask') {
       this.projectiles.spawnPlayerLobbedFlask('OIL_FOG_FLASK', px + facing * 14, py - 20, facing);
       this.lighting.spawnTransientFlash(px + facing * 14, py - 18, 0xa855f7, 150, 2.0, 120);
@@ -112,7 +110,7 @@ export class SkillAndSynergyCoordinator {
       this.lighting.spawnTransientFlash(px + facing * 42, py - 22, 0x38bdf8, 175, 2.2, 160);
     } else if (inst.skillId === 'skl_cryo_mercury_nova') {
       const hits = this.skillRuntime.castCryoMercuryNova(px, py - 16, scale, inst.affixIds, this.getTargets());
-      for (const h of hits) this.applyAuxiliaryDamageToTarget(h.targetId, h.amount, false, h.worldX, h.worldY);
+      for (const h of hits) this.applyAuxiliaryDamageToTarget(h.targetId, Math.round(h.amount * this.affixEngine.computeHitAffixMultiplier(inst.affixIds, h.targetId)), false, h.worldX, h.worldY);
       this.particles.emitWeaponSmear('cryo_nova_ring_0', px, py - 12, facing, 0.3, 'synergy_fx_atlas');
       this.lighting.spawnTransientFlash(px, py - 16, 0x38bdf8, 220, 2.5, 200);
     } else if (inst.skillId === 'skl_crimson_transfusion') {
@@ -136,21 +134,23 @@ export class SkillAndSynergyCoordinator {
       this.lighting.spawnTransientFlash(worldX, worldY - 12, 0xff5e2b, 145, 2.0, 160);
       return;
     }
-    const scale = computeStatDamageMultiplier(['rubedo', 'citrinitas'], this.player.stats.snapshotLevels);
+    const baseScale = computeStatDamageMultiplier(['rubedo', 'citrinitas'], this.player.stats.snapshotLevels);
     if (kind === 'OIL_FOG_FLASK') {
       const s1 = this.player.inventory.loadout.skillOne;
       const skl = s1.skillId === 'skl_vitriol_flask' ? s1 : this.player.inventory.loadout.skillTwo;
+      const scale = baseScale * computeGearTierMultiplier(skl.level, skl.forgeGrade);
       const hits = this.skillRuntime.detonateBlackFireOilFlask(worldX, worldY, scale, skl.affixIds, this.getTargets());
-      for (const h of hits) this.applyAuxiliaryDamageToTarget(h.targetId, h.amount, true, h.worldX, h.worldY);
+      for (const h of hits) this.applyAuxiliaryDamageToTarget(h.targetId, Math.round(h.amount * this.affixEngine.computeHitAffixMultiplier(skl.affixIds, h.targetId)), true, h.worldX, h.worldY);
       this.lighting.spawnTransientFlash(worldX, worldY - 20, 0xa855f7, 240, 2.8, 260);
       this.cameraRig.addTrauma(0.22);
       return;
     }
-    this.skillRuntime.spawnHazardZone('VITRIOL_ACID_FIRE_POOL', worldX, worldY, COMBAT_CONSTANTS.VITRIOL_POOL_WIDTH_PX * 0.5, COMBAT_CONSTANTS.VITRIOL_POOL_DURATION_SEC, scale);
+    this.skillRuntime.spawnHazardZone('VITRIOL_ACID_FIRE_POOL', worldX, worldY, COMBAT_CONSTANTS.VITRIOL_POOL_WIDTH_PX * 0.5, COMBAT_CONSTANTS.VITRIOL_POOL_DURATION_SEC, baseScale);
     this.lighting.spawnTransientFlash(worldX, worldY - 14, 0x3ce682, 165, 2.1, 180);
   }
 
   public stepFixed(dtSec: number, heroSprite?: Phaser.GameObjects.Sprite): void {
+    this.affixEngine.stepFixed(dtSec);
     if (this.playerRootedSec > 0) this.playerRootedSec = Math.max(0, this.playerRootedSec - dtSec);
     const { x: px, y: py } = this.player.physics;
     const targets = this.getTargets();
@@ -164,7 +164,11 @@ export class SkillAndSynergyCoordinator {
     }
 
     const skOut = this.skillRuntime.stepFixed(dtSec, px, py, targets);
-    for (const h of skOut.hits) this.applyAuxiliaryDamageToTarget(h.targetId, h.amount, h.isCrit, h.worldX, h.worldY);
+    const skillAffixes = [...this.player.inventory.loadout.skillOne.affixIds, ...this.player.inventory.loadout.skillTwo.affixIds];
+    for (const h of skOut.hits) {
+      const mult = this.affixEngine.computeHitAffixMultiplier(skillAffixes, h.targetId);
+      this.applyAuxiliaryDamageToTarget(h.targetId, Math.round(h.amount * mult), h.isCrit, h.worldX, h.worldY);
+    }
 
     if (stOut.shockArcs.length > 0 || skOut.turretArcs.length > 0) {
       this.arcSegScratch.length = 0;
@@ -178,11 +182,7 @@ export class SkillAndSynergyCoordinator {
 
     for (const ag of this.agents) {
       const rec = this.statusMachine.getRecord(ag.id);
-      if (!rec) {
-        ag.statusBadgeLabel = '';
-        ag.speedScale = 1.0;
-        continue;
-      }
+      if (!rec) { ag.statusBadgeLabel = ''; ag.speedScale = 1.0; continue; }
       ag.statusBadgeLabel = ElementalAuraEmitter.formatStatusBadges(ag.id, this.statusMachine);
       ag.speedScale = computeTargetMoveSpeedMultiplier(rec, ag.isBoss);
     }
@@ -212,7 +212,7 @@ export class SkillAndSynergyCoordinator {
     const controlledBefore = this.statusMachine.isSlowedOrFrozen(ag.id) || ag.isStunned;
     const res = ag.applyHit(damage, isCrit ? 0.4 : 0.1, this.player.physics.x <= ag.x ? 1 : -1);
     if (res.blockedByWard) {
-      this.particles.damageNumbers.spawnLabel(wx, wy - 10, '⛨WARDED', 'BLOCKED');
+      this.particles.damageNumbers.spawnLabel(wx, wy - 10, '⛨庇护', 'BLOCKED');
       return;
     }
     this.particles.damageNumbers.spawnDamageNumber(wx, wy - 8, damage, isCrit);

@@ -138,7 +138,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0xa855f7,
     bloomEdgeHex: '#C084FC',
     bloomEdgeNum: 0xc084fc,
-    badge: 'OIL / NPLM',
+    badge: '火油',
   },
   ignited: {
     id: 'ignited',
@@ -148,7 +148,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0xfb923c,
     bloomEdgeHex: '#FBBF24',
     bloomEdgeNum: 0xfbbf24,
-    badge: 'BRN',
+    badge: '灼烧',
   },
   bleeding: {
     id: 'bleeding',
@@ -158,7 +158,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0xf43f5e,
     bloomEdgeHex: '#881337',
     bloomEdgeNum: 0x881337,
-    badge: 'BLD',
+    badge: '流血',
   },
   frozen: {
     id: 'frozen',
@@ -168,7 +168,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0x22d3ee,
     bloomEdgeHex: '#ECFEFF',
     bloomEdgeNum: 0xecfeff,
-    badge: 'FRZ',
+    badge: '冰冻',
   },
   electrified: {
     id: 'electrified',
@@ -178,7 +178,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0x60a5fa,
     bloomEdgeHex: '#E0F2FE',
     bloomEdgeNum: 0xe0f2fe,
-    badge: 'SHK',
+    badge: '感电',
   },
   poisoned: {
     id: 'poisoned',
@@ -188,7 +188,7 @@ export const ELEMENT_STATUS_GLOW: Readonly<Record<PaletteElementId, ElementGlowA
     lightNum: 0x4ade80,
     bloomEdgeHex: '#BEF264',
     bloomEdgeNum: 0xbef264,
-    badge: 'PSN',
+    badge: '剧毒',
   },
 };
 

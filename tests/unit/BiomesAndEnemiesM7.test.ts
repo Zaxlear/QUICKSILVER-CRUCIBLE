@@ -269,7 +269,7 @@ describe('Milestone 7 — 4 Biomes Normal Assets, 12 Enemy AI Species & 4 Elite 
     }) as AstralInquisitorEnemy;
     let astralBlades = 0;
     let appliedRoot = 0;
-    stepTicks(inquisitor, 260, 200, 300, {
+    stepTicks(inquisitor, 275, 200, 300, {
       onProj: (k) => { if (k === 'ENEMY_ASTRAL_BLADE') astralBlades++; },
       onStrike: (_d, _par, rootSec) => { if (rootSec) appliedRoot = rootSec; },
     });

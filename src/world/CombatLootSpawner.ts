@@ -4,14 +4,15 @@
  */
 
 import type Phaser from 'phaser';
-import { DepthLayer, PALETTE_VOID_HEX, TILE_SIZE_PX } from '../core/Constants';
+import { DepthLayer, PALETTE_VOID_HEX } from '../core/Constants';
 import type { DeterministicRng } from '../core/DeterministicRng';
 import { NarrativeStore } from '../core/NarrativeSessionStore';
 import { computeGearRecycleGold } from '../data/economy.data';
 import { BIOME_DEPTH_BY_ID, DEFAULT_STARTER_WEAPONS } from '../data/storage.data';
 import { WEAPON_CATALOG, type RolledWeaponInstance, type WeaponId } from '../data/weapons.data';
-import { computeLootQualityTier } from '../entities/player/ForgeGradeRoller';
+import { computeLootQualityTier, rollForgeGrade } from '../entities/player/ForgeGradeRoller';
 import { formatWeaponQualityBadge, type PlayerInventory } from '../entities/player/PlayerInventory';
+import { planBiomeInitialLoot } from './BiomeLootPlanner';
 import type { GeneratedBiomeDag } from './DagBiomeGenerator';
 import type { IWorldDisplayRegistrar } from './ParallaxComposer';
 
@@ -75,14 +76,14 @@ export class CombatLootSpawner {
 
     for (const f of this.forgeStations) {
       if (Math.hypot(px - f.x, py - f.baseY) < 32) {
-        this.syncPrompt('[E/V] 开启 变异构筑与永恒大熔炉（自动归档携带蓝图）', '#A855F7', f.x, f.baseY - 52);
+        this.syncPrompt('交互 · 变异构筑与永恒大熔炉（自动归档蓝图）', '#A855F7', f.x, f.baseY - 52);
         if (interactJustPressed) { NarrativeStore.archiveCarriedBlueprints(); onOpenMutationForge?.(); }
         return;
       }
     }
     for (const c of this.cursedChests) {
       if (!c.opened && Math.hypot(px - c.x, py - c.baseY) < 34) {
-        this.syncPrompt('[E/ACT] 开启受诅咒骷髅秘匣（☠ 承受 10 杀血咒）', '#A855F7', c.x, c.baseY - 38);
+        this.syncPrompt('交互 · 开启受诅咒骷髅秘匣（☠ 10 杀血咒）', '#A855F7', c.x, c.baseY - 38);
         if (interactJustPressed) onInspectCursedChest?.(c);
         return;
       }
@@ -92,13 +93,13 @@ export class CombatLootSpawner {
       const def = WEAPON_CATALOG[bestWeapon.weapon.weaponId];
       const badge = formatWeaponQualityBadge(bestWeapon.weapon.level, bestWeapon.weapon.forgeGrade);
       const recVal = computeGearRecycleGold('WEAPON', bestWeapon.weapon.level, bestWeapon.weapon.forgeGrade, (NarrativeStore.forgeTiers.recycle_lvl ?? 0) > 0);
-      this.syncPrompt(`[E] 检视 ${def.nameZh} ${badge} · [长按R] 回收 +${recVal}G`, '#38BDF8', bestWeapon.x, bestWeapon.baseY - 30);
+      this.syncPrompt(`交互 · 检视 ${def.nameZh} ${badge} · 回收 +${recVal}金`, '#38BDF8', bestWeapon.x, bestWeapon.baseY - 30);
       if (interactJustPressed) onInspectWeapon(bestWeapon);
       return;
     }
     for (const s of this.scrollDrops) {
       if (!s.consumed && Math.hypot(px - s.x, py - s.baseY) < 30) {
-        this.syncPrompt('[E/ACT] 汲取 炼金三系卷轴', '#FBBF24', s.x, s.baseY - 34);
+        this.syncPrompt('交互 · 汲取炼金三系卷轴', '#FBBF24', s.x, s.baseY - 34);
         if (interactJustPressed) onInspectScroll(s);
         return;
       }
@@ -194,28 +195,29 @@ export class CombatLootSpawner {
   }
 
   private populateInitialDrops(dag: GeneratedBiomeDag): void {
-    for (const node of dag.nodes) {
-      if (node.chunk.role === 'ENTRANCE' || node.chunk.role === 'SHOP' || node.chunk.role === 'ELITE') continue;
-      if (node.chunk.role === 'EXIT') {
-        const ped = node.chunk.rewardPedestalTilePos;
-        const fx = (node.worldTileX + (ped ? ped.tileX - 5 : 18)) * TILE_SIZE_PX;
-        const fy = (node.worldTileY + (ped ? ped.tileY + 1 : 26)) * TILE_SIZE_PX;
-        const sprite = this.scene && this.registrar ? this.registrar.registerWorldLit(this.scene.add.sprite(fx, fy - 26, 'synergy_fx_atlas', 'forge_crucible_altar_0').setDepth(DepthLayer.LOOT).setPipeline('Light2D')) : null;
-        this.registrar?.registerAmbientLight({ id: `light_forge_${node.nodeId}`, x: fx, y: fy - 28, preset: 'MERCURY_SILVER', radiusPx: 155, flickerAmplitude: 0.08 });
-        this.forgeStations.push({ id: `forge_exit_${node.nodeId}`, x: fx, baseY: fy, sprite });
-        continue;
-      }
-      const ped = node.chunk.rewardPedestalTilePos;
-      if (!ped) continue;
-      const px = (node.worldTileX + ped.tileX) * TILE_SIZE_PX + 8;
-      const py = (node.worldTileY + ped.tileY + 1) * TILE_SIZE_PX;
-      if (node.chunk.role === 'CURSED_VAULT') {
-        const sprite = this.scene && this.registrar ? this.registrar.registerWorldLit(this.scene.add.sprite(px, py, 'world_props_atlas', 'cursed_skull_chest_closed').setOrigin(0.5, 1.0).setDepth(DepthLayer.LOOT).setPipeline('Light2D')) : null;
-        this.registrar?.registerAmbientLight({ id: `curse_chest_${node.nodeId}`, x: px, y: py - 20, preset: 'VOLTAIC_CYAN', radiusPx: 165, flickerAmplitude: 0.16 });
-        this.cursedChests.push({ id: `cursed_chest_${node.nodeId}`, x: px, baseY: py, opened: false, sprite });
-      } else {
-        this.spawnDynamicScrollDrop(`scroll_room_${node.nodeId}`, px, py);
-      }
+    const plan = planBiomeInitialLoot(dag, this.lootRng);
+    for (const f of plan.forgeAnchors) {
+      const sprite = this.scene && this.registrar
+        ? this.registrar.registerWorldLit(this.scene.add.sprite(f.x, f.y - 26, 'synergy_fx_atlas', 'forge_crucible_altar_0').setDepth(DepthLayer.LOOT).setPipeline('Light2D'))
+        : null;
+      this.registrar?.registerAmbientLight({ id: `light_forge_${f.id}`, x: f.x, y: f.y - 28, preset: 'MERCURY_SILVER', radiusPx: 155, flickerAmplitude: 0.08 });
+      this.forgeStations.push({ id: `forge_exit_${f.id}`, x: f.x, baseY: f.y, sprite });
+    }
+    for (const c of plan.cursedChestAnchors) {
+      const sprite = this.scene && this.registrar
+        ? this.registrar.registerWorldLit(this.scene.add.sprite(c.x, c.y, 'world_props_atlas', 'cursed_skull_chest_closed').setOrigin(0.5, 1.0).setDepth(DepthLayer.LOOT).setPipeline('Light2D'))
+        : null;
+      this.registrar?.registerAmbientLight({ id: `curse_chest_${c.id}`, x: c.x, y: c.y - 20, preset: 'VOLTAIC_CYAN', radiusPx: 165, flickerAmplitude: 0.16 });
+      this.cursedChests.push({ id: `cursed_chest_${c.id}`, x: c.x, baseY: c.y, opened: false, sprite });
+    }
+    for (const s of plan.scrollAnchors) {
+      this.spawnDynamicScrollDrop(`scroll_room_${s.id}`, s.x, s.y);
+    }
+    const pool = NarrativeStore.unlockedWeapons.length > 0 ? NarrativeStore.unlockedWeapons : (DEFAULT_STARTER_WEAPONS as readonly WeaponId[]);
+    const tier = computeLootQualityTier(this.biomeDepth, NarrativeStore.maxCrucibleHeat, false);
+    for (const w of plan.weaponAnchors) {
+      const grade = rollForgeGrade(this.lootRng, NarrativeStore.forgeTiers, this.biomeDepth, NarrativeStore.maxCrucibleHeat);
+      this.spawnDynamicWeaponDrop(`wpn_room_${w.id}`, w.x, w.y, this.inventory.rollWeaponInstance(this.lootRng, this.lootRng.pick(pool), tier, grade));
     }
   }
 }

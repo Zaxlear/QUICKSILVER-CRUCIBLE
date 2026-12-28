@@ -92,18 +92,22 @@ export function CombatHudOverlays({
 
   return (
     <>
-      {/* 1. 章节入场标题卡（顶部中景，零遮挡主角） */}
+      {/* 1. 章节入场标题卡（顶部中景，零遮挡主角与顶栏） */}
       {chapterCard && !isTitle && (
         <div
           key={chapterCard.biomeId}
           data-testid="biome-chapter-card"
-          class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-30 qc-anim-chapter text-center max-w-lg w-[84%]"
+          class={`pointer-events-none fixed ${
+            activeSceneKey === 'BossArenaScene'
+              ? compactMobileMode ? 'top-[82px] max-w-sm' : 'top-[114px] max-w-lg'
+              : compactMobileMode ? 'top-[62px] max-w-sm' : 'top-16 max-w-lg'
+          } left-1/2 -translate-x-1/2 z-30 qc-anim-chapter text-center w-[76%]`}
         >
-          <div class="bg-[#0B0C10]/86 border-y-2 py-2.5 px-6 shadow-2xl" style={{ borderColor: chapterCard.accentHex }}>
-            <div class="text-[9px] tracking-[0.3em] uppercase" style={{ color: chapterCard.accentHex }}>
-              {chapterCard.chapterNumZh} · {chapterCard.subtitleEn}
+          <div class={`bg-[#0B0C10]/86 border-y-2 ${compactMobileMode ? 'py-1.5 px-4' : 'py-2.5 px-6'} shadow-2xl`} style={{ borderColor: chapterCard.accentHex }}>
+            <div class="text-[9px] tracking-[0.26em]" style={{ color: chapterCard.accentHex }}>
+              {compactMobileMode ? chapterCard.chapterNumZh : `${chapterCard.chapterNumZh} · ${chapterCard.subtitleEn}`}
             </div>
-            <div class="text-lg @[640px]/stage:text-xl font-bold text-[#F8FAFC] tracking-[0.16em] mt-0.5 qc-title-shadow">
+            <div class={`${compactMobileMode ? 'text-base' : 'text-lg @[640px]/stage:text-xl'} font-bold text-[#F8FAFC] tracking-[0.16em] mt-0.5 qc-title-shadow`}>
               {chapterCard.titleZh}
             </div>
             {!compactMobileMode && (
@@ -118,7 +122,7 @@ export function CombatHudOverlays({
         <div
           key={callout.id}
           data-testid="combat-callout-banner"
-          class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-32 qc-anim-callout text-center"
+          class={`pointer-events-none fixed ${compactMobileMode ? 'top-[64px]' : 'top-24'} left-1/2 -translate-x-1/2 z-32 qc-anim-callout text-center`}
         >
           <div
             class="px-4 py-1 bg-[#0B0C10]/90 border-2 shadow-2xl"
@@ -138,7 +142,7 @@ export function CombatHudOverlays({
       {!isTitle && !anyModalOpen && momentum && (momentum.comboCount >= 2 || momentum.echoCritReady) && (
         <div
           data-testid="combat-momentum-widget"
-          class={`pointer-events-none fixed ${compactMobileMode ? 'top-20' : 'top-36'} z-25 flex flex-col items-end gap-1.5`}
+          class={`pointer-events-none fixed ${compactMobileMode ? 'top-[68px]' : 'top-36'} z-25 flex flex-col items-end gap-1.5`}
           style={{ right: 'max(12px, var(--qc-safe-right, 12px))' }}
         >
           {momentum.comboCount >= 2 && (

@@ -72,6 +72,24 @@
       "tileY": 18,
       "widthTiles": 10,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 8,
+      "heightTiles": 2
+    },
+    {
+      "tileX": 14,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 3
+    },
+    {
+      "tileX": 38,
+      "tileY": 3,
+      "widthTiles": 8,
+      "heightTiles": 6
     }
   ],
   "oneWayPlatforms": [
@@ -208,6 +226,20 @@
         34,
         45
       ]
+    },
+    {
+      "slotId": "sp_x05",
+      "tileX": 22,
+      "tileY": 24,
+      "allowedArchetypes": [
+        "SHIELD_TANK",
+        "MELEE_FODDER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        17,
+        27
+      ]
     }
   ],
   "trapSlots": [
@@ -225,29 +257,46 @@
     "tileX": 6,
     "tileY": 25
   },
-  "rewardPedestalTilePos": null,
+  "rewardPedestalTilePos": {
+    "tileX": 16,
+    "tileY": 17
+  },
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 9,
-      "tileY": 23,
+      "tileX": 8,
+      "tileY": 25,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
     },
     {
       "tileX": 25,
-      "tileY": 16,
+      "tileY": 24,
       "preset": "TORCH_AMBER",
-      "radiusPx": 175,
-      "flickerAmplitude": 0.12
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
     },
     {
       "tileX": 41,
-      "tileY": 23,
+      "tileY": 25,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 16,
+      "tileY": 14,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 33,
+      "tileY": 14,
+      "preset": "VITRIOL_VAT_GREEN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.08
     }
   ]
 }

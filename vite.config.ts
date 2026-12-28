@@ -75,7 +75,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     headers: {
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-store',
     },
   },
   preview: {

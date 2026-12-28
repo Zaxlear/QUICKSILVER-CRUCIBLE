@@ -66,6 +66,24 @@
       "tileY": 13,
       "widthTiles": 8,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 29,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 5
+    },
+    {
+      "tileX": 37,
+      "tileY": 3,
+      "widthTiles": 7,
+      "heightTiles": 5
     }
   ],
   "oneWayPlatforms": [
@@ -102,7 +120,7 @@
   ],
   "climbableWalls": [
     {
-      "tileX": 44,
+      "tileX": 45,
       "topTileY": 7,
       "heightTiles": 14,
       "normalSide": "LEFT"
@@ -177,6 +195,33 @@
         19,
         29
       ]
+    },
+    {
+      "slotId": "sp_x04",
+      "tileX": 23,
+      "tileY": 10,
+      "allowedArchetypes": [
+        "MELEE_FODDER",
+        "FLANKER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        20,
+        27
+      ]
+    },
+    {
+      "slotId": "sp_x05",
+      "tileX": 9,
+      "tileY": 12,
+      "allowedArchetypes": [
+        "RANGED_HARASS"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        6,
+        13
+      ]
     }
   ],
   "trapSlots": [
@@ -194,29 +239,46 @@
     "tileX": 6,
     "tileY": 23
   },
-  "rewardPedestalTilePos": null,
+  "rewardPedestalTilePos": {
+    "tileX": 9,
+    "tileY": 12
+  },
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 9,
-      "tileY": 21,
+      "tileX": 8,
+      "tileY": 23,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
     },
     {
       "tileX": 24,
-      "tileY": 16,
+      "tileY": 22,
       "preset": "TORCH_AMBER",
-      "radiusPx": 175,
-      "flickerAmplitude": 0.12
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
     },
     {
       "tileX": 39,
       "tileY": 23,
       "preset": "VITRIOL_VAT_GREEN",
-      "radiusPx": 185,
+      "radiusPx": 200,
       "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 16,
+      "tileY": 13,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 32,
+      "tileY": 13,
+      "preset": "VITRIOL_VAT_GREEN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.08
     }
   ]
 }

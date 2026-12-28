@@ -42,7 +42,7 @@ export function isAffixEligibleForWeapon(affix: AffixDefinition, cat: WeaponCate
     case 'HEAVY_OR_CROSSBOW': return cat === 'MELEE_HEAVY' || cat === 'MELEE_HALBERD' || cat === 'RANGED_CROSSBOW';
     case 'MELEE_OR_RANGED_BOW': return isMelee || cat === 'RANGED_BOW' || cat === 'RANGED_CROSSBOW';
     case 'MELEE_OR_THROWN': return isMelee || cat === 'THROWN_FLASK';
-    case 'DEPLOY_OR_THROWN': return cat === 'THROWN_FLASK';
+    case 'DEPLOY_OR_THROWN': return false;
     case 'MELEE_OR_SHIELD': return isMelee || cat === 'SHIELD';
     case 'SKILL_OR_SHIELD': return cat === 'SHIELD';
     case 'RANGED_BOW_OR_CROSSBOW': return cat === 'RANGED_BOW' || cat === 'RANGED_CROSSBOW';
@@ -64,10 +64,14 @@ export function isAffixEligibleForSkill(affix: AffixDefinition, arch: SkillArche
 export function rollDeterministicAffixIds(
   lootRng: DeterministicRng,
   eligiblePool: readonly AffixDefinition[],
-  forgeGrade: ForgeGrade
+  forgeGrade: ForgeGrade,
+  level: QualityTier = 'II'
 ): readonly string[] {
   const slotBudget = FORGE_GRADE_BONUS[forgeGrade].affixSlots;
   if (eligiblePool.length === 0 || slotBudget <= 0) return [];
+  const allowLegendary =
+    (level === 'III' || level === 'IV' || level === 'V' || level === 'VI') &&
+    (forgeGrade === 'DOUBLE_PLUS' || forgeGrade === 'S');
   const chosen: string[] = [];
   const usedMutex = new Set<string>();
 
@@ -80,11 +84,21 @@ export function rollDeterministicAffixIds(
     }
   }
 
-  const startIdx = lootRng.nextInt(0, eligiblePool.length - 1);
-  for (let i = 0; i < eligiblePool.length && chosen.length < slotBudget; i++) {
-    const cand = eligiblePool[(startIdx + i) % eligiblePool.length]!;
+  const shuffled = [...eligiblePool];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = lootRng.nextInt(0, i);
+    const tmp = shuffled[i]!;
+    shuffled[i] = shuffled[j]!;
+    shuffled[j] = tmp;
+  }
+
+  for (let i = 0; i < shuffled.length && chosen.length < slotBudget; i++) {
+    const cand = shuffled[i]!;
     if (usedMutex.has(cand.mutexGroup)) continue;
-    if (cand.rarity === 'LEGENDARY' && forgeGrade !== 'S' && lootRng.nextFloat() >= 0.18) continue;
+    if (cand.rarity === 'LEGENDARY') {
+      if (!allowLegendary) continue;
+      if (forgeGrade !== 'S' && lootRng.nextFloat() >= 0.22) continue;
+    }
     usedMutex.add(cand.mutexGroup);
     chosen.push(cand.id);
   }

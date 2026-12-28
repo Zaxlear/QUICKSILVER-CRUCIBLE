@@ -72,6 +72,24 @@
       "tileY": 17,
       "widthTiles": 12,
       "heightTiles": 2
+    },
+    {
+      "tileX": 3,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 15,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 42,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
     }
   ],
   "oneWayPlatforms": [
@@ -93,15 +111,9 @@
   ],
   "climbableWalls": [
     {
-      "tileX": 48,
+      "tileX": 49,
       "topTileY": 4,
       "heightTiles": 20,
-      "normalSide": "LEFT"
-    },
-    {
-      "tileX": 24,
-      "topTileY": 4,
-      "heightTiles": 12,
       "normalSide": "LEFT"
     }
   ],
@@ -174,6 +186,34 @@
         36,
         47
       ]
+    },
+    {
+      "slotId": "sp_x04",
+      "tileX": 8,
+      "tileY": 21,
+      "allowedArchetypes": [
+        "SHIELD_TANK",
+        "MELEE_FODDER"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        4,
+        12
+      ]
+    },
+    {
+      "slotId": "sp_x05",
+      "tileX": 19,
+      "tileY": 19,
+      "allowedArchetypes": [
+        "SUPPORT_CASTER",
+        "RANGED_HARASS"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        16,
+        22
+      ]
     }
   ],
   "trapSlots": [
@@ -200,29 +240,53 @@
     "tileX": 6,
     "tileY": 21
   },
-  "rewardPedestalTilePos": null,
+  "rewardPedestalTilePos": {
+    "tileX": 41,
+    "tileY": 22
+  },
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 9,
-      "tileY": 19,
+      "tileX": 8,
+      "tileY": 27,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 26,
+      "tileY": 26,
+      "preset": "FURNACE_CRIMSON",
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
+    },
+    {
+      "tileX": 43,
+      "tileY": 27,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 17,
+      "tileY": 15,
+      "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 34,
+      "tileY": 15,
       "preset": "MERCURY_SILVER",
       "radiusPx": 195,
       "flickerAmplitude": 0.08
     },
     {
       "tileX": 26,
-      "tileY": 16,
-      "preset": "FURNACE_CRIMSON",
-      "radiusPx": 205,
-      "flickerAmplitude": 0.1
-    },
-    {
-      "tileX": 43,
-      "tileY": 25,
+      "tileY": 10,
       "preset": "VOLTAIC_CYAN",
-      "radiusPx": 195,
-      "flickerAmplitude": 0.08
+      "radiusPx": 200,
+      "flickerAmplitude": 0.07
     }
   ]
 }

@@ -170,6 +170,12 @@ export function stepTeslaTurretAndTether(
   outArcs: Array<{ x0: number; y0: number; x1: number; y1: number }>
 ): void {
   turret.remainingSec -= dtSec;
+  for (let i = 0; i < targets.length; i++) {
+    const t = targets[i]!;
+    if (t.isAlive && !t.isStunned && Math.hypot(t.x - turret.x, t.y - turret.y) <= 28) {
+      turret.hp -= (t.isBoss ? 68 : 36) * dtSec;
+    }
+  }
   if (turret.remainingSec <= 0 || turret.hp <= 0) {
     onExpire();
     return;

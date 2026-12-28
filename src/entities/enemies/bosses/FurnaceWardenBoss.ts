@@ -12,7 +12,6 @@ import type { TelegraphRenderer } from '../TelegraphRenderer';
 import type { BossArenaCallbacks, GrateStateKind, IBossCombatEntity } from './BossTypes';
 import {
   advanceFurnaceGrateCycle,
-  mapSulfurPoseSuffix,
   stepSulfurAttackState,
   type SulfurMoveState,
   type SulfurRuntimeBag,
@@ -60,6 +59,11 @@ export class FurnaceWardenBoss extends BaseEnemy implements IBossCombatEntity {
       moveCycle: 0,
       whirlDir: 1,
       floorY: init.y,
+      leapStartX: init.x,
+      leapTargetX: init.x,
+      lastMoveKind: '',
+      subStepCounter: 0,
+      subStepTimerMs: 0,
       arena,
       enterState: (next, dur, label) => this.enterState(next, dur, label),
     };
@@ -91,6 +95,7 @@ export class FurnaceWardenBoss extends BaseEnemy implements IBossCombatEntity {
       phaseNotchRatio: S.phase2Ratio, statusBadge: this.statusBadgeLabel,
       isTransitioning: this.isTransitioning, activeMoveLabelZh: this.activeMoveLabelZh,
       endingState: 'NONE', collectedSeals: NarrativeStore.collectedSeals,
+      poise: Number(this.poise.toFixed(1)), maxPoise: this.maxPoise,
     };
   }
 
@@ -100,12 +105,17 @@ export class FurnaceWardenBoss extends BaseEnemy implements IBossCombatEntity {
   }
 
   protected stepBehavior(ctx: EnemyStepContext): void {
-    const gr = advanceFurnaceGrateCycle(this.grateClockMs, this.grateParity, ctx.dtMs, this.phase);
-    this.grateClockMs = gr.nextClockMs;
-    this.grateParity = gr.nextParity;
-    this.activeGrates = gr.activeGrates;
-    this.gratePhase = gr.gratePhase;
-    this.bag.arena.onSyncFurnaceGrates?.(this.activeGrates, this.gratePhase);
+    if (this.bag.state === 'ROAR_TRANSITION') {
+      this.gratePhase = 'IDLE';
+      this.bag.arena.onSyncFurnaceGrates?.(this.activeGrates, 'IDLE');
+    } else {
+      const gr = advanceFurnaceGrateCycle(this.grateClockMs, this.grateParity, ctx.dtMs, this.phase);
+      this.grateClockMs = gr.nextClockMs;
+      this.grateParity = gr.nextParity;
+      this.activeGrates = gr.activeGrates;
+      this.gratePhase = gr.gratePhase;
+      this.bag.arena.onSyncFurnaceGrates?.(this.activeGrates, this.gratePhase);
+    }
 
     if (this.phase === 1 && this.hp <= this.maxHp * S.phase2Ratio) this.enterPhase2Transition();
     this.bag.timerMs -= ctx.dtMs;
@@ -113,7 +123,15 @@ export class FurnaceWardenBoss extends BaseEnemy implements IBossCombatEntity {
   }
 
   protected resolvePoseSuffix(): string {
-    return mapSulfurPoseSuffix(this.bag.state, this.phase, this.animClockMs);
+    const s = this.bag.state;
+    if (s === 'ROAR_TRANSITION') return 'roar_open_0';
+    if (s === 'M4_LEAP' || s === 'M4_SLAM_WINDUP') return 'p1_leap_0';
+    if (s === 'M6_WHIRL_SPIN') return 'p2_whirl_0';
+    const p = this.phase === 2 ? 'p2' : 'p1';
+    if (s.includes('WINDUP')) return `${p}_windup_0`;
+    if (s.includes('STRIKE') || s === 'M3_SMOKE_ACTIVE' || s === 'M7_MORTAR_FIRE') return `${p}_attack_0`;
+    if (s === 'IDLE_PROWL') return (Math.floor(this.animClockMs / 220) & 1) === 0 ? `${p}_idle_0` : `${p}_move_0`;
+    return `${p}_idle_0`;
   }
 
   private enterPhase2Transition(): void {

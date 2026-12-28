@@ -78,6 +78,24 @@
       "tileY": 15,
       "widthTiles": 9,
       "heightTiles": 2
+    },
+    {
+      "tileX": 14,
+      "tileY": 3,
+      "widthTiles": 5,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 30,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
+    },
+    {
+      "tileX": 40,
+      "tileY": 3,
+      "widthTiles": 6,
+      "heightTiles": 4
     }
   ],
   "oneWayPlatforms": [
@@ -105,15 +123,9 @@
       "normalSide": "RIGHT"
     },
     {
-      "tileX": 46,
+      "tileX": 47,
       "topTileY": 4,
       "heightTiles": 18,
-      "normalSide": "LEFT"
-    },
-    {
-      "tileX": 20,
-      "topTileY": 4,
-      "heightTiles": 12,
       "normalSide": "LEFT"
     }
   ],
@@ -198,6 +210,19 @@
         38,
         46
       ]
+    },
+    {
+      "slotId": "sp_x05",
+      "tileX": 8,
+      "tileY": 25,
+      "allowedArchetypes": [
+        "RANGED_HARASS"
+      ],
+      "minCrucibleHeat": 0,
+      "patrolSpanTiles": [
+        4,
+        12
+      ]
     }
   ],
   "trapSlots": [
@@ -224,27 +249,44 @@
     "tileX": 6,
     "tileY": 25
   },
-  "rewardPedestalTilePos": null,
+  "rewardPedestalTilePos": {
+    "tileX": 13,
+    "tileY": 14
+  },
   "loreAnchor": null,
   "lightAnchors": [
     {
-      "tileX": 9,
-      "tileY": 23,
+      "tileX": 8,
+      "tileY": 25,
       "preset": "MERCURY_SILVER",
-      "radiusPx": 195,
-      "flickerAmplitude": 0.08
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
     },
     {
       "tileX": 25,
-      "tileY": 16,
+      "tileY": 24,
       "preset": "FURNACE_CRIMSON",
-      "radiusPx": 205,
-      "flickerAmplitude": 0.1
+      "radiusPx": 215,
+      "flickerAmplitude": 0.11
     },
     {
       "tileX": 41,
-      "tileY": 23,
+      "tileY": 25,
+      "preset": "MERCURY_SILVER",
+      "radiusPx": 200,
+      "flickerAmplitude": 0.09
+    },
+    {
+      "tileX": 16,
+      "tileY": 14,
       "preset": "VOLTAIC_CYAN",
+      "radiusPx": 195,
+      "flickerAmplitude": 0.07
+    },
+    {
+      "tileX": 33,
+      "tileY": 14,
+      "preset": "MERCURY_SILVER",
       "radiusPx": 195,
       "flickerAmplitude": 0.08
     }
